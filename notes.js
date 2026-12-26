@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.101.1', '2026-12-26', 'Suggestion touchée : le bon lieu est gardé'],
   ['3.101.0', '2026-12-26', 'Quotidien à péage : ce que gagne un abonnement'],
   ['3.100.0', '2026-12-26', 'A14 gratuite en semaine vers la Normandie'],
   ['3.99.0', '2026-12-26', 'En bas : le rappel pour consommer moins'],

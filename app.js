@@ -25,7 +25,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.101.0';
+export const VERSION = '3.101.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -566,7 +566,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
       ...(r.tickets || []).flatMap(t => t.billets).map(([de, vers, p1, p2]) => [de === vers ? nomPeage(vers) : `${nomPeage(de)} → ${nomPeage(vers)}`, p1 ? fmtEur(classe === 2 ? p2 : p1) : 'gratuit en semaine']),
       reste >= 0.5 && [`${libres.join(', ')} (estimé)`, `≈ ${Math.round(reste)} €`],
       ...r.ouvrages.map(o => [`${o.nom}${o.verifier ? ' (à vérifier)' : ''}`, o.inconnu ? 'billet en plus' : !o.gratuit ? fmtEur(o.prix) : o.bac ? 'gratuit' : o.vignette ? 'déjà achetée' : 'gratuit dans ce sens']),
-      n > 0 && [`Gain ${n > 1 ? 'des sorties-rentrées' : 'de la sortie-rentrée'}, +${fmtT(r.coupe.min)}`, fmtEur(r.coupe.gain), true],
+      n > 0 && [`Gain ${n > 1 ? 'des sorties-rentrées' : 'de la sortie-rentrée'}, +${fmtT(ecartT(r.min - r.coupe.min, r.min))}`, fmtEur(r.coupe.gain), true],
       abo(r) > 0 && ['Abonnement, dès 20 passages par mois', '−30 %', true]];
     const arrets = (r.src || r).arrets || {};
     const groupe = (mot, valeur, l) => { const suite = l.filter(Boolean); return suite.length || valeur ? `<li><b>${mot}</b>${valeur && `<b>${valeur}</b>`}</li>${suite.map(([m, v, gris]) => `<li class="dt-s${gris ? ' dt-a' : ''}"><span>${esc(m)}</span><span>${esc(v)}</span></li>`).join('')}` : ''; };
@@ -2567,8 +2567,9 @@ function autocompletion(id) {
     else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); choisir(sel); }
     else if (e.key === 'Escape') { e.stopPropagation(); fermer(); }   // la liste d'abord, « Modifier » au second Échap
   });
-  // pointerdown plutôt que click : il passe avant la perte du focus du champ.
-  ul.addEventListener('pointerdown', e => { const li = e.target.closest('li'); if (li) { e.preventDefault(); choisir(+li.dataset.i); } });
+  // Choisie au relâchement (3.101.1) : fermée dès l'appui, la liste laissait la fin du geste au trajet récent caché dessous, et sa recherche partait.
+  ul.addEventListener('mousedown', e => e.preventDefault());   // le champ garde le focus, sinon la liste se ferme avant le clic
+  ul.addEventListener('click', e => { const li = e.target.closest('li'); if (li) choisir(+li.dataset.i); });
   inp.addEventListener('blur', () => setTimeout(fermer, 150));
 }
 autocompletion('from'); autocompletion('to');

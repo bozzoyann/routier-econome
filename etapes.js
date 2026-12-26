@@ -90,11 +90,20 @@ function lireDirection(t) {
 }
 
 // Barrières que la grille abrège, sous le nom que lit le conducteur (3.63.1 : « Péage à La Folie-B »).
-const BARRIERES_NOMS = { 'LA FOLIE-B/PARIS': 'Saint-Arnoult', 'TOURS-C/MONNAIE': 'Monnaie', 'ST GERMAIN L.': 'Saint-Germain-Laval', 'AMBOISE CH.RENAULT': 'Amboise', LANCON: 'Lançon', EVRON: 'Évron' };
-// Les grilles écrivent sans accent, et « ST » : « MACON SUD », « ST AMAND-MONTROND » reprennent le nom de la ville.
+const BARRIERES_NOMS = { 'LA FOLIE-B/PARIS': 'Saint-Arnoult', 'TOURS-C/MONNAIE': 'Monnaie', 'ST GERMAIN L.': 'Saint-Germain-Laval', 'AMBOISE CH.RENAULT': 'Amboise', LANCON: 'Lançon', EVRON: 'Évron', 'VILLE SOUS LAFERTE': 'Ville-sous-la-Ferté' };
+// Les mots que ni les villes ni les bourgs n'accentuent (3.101.1).
+const ACCENTS = new Map('Ambérieu Artière Belcodène Bénesse Bière Bulgnéville Châlons Châtel Chémery Chemillé Connerré Corzé Côtière Éloise Éprunes Exupéry Flèche Forêt Larivière Lézignan Linières Montmélian Pérouges Pourrières Restigné Sablé Sacrée Saône Sénas Thennelières Thouarcé Tronçais Vallée Veigné Vouillé'.split(' ').map(m => [m.normalize('NFD').replace(/\p{M}/gu, ''), m]));
+// Les grilles écrivent sans accent, et « ST » : « MACON SUD », « ST AMAND-MONTROND » reprennent le nom de la ville ; « GACE », celui du bourg (3.101.1).
+// Un bourg en début de nom ne compte que si la suite se lit aussi (« MAZERES SAVERDUN ») : « VILLE SOUS LAFERTE » n'est pas à Villé.
 function accentuer(n) {
-  for (let m = n.split(/(?=[\s-])/), k = m.length; k; k--) { const v = officiel(m.slice(0, k).join('')); if (v) return v + m.slice(k).join(''); }
-  return n;
+  if (n.includes(', ')) return n.split(', ').map(accentuer).join(', ');
+  for (let m = n.split(/(?=[\s-])/), k = m.length; k; k--) {
+    const d = m.slice(0, k).join(''), suite = m.slice(k).join(''), v = officiel(d);
+    if (v) return v + suite;
+    const b = bourgs?.get(simple(d)), s = suite.slice(1);
+    if (b && (!suite || /^(Nord|Sud|Est|Ouest|Centre)$/.test(s) || officiel(s) || bourgs.has(simple(s)))) return b + suite;
+  }
+  return n.replace(/\p{L}+/gu, m => ACCENTS.get(m) || m);
 }
 // Une petite commune que la liste n'a pas : « St Romain Sur Cher » → Saint-Romain-sur-Cher.
 const saint = n => n.replace(/\bSt(e?)[ -](.+?)((?: (?:Nord|Sud|Est|Ouest|Centre))?)$/, (m, e, nom, cap) => `Saint${e}-${nom.replace(/ /g, '-')}${cap}`);

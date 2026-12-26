@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Suggestion touchée, accents des gares, minutes de la sortie-rentrée : **3.101.1 (26 décembre 2026)**
+- **Retour d'un testeur** : après une recherche, « Modifier », quelques lettres, la ville touchée dans la liste ; l'appli remettait l'ancienne arrivée et lançait la recherche. L'auteur l'avait vu aussi, et a deviné la cause.
+- **Cause** : la suggestion se choisissait dès l'appui. La liste se fermait, le trajet récent caché dessous se retrouvait sous le doigt et recevait la fin du geste. Au doigt seulement ; reproduit dans Chromium et dans Firefox, sur les deux écrans, avec la première suggestion.
+- **Correction** : choix au relâchement ; l'appui ne fait que garder le focus du champ. Quatre suggestions sur quatre bonnes, en appui court (60 ms) et long (350 ms). Les essais choisissaient au clavier : ils passent au doigt.
+- **Accents** : « Gace » au lieu de Gacé. Les noms de gares ne lisaient que les grandes villes ; ils lisent aussi les bourgs, puis une table de 35 mots. 64 noms sur 595 corrigés, relus un à un. Un bourg en début de nom ne compte que si la suite se lit aussi : « Ville Sous Laferte » devenait « Villé ».
+- **Minutes** : « +4 min » en haut, « +5 min » dans le détail, pour la même sortie-rentrée. Le détail compare maintenant les durées affichées, comme le haut.
+
 ### L'abonnement au trajet régulier : **3.101.0 (26 décembre 2026)**
 - **La demande** (auteur) : une astuce du genre péage ou 110. Sur un trajet quotidien à péage, une ligne sous le titre : « Avec un abonnement : −14 €/mois de péage », et la condition dans le détail.
 - **Les offres**, lues chez les vendeurs : [Ulys 30](https://ulys.com/faq/quel-est-labonnement-ideal-pour-des-trajets-domiciletravail/) (Vinci) et [Fréquence+](https://www.bipandgo.com/abonnement-telepeage-particuliers/reseau-sanef) (Sanef, Sapn) : −30 % sur un trajet choisi dès 20 passages dans le mois, retour compris, 3 € par mois chez Sanef. Cito 30 (APRR, AREA) : même règle, lue dans une recherche, pas sur le site ; prix par mois d'Ulys non trouvé, compté pareil. Les 40 % encore cités dataient de 2023. ATMB a son propre barème (15 à 40 % selon la dépense) : pas compté, comme ALIS, Atlandes, A'liénor et les autres petits réseaux.
