@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Stations sans automate, et la ville avant le hameau : **3.103.0 (26 décembre 2026)**
+- **Stations sans automate 24 h/24** : écartées jusqu'ici, car peut-être fermées. Demande de l'auteur : les proposer, avec « Horaires à vérifier » sous la ville. Elles doivent rapporter 1 € de mieux qu'une station toujours ouverte.
+- **Pourquoi pas les vrais horaires** : le flux de l'État ne les donne que pour 956 stations sans automate sur 3 565, parfois « 01.00-01.00 ».
+- **La mesure** : les 22 trajets de la 3.102.1 gardent trois stations ; 12 en gagnent au moins une à vérifier, un seul n'a que celles-là.
+- **La liste des stations par `records`**, cent à la fois, et non plus par `exports/json` : l'export ne répondait plus le 26 décembre 2026 au soir (18 s sans réponse, trois fois sur trois), et la pompe disparaissait. Mêmes stations, en 0,7 s sur un trajet court, 1,2 s et quatre requêtes sur 770 km.
+- **La ville avant le hameau** : les suggestions du géocodeur de secours donnaient un hameau d'abord. Les communes dont le nom commence par le texte écrit passent devant, dans l'ordre du serveur ; la métropole avant l'outre-mer. Dix réponses demandées au lieu de six.
+
 ### Trois stations au moins, partout : **3.102.1 (26 décembre 2026)**
 - **Demande** : trois stations au minimum. La 3.83.0 ne le faisait qu'à partir de 100 km ; plus court, seules celles qui font gagner restaient.
 - **La mesure** : 22 trajets de 15 à 42 km, prix du jour, trajet le plus rapide. Avant : aucune station sur 16, une sur 5, deux sur 1. Après, détours mesurés par le serveur : trois sur chacun, en 3 à 12 mesures.

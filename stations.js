@@ -1,5 +1,5 @@
 // Le plein le moins cher sur la route (3.67.0) : prix du jour de chaque station le long du trajet (même flux officiel que
-// carburant.js), une par portion du trajet. Une requête par trajet affiché, une fois la recherche finie.
+// carburant.js), une par portion du trajet. Une requête par trajet affiché et par centaine de stations, une fois la recherche finie.
 import { API_CARBU, CHAMPS } from './carburant.js';
 import { dkm, cumul } from './mixtes.js';
 import { fetchDelai } from './routing.js';
@@ -27,18 +27,19 @@ export function boites(pts, { marge = DEPART_KM, max = 40 } = {}) {
 }
 const etendre = (b, la, lo) => { b[0] = Math.min(b[0], la); b[1] = Math.min(b[1], lo); b[2] = Math.max(b[2], la); b[3] = Math.max(b[3], lo); };
 
-/** Toutes les stations de ces boîtes qui vendent ce carburant, prix récent. */
-export function urlStations(carbu, pts) {
+/** Les stations de ces boîtes qui vendent ce carburant, prix récent, cent à la fois à partir de `debut` (le plus que rend `records`). */
+const PAGE = 100;
+export function urlStations(carbu, pts, debut = 0) {
   const c = CHAMPS[carbu];
   if (!c || !pts || pts.length < 2) return null;
   const p = new URLSearchParams({ select: `id,ville,pop,geom,horaires_automate_24_24 as h,${c}_prix as p`,
-    where: `${c}_prix > 0 and ${c}_maj >= now(days=-${JOURS}) and (${boites(pts).map(b => `in_bbox(geom,${b.join(',')})`).join(' or ')})` });
-  return `${API_CARBU.replace(/records$/, 'exports/json')}?${p}`;
+    where: `${c}_prix > 0 and ${c}_maj >= now(days=-${JOURS}) and (${boites(pts).map(b => `in_bbox(geom,${b.join(',')})`).join(' or ')})`, order_by: 'id', limit: PAGE, offset: debut });
+  return `${API_CARBU}?${p}`;
 }
 
 /** « GIEN », « gien » → « Gien » ; les petits mots restent en minuscules. */
 export const nomVille = s => (/[a-z][A-Z]|[A-Z][a-z]/.test(s = String(s || '').trim()) ? s : s.toLowerCase().replace(/(^|[\s'’-])([\p{L}])/gu, (m, a, l) => a + l.toUpperCase()).replace(/([\s-])(De|Du|Des|Le|La|Les|En|Sur|Sous|Et|Aux?|L|D)(?=[\s'’-])/gu, (m, a, x) => a + x.toLowerCase()));
-export const lireStations = json => (Array.isArray(json) ? json : []).filter(x => x && x.p > 0 && x.geom && isFinite(x.geom.lat) && isFinite(x.geom.lon))
+export const lireStations = json => (Array.isArray(json?.results) ? json.results : []).filter(x => x && x.p > 0 && x.geom && isFinite(x.geom.lat) && isFinite(x.geom.lon))
   .map(x => ({ id: x.id, ville: nomVille(x.ville), auto: x.pop === 'A', h24: x.h === 'Oui', prix: x.p, p: [x.geom.lat, x.geom.lon] }));
 
 /** Le tracé à un point tous les 300 m environ : [lat, lon, km depuis le départ, indice]. Largement assez fin pour « à 1,5 km ». */
@@ -49,9 +50,13 @@ function grossier(pts) {
 }
 /** Les stations le long du tracé, ou null (hors ligne, service indisponible, pas de carburant au litre). */
 export async function chercherStations(carbu, pts, fetchFn = fetchStations) {
-  const url = urlStations(carbu, pts);
-  if (!url) return null;
-  try { const r = await fetchFn(url); return r.ok ? lireStations(await r.json()) : null; } catch (e) { return null; }
+  if (!urlStations(carbu, pts)) return null;
+  // `records` et non `exports/json` (3.103.0) : le 26 décembre 2026, l'export ne répondait plus, et la pompe disparaissait.
+  const page = async i => { try { const r = await fetchFn(urlStations(carbu, pts, i * PAGE)); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const une = await page(0);
+  if (!une) return null;
+  const suite = await Promise.all(Array.from({ length: Math.max(0, Math.ceil(une.total_count / PAGE) - 1) || 0 }, (_, i) => page(i + 1)));
+  return [une, ...suite].flatMap(lireStations);
 }
 
 /** Où la station se trouve par rapport au trajet : {d : km à vol d'oiseau, km : km depuis le départ, i : point du tracé}. */
@@ -80,6 +85,7 @@ const PORTION_KM = 200, MINI = 3, MAXI = 8;
 const LONG_KM = 100, A_SEC_KM = 15;   // trajet long, parti presque à sec : une station dans les premiers km
 const LOIN_MIN = 10;                  // minutes de détour au plus, quand le gain ne les paie pas ; au-delà, seulement s'il manque une station
 const SORTIE_MIN = 3;                 // quitter une voie rapide et y revenir, avant toute mesure
+const INCERTAINE = 1;                 // €: ce que doit rapporter de plus une station sans automate 24 h/24, peut-être fermée (3.103.0)
 const VOISINE = 3;                    // €: ce que doit rapporter de plus une station voisine d'une autre (un cinquième du trajet) : du choix en route
 /** À droite du sens de la marche : l'aire d'en face ne sert à rien. */
 function aDroite(pts, i, p) {
@@ -89,20 +95,20 @@ function aDroite(pts, i, p) {
 /**
  * Les stations à proposer, dans l'ordre de la route. La meilleure compte les minutes du détour en euros (`seuil` : minutes par euro). Le gain compte un
  * plein de 40 L face au prix du calcul (`prixRef`), moins le détour (`kmCout`, €/km). `detours` : ceux déjà mesurés (id → {km, min}, null si inconnu),
- * les autres sont estimés. Écartées : à plus de 4 km, sans automate (peut-être fermées), aire d'en face, et celles du bord d'une section à péage,
+ * les autres sont estimés. `horaires` : sans automate 24 h/24, à vérifier. Écartées : à plus de 4 km, aire d'en face, et celles du bord d'une section à péage,
  * sauf ses aires : on n'en sort pas là. `sortie` : il faut quitter une voie rapide gratuite.
  */
 export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Infinity, detours = new Map() } = {}) {
   const pts = r.pts, G = grossier(pts), total = G.at(-1)[2], dans = (l, i) => (l || []).some(h => i >= h.i0 && i <= h.i1);
-  const euros = s => s.gain - s.min / seuil;
-  const vues = stations.filter(s => s.auto || s.h24).map(s => {
+  const euros = s => s.gain - s.min / seuil - (s.horaires ? INCERTAINE : 0);
+  const vues = stations.map(s => {
     const o = situer(G, s.p), dep = dkm(s.p, pts[0]), auto = dans(r.hw, o.i), m = detours.get(s.id), depart = !s.auto && dep <= DEPART_KM && o.km <= DEPART_KM * 2;
     if (detours.has(s.id) && !m) return null;
     const la = s.auto ? (auto && o.d <= AIRE_KM && aDroite(pts, o.i, s.p) ? { d: 0, km: o.km } : null)
       : depart ? { d: Math.min(o.d, dep), km: o.km } : o.d <= PRES_KM && !dans(r.peages, o.i) ? o : null;
     if (!la) return null;
     const sortie = auto && !s.auto && !depart, km = m ? m.km : la.d * DETOUR, min = m ? m.min : la.d * DETOUR / KMH * 60 + (sortie ? SORTIE_MIN : 0), gain = gainPlein(s, km, { prixRef, kmCout });
-    return { ...s, km: la.km, min, gain, sortie, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
+    return { ...s, km: la.km, min, gain, sortie, horaires: !s.auto && !s.h24, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
   }).filter(Boolean).sort((a, b) => euros(b) - euros(a));
   const n = Math.max(1, Math.min(MAXI, Math.round(total / PORTION_KM))), pas = total / n, prises = new Map();
   const ecart = s => Math.min(...[...prises].filter(([k]) => k >= 0).map(([, o]) => Math.abs(o.km - s.km)));

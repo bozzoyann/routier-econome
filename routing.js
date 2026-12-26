@@ -105,13 +105,14 @@ const mots = t => ` ${String(t ?? '').normalize('NFD').replace(/[\u0300-\u036f]/
 const communeEcrite = (q, { city, name, postcode } = {}) => [city || name, postcode].some(x => x && mots(q).includes(mots(x)));
 
 // Photon en panne : on ne l'attend plus à chaque adresse (3.58.2 : muet, il coûtait 12 s par recherche, et plus aucune suggestion).
+const LIEUX = 10;              // réponses demandées : la commune n'est pas toujours dans les premières
 const RELAIS = 1500;           // ms sans réponse de Photon avant de lancer aussi le secours
 const REPOS = 5 * 60e3;        // ms : après une panne, le secours passe devant, le temps que Photon revienne
 let photonDort = 0;            // heure jusqu'à laquelle le secours passe devant
 /** Lieux trouvés pour un texte (GeoJSON) : Photon, sinon le secours (`sur` : seulement ceux dont la commune est écrite).
  *  Photon tarde : le secours part aussi, et le premier qui trouve répond. Une demande annulée par l'appelant s'arrête là. */
-async function chercherAdresse(q, n, fetchFn, signal, sur = false) {
-  const fin = `&limit=${n}&q=${encodeURIComponent(q)}`, opt = () => (signal ? [{ signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(DELAI_ADRESSE)]) : signal }] : []);
+async function chercherAdresse(q, fetchFn, signal, sur = false) {
+  const fin = `&limit=${LIEUX}&q=${encodeURIComponent(q)}`, opt = () => (signal ? [{ signal: AbortSignal.any ? AbortSignal.any([signal, AbortSignal.timeout(DELAI_ADRESSE)]) : signal }] : []);
   const photon = async () => {
     try {
       const r = await fetchFn(PHOTON + fin, ...opt());
@@ -122,7 +123,7 @@ async function chercherAdresse(q, n, fetchFn, signal, sur = false) {
     } catch (e) { if (!(signal && signal.aborted)) photonDort = Date.now() + REPOS; throw e; }
   };
   const secours = async () => {
-    const r = await fetchFn(PHOTON_SECOURS + (sur ? fin.replace(`limit=${n}`, 'limit=8') : fin), ...opt());   // le bon lieu n'est pas toujours le premier
+    const r = await fetchFn(PHOTON_SECOURS + fin, ...opt());
     if (!r.ok) throw new Error('recherche d\'adresse indisponible');
     const l = (await r.json()).features || [];
     if (!sur || !l.length) return l;
@@ -155,7 +156,7 @@ async function chercherAdresse(q, n, fetchFn, signal, sur = false) {
 export async function geocode(q, fetchFn = fetchAdresse) {
   const ll = parseLatLon(q);
   if (ll) return ll;
-  const [f] = await chercherAdresse(q, 1, fetchFn, undefined, true);
+  const [f] = communesDabord(q, await chercherAdresse(q, fetchFn, undefined, true));
   if (!f) throw new Error(`lieu introuvable : « ${q} »`);
   return lieu(f, q);
 }
@@ -177,11 +178,15 @@ export function lieu(f, q = '') {
   return { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], name: nom + ville + dep, detail };
 }
 
+/** Les communes dont le nom commence par le texte écrit d'abord, dans l'ordre reçu : le secours donnait un hameau du même nom avant la ville, et Saint-Denis
+ *  de La Réunion avant celui de métropole (3.103.0). */
+const communesDabord = (q, l) => { const c = f => ['city', 'municipality'].includes(f.properties?.type) && !/^9[78]/.test(f.properties.postcode) && mots(lieu(f, q).name).startsWith(mots(q).trimEnd()); return [...l.filter(c), ...l.filter(f => !c(f))]; };
+
 /** Suggestions d'adresses pendant la frappe (5 au plus, doublons retirés). */
 export async function suggest(q, { signal, fetchFn = fetch } = {}) {
   if (q.trim().length < 3 || parseLatLon(q)) return [];
   const out = [], vus = new Set();
-  for (const f of await chercherAdresse(q, 6, fetchFn, signal)) {
+  for (const f of communesDabord(q, await chercherAdresse(q, fetchFn, signal))) {
     const l = lieu(f, q), k = l.name + '|' + l.detail;
     if (!vus.has(k)) { vus.add(k); out.push(l); }
   }

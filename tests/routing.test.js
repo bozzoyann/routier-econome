@@ -57,6 +57,15 @@ test('suggest : pas de requête avant 3 lettres ni pour des coordonnées', async
   assert.equal(appels, 0);
 });
 
+test('la commune avant les lieux-dits du même nom, dans les suggestions comme sans suggestion choisie (3.103.0)', async () => {
+  const f = (type, name, postcode, city) => ({ geometry: { coordinates: [2, 47] }, properties: { type, name, postcode, city } });
+  const l = [f('locality', 'Vienne', '87700', 'Aixe-sur-Vienne'), f('house', 'Gare de Vienne', '38200', 'Vienne'), f('city', 'Vienne', '38200'), f('city', 'Vienville', '88430')], ff = fakeFetch(200, { features: l });
+  const noms = async q => (await suggest(q, { fetchFn: ff })).map(x => x.name);
+  assert.deepEqual((await noms('vienne')).slice(0, 2), ['Vienne (38)', 'Vienne, Aixe-sur-Vienne (87)']); assert.equal((await geocode('Vienne', ff)).name, 'Vienne (38)');
+  assert.equal((await noms('Vienne 38'))[0], 'Vienne (38)'); assert.equal((await noms('Vien'))[0], 'Vienne (38)');   // même rang : l'ordre du serveur
+  assert.equal((await noms('Gare de Vienne'))[0], 'Vienne, Aixe-sur-Vienne (87)');   // ce n'est pas une commune : l'ordre du serveur
+  const d = fakeFetch(200, { features: [f('municipality', 'Saint-Denis', '97400', 'Saint-Denis'), f('municipality', 'Saint-Denis', '93200', 'Saint-Denis')] }); assert.equal((await geocode('St Denis', d)).name, 'Saint-Denis (93)');
+});
 test('suggest : doublons retirés, 5 au plus', async () => {
   const feat = (name, postcode) => ({ geometry: { coordinates: [0, 0] }, properties: { name, postcode } });
   const features = [feat('Lyon', '69001'), feat('Lyon', '69001'), ...['a', 'b', 'c', 'd', 'e'].map(n => feat(n, '75001'))];
