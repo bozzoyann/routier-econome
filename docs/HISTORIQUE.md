@@ -5,11 +5,20 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Trois stations au moins, partout : **3.102.1 (26 décembre 2026)**
+- **Demande** : trois stations au minimum. La 3.83.0 ne le faisait qu'à partir de 100 km ; plus court, seules celles qui font gagner restaient.
+- **La mesure** : 22 trajets de 15 à 42 km, prix du jour, trajet le plus rapide. Avant : aucune station sur 16, une sur 5, deux sur 1. Après, détours mesurés par le serveur : trois sur chacun, en 3 à 12 mesures.
+- **Vu aussi sur un trajet de 240 km** (capture de l'auteur) : une aire à 2,15 € au milieu. L'appli ne regardait qu'à 1,5 km de la route, et remplissait avec les aires. Maintenant : 1,87 € à +6 min, avant l'entrée du péage.
+- **La règle** : jusqu'à 4 km de la route (la marge des zones déjà lues) ; une station par portion de 200 km, puis les meilleures, minutes comptées en euros. Une voisine (un cinquième du trajet) doit rapporter 3 € de plus : du choix en route, pas trois stations à l'arrivée. Plus de 10 min de détour : seulement s'il en manque une.
+- **Autoroute gratuite** : on peut en sortir. **À péage** : non, sauf ses aires. Mesuré : +14 à +26 min pour gagner 2 € au plus.
+- **Sous le prix, le détour seul** (« +3 min », « sur la route ») : les euros et leur explication sont retirés, à la demande de l'auteur. Le classement les compte toujours.
+- **La pompe** tient sa place sur tous les trajets, grisée le temps de lire les prix ; absente seulement à l'électrique, hors connexion, ou sans aucune station.
+
 ### La pompe à côté de Maps : **3.102.0 (26 décembre 2026)**
 - **Retour d'un testeur** : « Je ne vois pas l'option pour la station essence ». Depuis la 3.86.0, la pompe n'apparaissait qu'au bout des étapes dépliées. L'auteur la remonte à côté de « Maps ».
 - **Trois boutons** : « Étapes », la pompe, « Maps ». L'icône seule, sans le prix (choix de l'auteur) : il est dans la liste et sur la carte. La 3.86.0 en avait écarté quatre ; le détail du coût a quitté cette ligne depuis.
 - **Un seul volet à la fois** : étapes, stations ou coût. Volet déplié, « Maps » passe dessous, comme avant.
-- **Prix pas encore lus** : la pompe tient sa place, grisée, à partir de 100 km de trajet ; « Maps » ne bouge pas sous le doigt. Plus court, elle n'apparaît que s'il y a une station à proposer.
+- **Prix pas encore lus** : la pompe tient sa place, grisée ; « Maps » ne bouge pas sous le doigt.
 - **Station ajoutée** : la pompe se lit sur « Maps » (3.87.0) ; son bouton ne passe plus au bleu, deux boutons pleins se touchaient.
 
 ### Suggestion touchée, accents des gares, minutes de la sortie-rentrée : **3.101.1 (26 décembre 2026)**
