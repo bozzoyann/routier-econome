@@ -112,6 +112,7 @@ Le script calcule un tarif médian au km par autoroute (voitures, classe 1). Mé
 
 `ouvrages.js` : un prix fixe par ouvrage (voiture, classe 1), à la place du tarif au km.
 
+- **Abonnement au trajet régulier** : relire la remise, le seuil et le prix par mois (Ulys 30, Fréquence+, Cito 30) ; `ABONNEMENT` dans `tickets.js` et sa ligne dans « Méthode de calcul ».
 - **A14 (septembre 2027)** : retirer Montesson de `GRATUITES` (`tickets.js`) et la ligne « Travaux de l'A13 » de « Méthode de calcul » ; vérifier avant que les travaux sont finis.
 - Relever chaque prix sur le site de l'exploitant : viaduc de Millau (Compagnie Eiffage du Viaduc de Millau), ponts de Normandie et de Tancarville (CCI Seine Estuaire), tunnel du Mont-Blanc (ATMB), tunnel du Fréjus (SFTRF), pont de l'île de Ré (Département de la Charente-Maritime), tunnel Maurice-Lemaire (APRR), tunnel Prado-Carénage (SMTPC), Duplex A86 (VINCI Autoroutes), tunnel du Puymorens (site de son exploitant).
 - Vérifier aussi les **périodes** des tarifs saisonniers (Millau en été, Ré en été) et le **sens payant** (Ré : vers l'île seulement).

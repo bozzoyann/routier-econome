@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'abonnement au trajet régulier : **3.101.0 (26 décembre 2026)**
+- **La demande** (auteur) : une astuce du genre péage ou 110. Sur un trajet quotidien à péage, une ligne sous le titre : « Avec un abonnement : −14 €/mois de péage », et la condition dans le détail.
+- **Les offres**, lues chez les vendeurs : [Ulys 30](https://ulys.com/faq/quel-est-labonnement-ideal-pour-des-trajets-domiciletravail/) (Vinci) et [Fréquence+](https://www.bipandgo.com/abonnement-telepeage-particuliers/reseau-sanef) (Sanef, Sapn) : −30 % sur un trajet choisi dès 20 passages dans le mois, retour compris, 3 € par mois chez Sanef. Cito 30 (APRR, AREA) : même règle, lue dans une recherche, pas sur le site ; prix par mois d'Ulys non trouvé, compté pareil. Les 40 % encore cités dataient de 2023. ATMB a son propre barème (15 à 40 % selon la dépense) : pas compté, comme ALIS, Atlandes, A'liénor et les autres petits réseaux.
+- **La mesure** : 22 trajets de 18 à 48 min, six réglages du serveur. 18 plus rapides à péage, 8 conseillés à péage (l'appli préfère souvent la route gratuite) ; l'abonnement ne change aucun conseil. Il ferait gagner 6 à 17 € par mois sur ces 8-là.
+- **Donc** : hors du prix et du classement ; à partir de 4 € gagnés par mois ; le billet le plus cher seulement ; rien pour un péage remboursé ni pour un fourgon ; dès 10 jours de travail par mois. Le gain compte l'aller seul, comme tout le mode quotidien.
+- **Limite** : au-delà de 30 min, le trajet est « unique » et la ligne ne s'affiche pas.
+
 ### L'A14 gratuite en semaine : **3.100.0 (26 décembre 2026)**
 - **La demande** (auteur) : corriger le prix de l'A14. Il remplace son choix de la 3.6.1 (signalée dans « Méthode de calcul », pas déduite).
 - **La règle** (arrêté du 13 novembre 2026, travaux de l'A13) : barrière de Montesson à 0 € du lundi au vendredi, hors jours fériés, classes 1, 2 et 5. Vers la province du 16 novembre 2026 au 31 août 2027, vers Paris du 28 juin au 31 août 2027. L'entrée de Chambourcy reste payante. Légifrance refuse les robots : dates reprises de la presse qui cite l'arrêté ; Sanef écrit « juin 2027 » pour la fin.

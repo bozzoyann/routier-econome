@@ -45,7 +45,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Le plus confortable** : le moins de feux et de ronds-points. Les ronds-points sont déjà dans chaque réponse du serveur (30 trajets : 8 en moyenne au plus rapide, 35 en Équilibré, 71 en Max) | Vérifier que les comptes reflètent le ressenti |
 | **Rennes → Paris** : par Laval et la N12, 79 € à +46 min, trouvé par TomTom seulement (l'appli a 70 € à +58 min) | Un second cas du même genre, avant d'ajouter des requêtes |
 | **Voiture louée (LOA, LLD)** : l'usure n'y pèse pas pareil. Sous le forfait de km, elle est déjà payée par le loyer, au plus près de 0 ; au-delà, chaque km est facturé, [5 à 10 centimes](https://www.maif.fr/vehicule-mobilite/guide-achat-voiture/depassement-kilometrage-loa) ou plus selon le contrat, l'ordre de grandeur de l'usure actuelle | Chantier à prévoir (demande de l'auteur, 22 décembre 2026) : voir un ou deux vrais contrats (forfait, prix du km en trop, pneus et entretien compris ou non). En attendant, le champ « Usure » se règle à la main |
-| **Abonnement trajets fréquents** (badge, ≈ −30 %) | Relever les vraies offres |
+| **Péages moins chers à certaines heures** : A1 vers Paris le dimanche (−25 % de 20 h 30 à 23 h 30, +25 % de 16 h 30 à 20 h 30), A14 aux heures creuses (6,60 €), duplex A86 | L'accord de l'auteur : peu de routes concernées |
 | **Départ à froid** : ≈ 0,1 L par départ, coût fixe | Quelques petits trajets mesurés de plus |
 | **Coût d'une relance** (feu, rond-point) : 0,01 L par feu, supposé | Traces GPS en ville et sur départementale |
 | **Relief** : part rendue en descente supposée (la moitié) | Une montée et une descente mesurées |
@@ -116,6 +116,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Boutons ou détail sur les marches de l'escalier | Une fonction, un seul endroit : la carte du résultat ; l'escalier ne sert qu'à comparer (3.86.0, 26 décembre 2026) |
 | Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes » et « Maps » au départ, le reste se déplie (3.86.0, 26 décembre 2026) |
 | Retirer du lien Maps les étapes dont TomTom se passe | 47 étapes → 18 sur 17 petites routes, donc moins de « Prochain arrêt » à toucher ; mais Google peut choisir une autre route que TomTom (décision de l'auteur, 26 décembre 2026) |
+| L'abonnement de péage compté dans le prix et le classement | Vingt-deux trajets : aucun conseil ne change. Et il faut l'avoir pris : signalé seulement (3.101.0, 26 décembre 2026) |
 | Limiteur à 120, ou à 100 sur les voies à 110 | Vingt trajets : 4 choix changent à 120, au mieux −1,40 € ; aucun à 100. Le 110 suffit (26 décembre 2026) |
 | Sortir du péage pour un plein moins cher | 4 à 5 € gagnés sur 40 L, 7 à 12 min perdues : au bord du seuil (26 décembre 2026) |
 | Astuce « À plusieurs » : prix par personne | Évident (décision de l'auteur, 26 décembre 2026) |

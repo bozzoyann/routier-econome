@@ -375,6 +375,23 @@ export function offrir(r, tickets, date, liste = GRATUITES) {
   });
 }
 
+/* ---------- Abonnement au trajet régulier (3.101.0) ---------- */
+/** La même offre chez Vinci (Ulys 30), Sanef et Sapn (Fréquence+), APRR et AREA (Cito 30), relevée en décembre 2026 : −30 % sur le trajet choisi dès
+ *  20 passages dans le mois, retour compris, pour environ 3 € par mois. `mini` : € par mois sous lesquels elle ne vaut pas la démarche. */
+export const ABONNEMENT = { remise: 0.3, frais: 3, passages: 20, mini: 4 };
+// Sociétés sans cette offre, ou avec une autre (ATMB) : ALIS (A28 au nord d'Alençon), Atlandes (A63 dans les Landes), Adelac (A41 au nord d'Annecy)…
+const AUTRES = new Set(['A65', 'A69', 'A75', 'A79', 'A88', 'A150', 'A355']);
+const offre = ({ a, pos: [{ p: [la, lo] }] }) => !AUTRES.has(a) && !(a === 'A28' && la > 48.45) && !(a === 'A63' && la > 43.7) && !(a === 'A41' && la > 46) && !(a === 'A40' && lo > 5.85);
+/** Ce que l'abonnement ferait gagner par mois sur le trajet `r`, fait `jours` fois à l'aller (le retour compte pour les 20 passages, pas dans le gain) ;
+ *  0 s'il ne vaut pas le coup. Un seul trajet préféré : le billet le plus cher. Voitures seulement. */
+export function abonnement(r, res, jours) {
+  if (!res || 2 * jours < ABONNEMENT.passages) return 0;
+  const connue = nom => { const g = res.gares.find(x => x.nom === nom); return g ? offre(g) : nom !== 'Nécy' && res.rampes.some(x => x.nom === nom); };
+  const prix = Math.max(0, ...(r.tickets || []).flatMap(t => t.billets).filter(b => connue(b[0]) && connue(b[1])).map(b => b[2]));
+  const gain = prix * jours * ABONNEMENT.remise - ABONNEMENT.frais;
+  return gain >= ABONNEMENT.mini ? gain : 0;
+}
+
 /* ---------- Ticket coupé (2.19.0) ---------- */
 // Sortir à un échangeur, payer, reprendre aussitôt un ticket : deux tickets coûtent parfois moins qu'un seul (les
 // grilles ne suivent pas la distance). Au plus 2 coupes par trajet ; le détour (sortie, péage, rond-point, retour)

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reseau, suites, ticketSuite, ticketsTrajet, transitsTrajet, coupesSuite, coupesTrajet, choisirCoupes, jumeauCoupe, lireBoucle, appuis, FORFAIT_COUPE, DETOUR_MAX, offrir, jourOuvre } from '../tickets.js';
+import { reseau, suites, ticketSuite, ticketsTrajet, transitsTrajet, coupesSuite, coupesTrajet, choisirCoupes, jumeauCoupe, lireBoucle, appuis, FORFAIT_COUPE, DETOUR_MAX, offrir, jourOuvre, abonnement } from '../tickets.js';
 import { capDeg } from '../mixtes.js';
 import { cost, DEF, encode } from '../cost.js';
 import { GARES, TICKETS, GARES_ANNEE } from '../gares-data.js';
@@ -470,4 +470,18 @@ test('offrir : l\'A14 gratuite les jours ouvrés, vers la province d\'abord, dan
   for (const x of [[ouest, 2026, 11, 13], [ouest, 2027, 1, 1], [ouest, 2027, 1, 9], [ouest, 2027, 9, 1], [est, 2027, 1, 5], [est, 2027, 6, 25], [est, 2027, 9, 1]]) assert.equal(prix(...x).p1, 13.8, x.slice(1).join('-'));
   assert.equal(t[0].p1, 13.8);   // la grille n'est pas touchée : le lendemain, elle ressert
   assert.equal(offrir({ pts: ouest }, [{ troncons: [0], billets: [['A', 'B', 3, 4.5]], p1: 3, p2: 4.5 }], new Date(2027, 0, 5))[0].p1, 3);
+});
+
+test('abonnement : −30 % dès 20 passages, moins 3 € ; rien sous 4 € par mois, ni sur un réseau sans cette offre', () => {
+  const A = reseau([['V', 'A8', 43.6, 7.1, 'B'], ['W', 'A8', 43.7, 7.2, 'E'], ['ALIS', 'A28', 49, 0.5, 'E'], ['MANS', 'A28', 48, 0.3, 'E'], ['VIRY', 'A40', 46.12, 6.01, 'B']], [[], [], [], [], []], [], [['R', 20, 30, 43, 5], ['Nécy', 20, 30, 48.8, 0]]);
+  const g = (jours, ...b) => +abonnement({ tickets: [{ billets: b }] }, A, jours).toFixed(2), v = p => ['V', 'V', p, p * 1.5];
+  assert.equal(g(20, v(2.8)), 13.8);            // 56 € par mois : 16,80 € de remise, 3 € de frais
+  assert.equal(g(20, v(1), ['V', 'W', 2.8, 4.2]), 13.8);   // un seul trajet préféré : le billet le plus cher
+  assert.equal(g(20, v(1)), 0);                 // 3 € par mois : pas la peine
+  assert.equal(g(9, v(10)), 0);                 // 18 passages, retour compris
+  assert.equal(g(10, v(10)), 27);
+  assert.equal(g(20, ['R', 'R', 2.8, 4]), 13.8);
+  for (const n of ['ALIS', 'VIRY', 'Nécy', 'INCONNUE']) assert.equal(g(20, [n, n, 5, 7]), 0, n);
+  assert.equal(g(20, ['ALIS', 'MANS', 5, 7]), 0);   // deux sociétés : pas de trajet préféré
+  assert.equal(abonnement({ tickets: [] }, A, 20), 0); assert.equal(abonnement({}, null, 20), 0);
 });

@@ -11,7 +11,7 @@ import { villesCarte, feuilleRoute, routesLues, peagesPlaces, lirePanneaux, lire
 import { cleMorceau } from './explore.js';
 import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
-import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe, offrir, jourOuvre } from './tickets.js';
+import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe, offrir, jourOuvre, abonnement } from './tickets.js';
 import { prixDuJour, prixSaisis } from './carburant.js';
 import { TYPES, vehiculeMoyen, estMoyen, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
@@ -25,7 +25,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.100.0';
+export const VERSION = '3.101.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -101,6 +101,7 @@ const CISEAUX = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t
 // Allure et ticket du trajet, devant ses routes : panneau 110, ciseaux.
 // Bateau d'un bac, étiquette de la vignette suisse (3.67.2) : même trait que les ciseaux.
 const BATEAU = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><path d="M3.5 13.5 12 11l8.5 2.5-2.3 5H5.8zM7 12.3V7h10v5.3M12 7V3.5M3 21.3c1.5 0 1.5-.8 3-.8s1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8"/></svg>`;
+const BADGE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><rect x="3" y="11" width="18" height="9" rx="2.5"/><path d="M7 15.5h4M8.5 7.5a5 5 0 0 1 7 0M6 4.8a8.6 8.6 0 0 1 12 0"/></svg>`;   // badge de télépéage
 const ETIQUETTE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
 const PICTOS = (r, t) => `${r.jumeau ? PANNEAU(t) : ''}${r.coupe ? CISEAUX(t) : ''}${(r.bacs || []).length ? BATEAU(t) : ''}`;
 // Nom d'une gare de la grille pour l'écran, le même que sur la feuille de route (3.82.1). Sans l'autoroute de la grille : un nom couvre
@@ -546,8 +547,11 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   // Ce qu'il faut faire en route (limiteur, sortie-rentrée) : aussi important que par où on passe, donc sous le nom, avant les coûts (3.88.0, demande
   // de l'auteur). Ce que ça rapporte est dans le détail, sur la ligne de son coût, avec le même fond gris (3.89.1).
   const astuce = (pic, txt) => `<div class="note110">${pic}<span>${txt}</span></div>`;
+  // Trajet quotidien à péage : l'abonnement, s'il rapporte. Hors du prix et du classement : il faut l'avoir pris (3.101.0).
+  const abo = r => (mois && !s.rembourse && (GABARITS[s.gabarit] || GABARITS.compacte).classe !== 2 ? abonnement(r, reseauGares, jours) : 0);
   const astuces = r => (r.jumeau ? astuce(PANNEAU(24), `<b>Limiteur à 110</b> sur ${Math.round(r.a110.km)} km d'autoroute`) : '')
-    + (r.coupe ? astuce(CISEAUX(24), `Sortir à ${garesTxt(r.coupe.gares)}, payer, reprendre un ticket`) : '');
+    + (r.coupe ? astuce(CISEAUX(24), `Sortir à ${garesTxt(r.coupe.gares)}, payer, reprendre un ticket`) : '')
+    + (abo(r) ? astuce(BADGE(24), `<b>Avec un abonnement</b> : −${Math.round(abo(r))}\u00a0€/mois de péage`) : '');
   // Le détail du coût, sous la barre des dépenses : un toucher sur elle l'ouvre (3.86.0 ; avant, sur chaque ligne de l'escalier). Un relevé, sans
   // phrase (3.88.0) : le nom à gauche, la valeur et son unité à droite. Seulement ce qui explique : les montants, le total et les couleurs sont dans la barre.
   // Au quotidien, tout y est pour un trajet : des litres du mois à côté des km d'un trajet ne se comparaient pas (3.89.1).
@@ -562,7 +566,8 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
       ...(r.tickets || []).flatMap(t => t.billets).map(([de, vers, p1, p2]) => [de === vers ? nomPeage(vers) : `${nomPeage(de)} → ${nomPeage(vers)}`, p1 ? fmtEur(classe === 2 ? p2 : p1) : 'gratuit en semaine']),
       reste >= 0.5 && [`${libres.join(', ')} (estimé)`, `≈ ${Math.round(reste)} €`],
       ...r.ouvrages.map(o => [`${o.nom}${o.verifier ? ' (à vérifier)' : ''}`, o.inconnu ? 'billet en plus' : !o.gratuit ? fmtEur(o.prix) : o.bac ? 'gratuit' : o.vignette ? 'déjà achetée' : 'gratuit dans ce sens']),
-      n > 0 && [`Gain ${n > 1 ? 'des sorties-rentrées' : 'de la sortie-rentrée'}, +${fmtT(r.coupe.min)}`, fmtEur(r.coupe.gain), true]];
+      n > 0 && [`Gain ${n > 1 ? 'des sorties-rentrées' : 'de la sortie-rentrée'}, +${fmtT(r.coupe.min)}`, fmtEur(r.coupe.gain), true],
+      abo(r) > 0 && ['Abonnement, dès 20 passages par mois', '−30 %', true]];
     const arrets = (r.src || r).arrets || {};
     const groupe = (mot, valeur, l) => { const suite = l.filter(Boolean); return suite.length || valeur ? `<li><b>${mot}</b>${valeur && `<b>${valeur}</b>`}</li>${suite.map(([m, v, gris]) => `<li class="dt-s${gris ? ' dt-a' : ''}"><span>${esc(m)}</span><span>${esc(v)}</span></li>`).join('')}` : ''; };
     return `<ul class="dt">${mois ? groupe('Par trajet', `× ${jours} par mois`, []) : ''}${groupe('Carburant', `${dec(c.litres)} ${u} à ${prixLitre(s.prix)}/${u}`, effets(r, c))}${groupe('Péage', '', peage)}${groupe('Distance', km(r.km), [
