@@ -1,7 +1,7 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
 import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, plusSobre, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
 import { fetchDelai, traceSegments, geocode, route, routeLieux, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES } from './routing.js';
-import { pointsDePassage, auCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
+import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
 import { lireAutoroutes, attributs } from './autoroutes.js';
 import { villesProches, villesDistinctives, routesDistinctives, nomsTrajets } from './villes.js';
@@ -25,7 +25,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.98.0';
+export const VERSION = '3.98.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -225,7 +225,7 @@ function etapesMaps({ r, c }, ref) {
   // Gardés par tracé : le double à 110 d'un trajet, refait à chaque prix, a les mêmes (3.58.0).
   const cle = ref && ref !== r ? ref.pts : null;
   let passage = passagesVus.get(r.pts);
-  if (!passage || passage.cle !== cle) passagesVus.set(r.pts, passage = { cle, pts: (cle ? pointsDePassage(r.pts, cle) : along(r.pts, [0.25, 0.5, 0.75])).map(p => auCalme(r, p, cle)) });
+  if (!passage || passage.cle !== cle) passagesVus.set(r.pts, passage = { cle, pts: toutesAuCalme(r, cle ? pointsDePassage(r.pts, cle) : along(r.pts, [0.25, 0.5, 0.75]), cle) });
   // Départ « Ma position » : on ne l'envoie pas, Maps part du téléphone (bouton « Démarrer » direct).
   const ici = ends && ends.a && ends.a.name === 'Ma position';
   // La station choisie pour le plein, puis le point gratuit de chaque coupe (après le péage), avec les points de passage : trois en tout,

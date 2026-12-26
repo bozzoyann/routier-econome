@@ -5,6 +5,17 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Chasse aux bugs : **3.98.1 (26 décembre 2026)**
+- **Cherché** : dix trajets relus à l'œil et à la machine, douze cas tordus, tous les états du résultat (pastilles, détail, voyage pro), interface en clair et en sombre, gestes au hasard aux deux écrans.
+
+| Défaut | Cause | Corrigé |
+|---|---|---|
+| Le périphérique parisien s'affichait sans nom, ou « D17 », « D103 » | Pas de numéro dans la carte : l'appli prenait celui d'une route voisine | « Périph », avec la direction de la route d'après (`cost.js` `euro`, `etapes.js`). Il compte aussi comme une grande route |
+| Deux étapes Maps à moins de 5 km : deux « Prochain arrêt » de suite | Étapes déplacées « au calme » (3.97.0) l'une vers l'autre, ou ajoutées tout près d'une autre | `mixtes.js` `toutesAuCalme` n'en rapproche plus ; `suivi-maps.js` déplace l'étape ajoutée en trop dans le plus long vide, si le GPS suit aussi bien. Aucune étape retirée |
+
+- **Mesuré avec TomTom**, 38 routes Toulouse → Lyon : 8 couples serrés → 2 (utiles : sans eux le GPS part ailleurs), 267 étapes avant comme après, autant de km suivis. Sur 22 routes Rennes → Paris : 7 → 1.
+- **Essayé et écarté** : ne poser aucune étape à moins de 5 km d'une autre (un trajet passait de 0,2 à 7,9 km hors tracé) ; sur une étape courte, préférer la direction de l'étape d'après (panneaux cachés un par un : 75 % de directions justes → 65 %).
+
 ### La recherche trie au vrai péage : **3.98.0 (26 décembre 2026)**
 - **Le défaut** : en recollant ses morceaux, l'appli comparait les routes sur un péage estimé d'après les manœuvres, faux de plus de 1 € sur 489 routes sur 1 728. Une section gratuite annoncée payante pouvait faire écarter une bonne route.
 - **La règle** (`recoller.js`, `app.js` `lirePeages`) : chercher les enchaînements au péage estimé, puis au péage de la carte embarquée (3.79.0). Aucune requête de plus. Les réponses reçues avant la carte sont relues au recollage suivant.

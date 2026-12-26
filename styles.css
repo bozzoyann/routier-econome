@@ -486,7 +486,7 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 .tr .via span{white-space:nowrap}.tr .refs .c:has(+.via){margin-right:4px}
 .c{font:700 var(--t-xs) var(--police);padding:2px 6px;border-radius:6px;background:var(--rouge);color:#fff;white-space:nowrap;flex:none}
 .c.cM{background:var(--metropole)}.c.cE{background:var(--dir-vert)}
-.c.cD{background:var(--jaune);color:#111827}
+.c.cD{background:var(--jaune);color:#111827}.c.cP{background:var(--asphalte)}
 /* Le trajet choisi : une ligne bleue */
 .tr.choisi .corps{background:var(--bleu);color:#fff}
 .tr.choisi .point{background:#fff}

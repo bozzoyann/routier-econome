@@ -116,6 +116,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Boutons ou détail sur les marches de l'escalier | Une fonction, un seul endroit : la carte du résultat ; l'escalier ne sert qu'à comparer (3.86.0, 26 décembre 2026) |
 | Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes » et « Maps » au départ, le reste se déplie (3.86.0, 26 décembre 2026) |
 | Retirer du lien Maps les étapes dont TomTom se passe | 47 étapes → 18 sur 17 petites routes, donc moins de « Prochain arrêt » à toucher ; mais Google peut choisir une autre route que TomTom (décision de l'auteur, 26 décembre 2026) |
+| Étape courte sans panneau lu : prendre la direction de l'étape d'après | Panneaux cachés un par un, 57 étapes de 10 à 25 km : 75 % justes → 65 %. Gardé pour le périphérique seul (3.98.1) |
+| Jamais deux étapes Maps à moins de 5 km | Jusqu'à 7,7 km suivis en moins : l'étape en trop se déplace, si le GPS suit aussi bien (3.98.1) |
 | Recoller au vrai péage seul, sans l'estimé | Jusqu'à 3,70 € perdus sur un trajet neuf : moins de pistes. Les deux péages ensemble sont en place (3.98.0) |
 | Équilibré au-delà de sa limite dès que le gain est gros | Paris → Rouen : −9 € pour +14 min, dans la limite de 20 min, plutôt que −21 € pour +28 min, qu'Économe propose déjà. La règle actuelle reste, très bonne affaire comprise (décision de l'auteur, 26 décembre 2026) |
 | Montants, total et couleurs répétés dans le détail du coût | Déjà dans la barre juste au-dessus : le détail n'explique que ce qui a besoin de l'être (3.88.0, 26 décembre 2026) |

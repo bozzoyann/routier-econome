@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { refDe, troncons, texteSigne } from '../cost.js';
+import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
 import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, numSortie, routesLues } from '../etapes.js';
 import { joindre } from '../mixtes.js';
 
@@ -289,6 +289,20 @@ test('panneaux-data : villes en vert et routes du réseau vert', async () => {
 test('troncons : une route qui n\'a qu\'un numéro européen n\'allonge pas la précédente', () => {
   const t = troncons([m(60, ['N 3'], 0, 5), m(1, ['Rue du Pont'], 5, 6), m(50, ['E 99'], 6, 9), m(2, [], 9, 10), m(90, ['A 8', 'E 99'], 10, 20, { highway: true })]);
   assert.deepEqual(t.map(x => [x.ref, x.e ?? null, x.km, x.i0, x.i1]), [['N3', null, 61, 0, 6], [null, 'E99', 52, 6, 10], ['A8', null, 90, 10, 20]]);
+});
+
+test('le périphérique porte son nom, pas un numéro européen ni un point (3.98.1)', () => {
+  const noms = [['Boulevard Périphérique Intérieur'], ['E 15', 'Boulevard Périphérique Intérieur'], ['E 15', 'E 50', 'Boulevard Périphérique Extérieur']];
+  const t = troncons([m(60, ['A 1'], 0, 5, { highway: true }), ...noms.map((n, i) => m(6, n, 5 + i, 6 + i)), m(90, ['A 13'], 8, 20, { highway: true })]);
+  assert.deepEqual(t.map(x => [x.ref, x.e ?? null, x.km]), [['A1', null, 60], [null, 'Périph', 18], ['A13', null, 90]]);
+  assert.equal(troncons([m(5, ['A 620', 'Périphérique Intérieur'], 0, 9)])[0].ref, 'A620', 'un vrai numéro passe devant');
+  assert.equal(petitesKm({ troncons: t }), 0, 'une grande route');
+  // Le réseau vert ne lui prête pas le numéro d'une nationale voisine.
+  const r = trajet([['A1', 60], [null, 40, { e: 'Périph' }], ['A13', 90]]), p = km => villeA('', km, 0).slice(1, 3).map(v => Math.round(v * 100)).join();
+  assert.deepEqual(feuilleRoute(r, { villes: [], panneaux: lirePanneaux({ POLES: [], VERTES: `\nN5:${p(65)},${p(75)},${p(90)}` }) }).map(e => e.ref), ['A1', 'Périph', 'A13']);
+  // Sa direction : celle de la route d'après, pas la ville qu'il longe.
+  const s = trajet([['A1', 60], [null, 40, { e: 'Périph' }], ['A13', 90, { vers: 'Cap' }]]);
+  assert.equal(feuilleRoute(s, { villes: [villeA('Longée', 95, 6, 90000), villeA('Cap', 185, 0, 90000)] })[1].vers, 'Cap');
 });
 
 test('feuilleRoute : numéro français retrouvé sous le numéro européen, petite route du départ rattachée', () => {

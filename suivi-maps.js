@@ -5,7 +5,7 @@
 
 import { TOMTOM } from './trafic.js';
 import { decode } from './cost.js';
-import { dkm, plusProche, reechantillonne, horsBouts } from './mixtes.js';
+import { dkm, cumul, plusProche, reechantillonne, horsBouts, ESPACE_KM } from './mixtes.js';
 
 export const ETAPES_MAX = 9;     // au plus dans l'appli Google Maps (trois dans un navigateur mobile)
 export const PRES_KM = 0.1;      // plus près : la même route
@@ -52,11 +52,12 @@ export const enOrdre = (points, pts) => points.map(p => [plusProche(pts, 0, pts.
  */
 export async function completer(pts, etapes, suivre, { max = ETAPES_MAX, assez = ASSEZ_KM, poser = p => p, gene = () => false } = {}) {
   const km = long(pts), note = gps => ecart(pts, gps).hors + Math.max(0, long(gps) - km);
+  const cum = cumul(pts), au = p => cum[plusProche(pts, 0, pts.length - 1, p)[1]], pres = (q, l) => Math.min(...l.map(x => Math.abs(au(x) - au(q))));   // km de route jusqu'à l'étape la plus proche
   for (const p of etapes.filter(gene)) {
     const avec = await suivre(etapes), reste = etapes.filter(x => x !== p), sans = avec && await suivre(reste);
     if (!sans) break;
     // Ailleurs sur ce que le GPS quitterait sans elle (tout près s'il ne quitte rien), à un endroit dégagé.
-    const q = poser(p, sans), l = enOrdre([...reste, q], pts), gps = gene(q) ? null : await suivre(l);
+    const q = poser(p, sans), l = enOrdre([...reste, q], pts), serre = pres(q, reste) < Math.min(ESPACE_KM, pres(p, reste)), gps = gene(q) || serre ? null : await suivre(l);
     if (gps && note(gps) <= note(avec) + PAREIL_KM) etapes = l;
   }
   let bon = etapes, mieux = Infinity, rates = 0;
@@ -64,8 +65,20 @@ export async function completer(pts, etapes, suivre, { max = ETAPES_MAX, assez =
     const gps = await suivre(l);
     if (!gps) return bon;
     const { hors, p } = ecart(pts, gps), cout = note(gps);
-    if (cout < mieux) { mieux = cout; bon = l; rates = 0; } else if (++rates > 1) return bon;
-    if (hors <= assez || !p || l.length >= max) return bon;
+    if (cout < mieux) { mieux = cout; bon = l; rates = 0; } else if (++rates > 1) break;
+    if (hors <= assez || !p || l.length >= max) break;
     l = enOrdre([...l, poser(p, gps)], pts);
   }
+  // Deux étapes serrées, dont une ajoutée ici : si le GPS suit aussi bien, elle va au milieu du plus long vide (3.98.1).
+  for (const p of bon.filter(x => !etapes.includes(x))) {
+    const reste = bon.filter(x => x !== p);
+    if (pres(p, reste) >= ESPACE_KM) continue;
+    const bornes = [0, ...reste.map(au), cum.at(-1)], vides = bornes.slice(1).map((b, i) => [b - bornes[i], (b + bornes[i]) / 2]), m = vides.sort((a, b) => b[0] - a[0])[0][1];
+    const q = poser(pts[cum.findIndex(x => x >= m)], pts), l = enOrdre([...reste, q], pts);
+    if (pres(q, reste) < ESPACE_KM || gene(q)) continue;
+    const gps = await suivre(l);
+    if (!gps) break;
+    if (note(gps) <= mieux + PAREIL_KM) bon = l;
+  }
+  return bon;
 }

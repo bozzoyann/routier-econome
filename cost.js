@@ -348,7 +348,9 @@ export const texteSigne = l => textes(l)[0] || null;
 export const lieuxSigne = l => textes(l).join(' | ') || null;
 
 // Numéro européen (« E 60 » → E60), pour une route que la carte ne nomme pas autrement (feuille de route, 3.61.0).
-const euro = m => (m.street_names || []).map(n => /^E\s?(\d+)$/.exec(n.trim())).filter(Boolean).map(x => `E${x[1]}`)[0] || null;
+// Le boulevard périphérique n'en a pas toujours, et personne ne l'appelle « E15 » : « Périph » (3.98.1).
+const euro = m => ((m.street_names || []).some(n => /^boulevard p[ée]riph[ée]rique/i.test(n.trim())) ? 'Périph'
+  : (m.street_names || []).map(n => /^E\s?(\d+)$/.exec(n.trim())).filter(Boolean).map(x => `E${x[1]}`)[0] || null);
 
 /**
  * Découpe les manœuvres en tronçons par numéro de route, dans l'ordre du trajet :
