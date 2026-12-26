@@ -25,7 +25,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.101.1';
+export const VERSION = '3.102.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -492,7 +492,8 @@ function render(dessin = true) {
   const nom = x => `${base(x)}${x.r.jumeau ? '\u00a0· à\u00a0110' : ''}${x.r.coupe ? `\u00a0· sortie-rentrée à\u00a0${x.r.coupe.gares.map(nomGare).join(' et ')}` : ''}`;
 
   // Tout se fait dans la carte du résultat, l'escalier ne sert qu'à comparer (3.86.0, demande de l'auteur : les mêmes boutons étaient en haut et
-  // en bas). Deux boutons au départ, « Étapes » et « Maps » ; les étapes dépliées, Maps passe au bout, à côté de la pompe : jamais deux à l'écran.
+  // en bas). Trois boutons, « Étapes », la pompe et « Maps » (3.102.0 : au bout des étapes, un testeur ne la trouvait pas) ; un volet déplié,
+  // Maps passe dessous : jamais deux à l'écran.
   const fleche = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
   const boutonMaps = x => { const arret = !!stationPrise(x.r); return `<a class="maps" data-parti="${x.r.id}" href="${gmaps(x, rapide.r)}" target="_blank" rel="noopener" aria-label="Ouvrir dans Maps${arret ? ', avec la station' : ''}">${arret ? POMPE : ''}Maps</a>`; };
   const boutonEtapes = (attributs = '') => `<button type="button" class="feuille-b" id="feuille" aria-expanded="${feuilleOuverte}"${attributs}>Étapes${fleche}</button>`;
@@ -504,6 +505,7 @@ function render(dessin = true) {
   // « Recommandé » : dans la liste et sur le graphique ; la carte du résultat, elle, est le détail de la pastille choisie (3.53.0). Au tout début de la recherche
   // (`attente`), la liste ne le montre pas encore ; un trajet choisi à la main se montre toujours.
   const attente = etatResultat() === 'noms' && best === recos[cran];
+  const volet = attente ? '' : feuilleOuverte ? feuille(best) : pleinOuvert && pleins && pleins.length ? listePlein(pleins, best.r.km) : '';
   const roles = ({ id, c, r }, enLigne = false) => (enLigne && id === recoId && !attente ? '<span class="pil pil-rec">Recommandé</span>' : '')
     + (id === rapide.id ? (enLigne || (recos[cran] === rapide && !attente) ? '' : '<span class="pil">Le plus rapide</span>') : id === maxId && id !== recoId ? '<span class="pil">Le plus économique</span>' : '')
     + (sobreId === id ? `<span class="pil pil-sobre">${FEUILLE}Le plus écologique${litresTxt(c)}</span>` : '');
@@ -613,7 +615,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   else synth += `<div class="dist">${roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
 <div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(best.r.min)}</span>${bouchonsTxt(best.r)}${ecart}</div>${mois ? `<div class="trafic-h">${unTrajet(best.c)}${rien ? ' · aucun détour rentable' : ''}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée vers ${versTxt(+depart + best.r.min * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detail(best) : ''}${ticket}
-<div class="actions">${boutonEtapes()}${feuilleOuverte ? '' : boutonMaps(best)}</div>${feuilleOuverte ? `${pleinOuvert && pleins && pleins.length ? listePlein(pleins, best.r.km) : feuille(best)}<div class="actions">${boutonPlein(pleins)}${boutonMaps(best)}</div>` : ''}`;
+<div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s))}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${boutonMaps(best)}</div>` : ''}`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
   if (!attente) synth += fixesTxt(best.r, rows);
   // La pastille choisie s'ouvre sur cette carte, comme un onglet (3.53.0) ; un trajet choisi à la main n'en a pas.
@@ -905,7 +907,7 @@ function voirEtape(j) {
 }
 
 // ---------- Le plein le moins cher sur la route (3.67.0, stations.js) ----------
-// Un bouton entre la feuille de route et Maps, avec le gain ; ouvert, une station tous les 200 km environ, trois au moins ; en toucher une l'ajoute au trajet Maps.
+// Un bouton entre « Étapes » et « Maps » ; ouvert, une station tous les 200 km environ, trois au moins ; en toucher une l'ajoute au trajet Maps.
 const POMPE = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.5 20h12M7.5 8h4M14 11h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9.5L17 6.5"/></svg>';
 const lusPlein = new WeakMap();   // tracé → {carbu, l: stations lues, cle, utiles: candidates, detours: id → {km, min} mesuré ou null, bonnes}
 const MESURES = 16;
@@ -945,12 +947,17 @@ async function mesurerDetours(r, v) {
 async function lirePlein(pts, carbu) {
   const v = { carbu, l: null, detours: new Map() };
   lusPlein.set(pts, v);
-  v.l = await chercherStations(carbu, pts);
-  if (v.l && v.l.length) render();
+  v.l = await chercherStations(carbu, pts); v.lu = true;
+  render();
 }
 const stationPrise = r => (pleinPris && lusPlein.get(r.pts)?.bonnes?.find(s => s.id === pleinPris)) || null;
 const prixLitre = p => `${p.toFixed(2).replace('.', ',')} €`;
-const boutonPlein = l => (!l || !l.length ? '' : `<button type="button" class="plein-b${l.some(s => s.id === pleinPris) ? ' pris' : ''}" id="plein" aria-expanded="${pleinOuvert}" aria-label="Plein sur la route, à partir de ${prixLitre(Math.min(...l.map(s => s.prix)))} le litre">${POMPE}<b>${prixLitre(Math.min(...l.map(s => s.prix)))}</b></button>`);
+/** La pompe tient sa place, grisée, tant que les prix se lisent : elle ne pousse pas Maps sous le doigt. Sous 100 km, il n'y a souvent aucune station à proposer. */
+function pleinAttendu(r, s) {
+  const v = lusPlein.get(r.pts);
+  return s.carbu !== ELEC && r.km >= 100 && navigator.onLine && (enCours() || !v || v.carbu !== s.carbu || !v.lu || !!v.mesure);
+}
+const boutonPlein = (l, attendu) => { const pret = !!l && l.length > 0; return !pret && !attendu ? '' : `<button type="button" class="plein-b" id="plein" aria-expanded="${pret && pleinOuvert}" aria-label="Stations sur la route"${pret ? '' : ' disabled'}>${POMPE}</button>`; };   // l'icône seule (demande de l'auteur, 3.102.0) : les prix sont dans la liste et sur la carte
 const ecartPlein = g => { const e = Math.round(g); return e > 0 ? `<b>−${e} €</b>` : e < 0 ? `+${-e} €` : '±0 €'; };
 // Le titre dit la règle (3.84.1) : à partir de 500 km, trois stations et plus, tous les 200 km environ ; plus court, elles sont plus serrées.
 const titrePlein = (n, km) => (km >= 500 ? 'Stations les plus rentables, tous les 200 km' : n > 1 ? `Les ${n} stations les plus rentables` : 'La station la plus rentable');
@@ -974,11 +981,11 @@ function prendreStation(id, depuis) {
 }
 $('list').addEventListener('click', e => {
   const b = e.target.closest('#plein, [data-plein]'); if (!b) return;
-  if (b.id === 'plein') { pleinOuvert = !pleinOuvert; if (etapeVue !== null) voirEtape(etapeVue); }   // les stations prennent la place des étapes
+  if (b.id === 'plein') { pleinOuvert = !pleinOuvert; feuilleOuverte = detailOuvert = false; if (etapeVue !== null) voirEtape(etapeVue); }   // un seul volet à la fois
   else prendreStation(+b.dataset.plein, b.querySelector('.pic'));
   if (b.id === 'plein') render();
   (b.id === 'plein' ? $('plein') : $('list').querySelector(`[data-plein="${b.dataset.plein}"]`))?.focus({ preventScroll: true });
-  montrerCadre('#feuille');
+  montrerCadre('#feuille', pleinOuvert);
 });
 
 // ---------- Carte : fond OpenStreetMap (Leaflet, copié dans vendor/leaflet) ----------

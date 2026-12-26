@@ -113,7 +113,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Adresse sous le nom de la station (retirée en 3.85.1) | La ville suffit ; l'arrêt s'ajoute à Maps d'un toucher (26 décembre 2026) |
 | La carte du résultat ouverte dans l'escalier, à la place de la marche choisie | Maps change de place à chaque pastille et sort de l'écran sur téléphone (3.86.0, 26 décembre 2026) |
 | Boutons ou détail sur les marches de l'escalier | Une fonction, un seul endroit : la carte du résultat ; l'escalier ne sert qu'à comparer (3.86.0, 26 décembre 2026) |
-| Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes » et « Maps » au départ, le reste se déplie (3.86.0, 26 décembre 2026) |
+| Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes », la pompe et « Maps » (3.102.0) ; le détail s'ouvre par la barre des coûts (26 décembre 2026) |
 | Retirer du lien Maps les étapes dont TomTom se passe | 47 étapes → 18 sur 17 petites routes, donc moins de « Prochain arrêt » à toucher ; mais Google peut choisir une autre route que TomTom (décision de l'auteur, 26 décembre 2026) |
 | Péages moins chers à certaines heures : A1 vers Paris le dimanche, A14 aux heures creuses, duplex A86 | Trop rare (décision de l'auteur, 26 décembre 2026) |
 | Abonnement de péage signalé au-delà de 30 min de trajet | L'appli ne sait pas si le trajet est régulier : on laisse au quotidien (décision de l'auteur, 26 décembre 2026) |

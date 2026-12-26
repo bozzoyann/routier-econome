@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La pompe à côté de Maps : **3.102.0 (26 décembre 2026)**
+- **Retour d'un testeur** : « Je ne vois pas l'option pour la station essence ». Depuis la 3.86.0, la pompe n'apparaissait qu'au bout des étapes dépliées. L'auteur la remonte à côté de « Maps ».
+- **Trois boutons** : « Étapes », la pompe, « Maps ». L'icône seule, sans le prix (choix de l'auteur) : il est dans la liste et sur la carte. La 3.86.0 en avait écarté quatre ; le détail du coût a quitté cette ligne depuis.
+- **Un seul volet à la fois** : étapes, stations ou coût. Volet déplié, « Maps » passe dessous, comme avant.
+- **Prix pas encore lus** : la pompe tient sa place, grisée, à partir de 100 km de trajet ; « Maps » ne bouge pas sous le doigt. Plus court, elle n'apparaît que s'il y a une station à proposer.
+- **Station ajoutée** : la pompe se lit sur « Maps » (3.87.0) ; son bouton ne passe plus au bleu, deux boutons pleins se touchaient.
+
 ### Suggestion touchée, accents des gares, minutes de la sortie-rentrée : **3.101.1 (26 décembre 2026)**
 - **Retour d'un testeur** : après une recherche, « Modifier », quelques lettres, la ville touchée dans la liste ; l'appli remettait l'ancienne arrivée et lançait la recherche. L'auteur l'avait vu aussi, et a deviné la cause.
 - **Cause** : la suggestion se choisissait dès l'appui. La liste se fermait, le trajet récent caché dessous se retrouvait sous le doigt et recevait la fin du geste. Au doigt seulement ; reproduit dans Chromium et dans Firefox, sur les deux écrans, avec la première suggestion.
