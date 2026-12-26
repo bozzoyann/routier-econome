@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reseau, suites, ticketSuite, ticketsTrajet, transitsTrajet, coupesSuite, coupesTrajet, choisirCoupes, jumeauCoupe, lireBoucle, appuis, FORFAIT_COUPE, DETOUR_MAX } from '../tickets.js';
+import { reseau, suites, ticketSuite, ticketsTrajet, transitsTrajet, coupesSuite, coupesTrajet, choisirCoupes, jumeauCoupe, lireBoucle, appuis, FORFAIT_COUPE, DETOUR_MAX, offrir, jourOuvre } from '../tickets.js';
 import { capDeg } from '../mixtes.js';
 import { cost, DEF, encode } from '../cost.js';
 import { GARES, TICKETS, GARES_ANNEE } from '../gares-data.js';
@@ -454,4 +454,20 @@ test('A79 en flux libre : deux portiques d\'un même point de péage, prix « Tr
   // un seul portique : son prix
   const seul = transitsTrajet([{ billets: [['E', 'E', 1.1, 1.7]], p1: 1.1, p2: 1.7 }], res);
   assert.equal(seul[0].p1, 1.1);
+});
+
+test('jourOuvre : ni week-end, ni jour férié, Pâques, Ascension et Pentecôte comprises', () => {
+  const j = (a, m, d) => jourOuvre(new Date(a, m - 1, d));
+  assert.ok(j(2027, 1, 5) && j(2027, 3, 26) && j(2028, 4, 18));
+  for (const x of [[2026, 12, 25], [2026, 12, 26], [2027, 1, 1], [2027, 3, 29], [2027, 5, 6], [2027, 5, 17], [2027, 7, 14], [2028, 4, 17], [2028, 5, 25], [2028, 6, 5]]) assert.ok(!j(...x), x.join('-'));
+});
+
+test('offrir : l\'A14 gratuite les jours ouvrés, vers la province d\'abord, dans les deux sens l\'été 2027', () => {
+  const ouest = [[48.905, 2.20], [48.91, 2.17], [48.917, 2.15], [48.92, 2.10]], est = ouest.slice().reverse(), M = 'PEAGE DE MONTESSON TARIF DE BASE';
+  const t = [{ troncons: [0], billets: [[M, M, 10.8, 20.8], ['A', 'B', 3, 4.5]], p1: 13.8, p2: 25.3 }], prix = (pts, a, m, d) => offrir({ pts }, t, new Date(a, m - 1, d, 9))[0];
+  assert.deepEqual(prix(ouest, 2027, 1, 5), { troncons: [0], billets: [[M, M, 0, 0], ['A', 'B', 3, 4.5]], p1: 3, p2: 4.5 });
+  assert.equal(prix(est, 2027, 7, 5).p1, 3);
+  for (const x of [[ouest, 2026, 11, 13], [ouest, 2027, 1, 1], [ouest, 2027, 1, 9], [ouest, 2027, 9, 1], [est, 2027, 1, 5], [est, 2027, 6, 25], [est, 2027, 9, 1]]) assert.equal(prix(...x).p1, 13.8, x.slice(1).join('-'));
+  assert.equal(t[0].p1, 13.8);   // la grille n'est pas touchée : le lendemain, elle ressert
+  assert.equal(offrir({ pts: ouest }, [{ troncons: [0], billets: [['A', 'B', 3, 4.5]], p1: 3, p2: 4.5 }], new Date(2027, 0, 5))[0].p1, 3);
 });

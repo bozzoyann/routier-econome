@@ -5,6 +5,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'A14 gratuite en semaine : **3.100.0 (26 décembre 2026)**
+- **La demande** (auteur) : corriger le prix de l'A14. Il remplace son choix de la 3.6.1 (signalée dans « Méthode de calcul », pas déduite).
+- **La règle** (arrêté du 13 novembre 2026, travaux de l'A13) : barrière de Montesson à 0 € du lundi au vendredi, hors jours fériés, classes 1, 2 et 5. Vers la province du 16 novembre 2026 au 31 août 2027, vers Paris du 28 juin au 31 août 2027. L'entrée de Chambourcy reste payante. Légifrance refuse les robots : dates reprises de la presse qui cite l'arrêté ; Sanef écrit « juin 2027 » pour la fin.
+- **Le code** : `tickets.js` `GRATUITES`, `offrir` (jour, sens du passage), `jourOuvre` (jours fériés calculés). Au jour du départ choisi, sinon aujourd'hui ; un trajet quotidien compte un jour de travail. Changer de jour ne refait ni la recherche ni les sorties-rentrées.
+- **Mesure**, Paris → Rouen : le plus rapide passe de 47 à 36 € un mardi ; un samedi ou un 1er janvier, rien ne change. Tarif au km de l'A14 laissé dans la recherche : à 0, le trajet conseillé en semaine reste le même, et celui du week-end perd 10 €.
+- **Rappel du bas de page** : lever le pied tôt, clim limitée et moteur coupé à l'arrêt s'ajoutent (demande de l'auteur).
+- **Pistes d'astuces mesurées, écartées** : limiteur à 120 ou à 100 (20 trajets du banc : 4 choix changent à 120, au mieux −1,40 € ; aucun à 100) ; sortir du péage pour faire le plein (12 trajets, prix du jour, 1,98 € sur l'aire contre 1,87 € dehors : 4 à 5 € pour 7 à 12 min de plus).
+
 ### Un rappel pour consommer moins : **3.99.0 (26 décembre 2026)**
 - **La demande** (auteur) : tout en bas, après le nombre de trajets comparés, les bonnes pratiques pour consommer moins. Une phrase, sans chiffre ni bouton, une fois la recherche finie (`app.js` `RAPPEL`).
 - **Idées d'astuces écartées** par l'auteur : prix à plusieurs, coffre de toit, heure de départ. Cette dernière mesurée avec TomTom (trafic habituel d'un vendredi, 20 h au lieu de 17 h, cinq trajets entre villes) : 11 à 31 min gagnées, presque pas d'euros.

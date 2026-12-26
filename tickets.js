@@ -347,6 +347,34 @@ export function transitsTrajet(out, res) {
   return out;
 }
 
+/* ---------- Péage offert certains jours (3.100.0) ---------- */
+/** Jours fériés de l'année (« mois-jour »), les trois qui suivent Pâques compris (calcul de Meeus). */
+function feries(an) {
+  const a = an % 19, b = Math.floor(an / 100), c = an % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  const mobiles = [1, 39, 50].map(j => { const d = new Date(an, Math.floor(n / 31) - 1, n % 31 + 1 + j); return `${d.getMonth() + 1}-${d.getDate()}`; });
+  return new Set(['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25', ...mobiles]);
+}
+/** Du lundi au vendredi, hors jours fériés. */
+export const jourOuvre = d => d.getDay() % 6 !== 0 && !feries(d.getFullYear()).has(`${d.getMonth() + 1}-${d.getDate()}`);
+/** Barrières gratuites les jours ouvrés, voitures et fourgons (classes 1 et 2). `sens` : [cap, premier jour, dernier jour]. A14 : travaux de
+ *  l'A13, arrêté du 13 novembre 2026 ; à retirer en septembre 2027. L'entrée de Chambourcy reste payante. */
+export const GRATUITES = [{ nom: 'PEAGE DE MONTESSON TARIF DE BASE', p: [48.91348, 2.1604], sens: [['ouest', '2026-11-16', '2027-08-31'], ['est', '2027-06-28', '2027-08-31']] }];
+/** Les tickets du trajet `r`, à 0 € là où la barrière est gratuite ce jour-là, dans ce sens. */
+export function offrir(r, tickets, date, liste = GRATUITES) {
+  if (!tickets?.length || !jourOuvre(date)) return tickets;
+  const jour = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const libres = new Set(liste.filter(g => tickets.some(t => t.billets.some(b => b[0] === g.nom && b[1] === g.nom)) && g.sens.some(([cap, du, au]) => {
+    const [d, i] = plusProche(r.pts, 0, r.pts.length - 1, g.p, 1);
+    return jour >= du && jour <= au && d <= 1 && (capDeg(r.pts, i) >= 180) === (cap === 'ouest');
+  })).map(g => g.nom));
+  if (!libres.size) return tickets;
+  return tickets.map(t => {
+    const billets = t.billets.map(b => (b[0] === b[1] && libres.has(b[0]) ? [b[0], b[1], 0, 0] : b));
+    return { ...t, billets, p1: +billets.reduce((s, b) => s + b[2], 0).toFixed(2), p2: +billets.reduce((s, b) => s + b[3], 0).toFixed(2) };
+  });
+}
+
 /* ---------- Ticket coupé (2.19.0) ---------- */
 // Sortir à un échangeur, payer, reprendre aussitôt un ticket : deux tickets coûtent parfois moins qu'un seul (les
 // grilles ne suivent pas la distance). Au plus 2 coupes par trajet ; le détour (sortie, péage, rond-point, retour)

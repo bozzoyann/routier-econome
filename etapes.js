@@ -122,7 +122,7 @@ export function peagesPlaces(r, { toll = 0, classe = 1, facteur = 1, gares = [] 
     for (const k of t.troncons) pris.add(k);
     const a = seg[t.troncons[0]], z = seg[t.troncons.at(-1)];
     if (!a || !z) continue;
-    for (const [, sortie, p1, p2] of t.billets) peages.push({ i: z.i1, texte: `Péage ${aGare(nomPeage(sortie))}`, prix: classe === 2 ? p2 : p1, environ: false });
+    for (const [, sortie, p1, p2] of t.billets) if (p1) peages.push({ i: z.i1, texte: `Péage ${aGare(nomPeage(sortie))}`, prix: classe === 2 ? p2 : p1, environ: false });
     const [de, vers] = t.billets[0], g = de !== vers && gares.find(x => x.nom === de);
     if (g && g.pos.some(x => dkm(x.p, r.pts[a.i0]) < 3)) entrees.push({ i: a.i0, nom: nomPeage(de) });
   }
