@@ -5,6 +5,37 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'abonnement au trajet régulier : **3.101.0 (26 décembre 2026)**
+- **La demande** (auteur) : une astuce du genre péage ou 110. Sur un trajet quotidien à péage, une ligne sous le titre : « Avec un abonnement : −14 €/mois de péage », et la condition dans le détail.
+- **Les offres**, lues chez les vendeurs : [Ulys 30](https://ulys.com/faq/quel-est-labonnement-ideal-pour-des-trajets-domiciletravail/) (Vinci) et [Fréquence+](https://www.bipandgo.com/abonnement-telepeage-particuliers/reseau-sanef) (Sanef, Sapn) : −30 % sur un trajet choisi dès 20 passages dans le mois, retour compris, 3 € par mois chez Sanef. Cito 30 (APRR, AREA) : même règle, lue dans une recherche, pas sur le site ; prix par mois d'Ulys non trouvé, compté pareil. Les 40 % encore cités dataient de 2023. ATMB a son propre barème (15 à 40 % selon la dépense) : pas compté, comme ALIS, Atlandes, A'liénor et les autres petits réseaux.
+- **La mesure** : 22 trajets de 18 à 48 min, six réglages du serveur. 18 plus rapides à péage, 8 conseillés à péage (l'appli préfère souvent la route gratuite) ; l'abonnement ne change aucun conseil. Il ferait gagner 6 à 17 € par mois sur ces 8-là.
+- **Donc** : hors du prix et du classement ; à partir de 4 € gagnés par mois ; le billet le plus cher seulement ; rien pour un péage remboursé ni pour un fourgon ; dès 10 jours de travail par mois. Le gain compte l'aller seul, comme tout le mode quotidien.
+- **Limite** : au-delà de 30 min, le trajet est « unique » et la ligne ne s'affiche pas.
+
+### L'A14 gratuite en semaine : **3.100.0 (26 décembre 2026)**
+- **La demande** (auteur) : corriger le prix de l'A14. Il remplace son choix de la 3.6.1 (signalée dans « Méthode de calcul », pas déduite).
+- **La règle** (arrêté du 13 novembre 2026, travaux de l'A13) : barrière de Montesson à 0 € du lundi au vendredi, hors jours fériés, classes 1, 2 et 5. Vers la province du 16 novembre 2026 au 31 août 2027, vers Paris du 28 juin au 31 août 2027. L'entrée de Chambourcy reste payante. Légifrance refuse les robots : dates reprises de la presse qui cite l'arrêté ; Sanef écrit « juin 2027 » pour la fin.
+- **Le code** : `tickets.js` `GRATUITES`, `offrir` (jour, sens du passage), `jourOuvre` (jours fériés calculés). Au jour du départ choisi, sinon aujourd'hui ; un trajet quotidien compte un jour de travail. Changer de jour ne refait ni la recherche ni les sorties-rentrées.
+- **Mesure**, Paris → Rouen : le plus rapide passe de 47 à 36 € un mardi ; un samedi ou un 1er janvier, rien ne change. Tarif au km de l'A14 laissé dans la recherche : à 0, le trajet conseillé en semaine reste le même, et celui du week-end perd 10 €.
+- **Rappel du bas de page** : lever le pied tôt, clim limitée et moteur coupé à l'arrêt s'ajoutent (demande de l'auteur).
+- **Pistes d'astuces mesurées, écartées** : limiteur à 120 ou à 100 (20 trajets du banc : 4 choix changent à 120, au mieux −1,40 € ; aucun à 100) ; sortir du péage pour faire le plein (12 trajets, prix du jour, 1,98 € sur l'aire contre 1,87 € dehors : 4 à 5 € pour 7 à 12 min de plus).
+
+### Un rappel pour consommer moins : **3.99.0 (26 décembre 2026)**
+- **La demande** (auteur) : tout en bas, après le nombre de trajets comparés, les bonnes pratiques pour consommer moins. Une phrase, sans chiffre ni bouton, une fois la recherche finie (`app.js` `RAPPEL`).
+- **Idées d'astuces écartées** par l'auteur : prix à plusieurs, coffre de toit, heure de départ. Cette dernière mesurée avec TomTom (trafic habituel d'un vendredi, 20 h au lieu de 17 h, cinq trajets entre villes) : 11 à 31 min gagnées, presque pas d'euros.
+- **Au passage** : dans la liste des trajets, une route de métropole (« M50 ») était en rouge ; elle a sa couleur, comme sur la feuille de route.
+
+### Chasse aux bugs : **3.98.1 (26 décembre 2026)**
+- **Cherché** : dix trajets relus à l'œil et à la machine, douze cas tordus, tous les états du résultat (pastilles, détail, voyage pro), interface en clair et en sombre, gestes au hasard aux deux écrans.
+
+| Défaut | Cause | Corrigé |
+|---|---|---|
+| Le périphérique parisien s'affichait sans nom, ou « D17 », « D103 » | Pas de numéro dans la carte : l'appli prenait celui d'une route voisine | « Périph », avec la direction de la route d'après (`cost.js` `euro`, `etapes.js`). Il compte aussi comme une grande route |
+| Deux étapes Maps à moins de 5 km : deux « Prochain arrêt » de suite | Étapes déplacées « au calme » (3.97.0) l'une vers l'autre, ou ajoutées tout près d'une autre | `mixtes.js` `toutesAuCalme` n'en rapproche plus ; `suivi-maps.js` déplace l'étape ajoutée en trop dans le plus long vide, si le GPS suit aussi bien. Aucune étape retirée |
+
+- **Mesuré avec TomTom**, 38 routes Toulouse → Lyon : 8 couples serrés → 2 (utiles : sans eux le GPS part ailleurs), 267 étapes avant comme après, autant de km suivis. Sur 22 routes Rennes → Paris : 7 → 1.
+- **Essayé et écarté** : ne poser aucune étape à moins de 5 km d'une autre (un trajet passait de 0,2 à 7,9 km hors tracé) ; sur une étape courte, préférer la direction de l'étape d'après (panneaux cachés un par un : 75 % de directions justes → 65 %).
+
 ### La recherche trie au vrai péage : **3.98.0 (26 décembre 2026)**
 - **Le défaut** : en recollant ses morceaux, l'appli comparait les routes sur un péage estimé d'après les manœuvres, faux de plus de 1 € sur 489 routes sur 1 728. Une section gratuite annoncée payante pouvait faire écarter une bonne route.
 - **La règle** (`recoller.js`, `app.js` `lirePeages`) : chercher les enchaînements au péage estimé, puis au péage de la carte embarquée (3.79.0). Aucune requête de plus. Les réponses reçues avant la carte sont relues au recollage suivant.

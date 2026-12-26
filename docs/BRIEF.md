@@ -167,7 +167,7 @@ Une page statique (GitHub Pages), sans serveur, sans compte, sans dépendance à
 | **v3** Les ruses de l'économe (ticket de gare à gare, sortie-reprise, à 110) | ✓ |
 | **v4** L'économe du quotidien | en bêta |
 
-**v4, reste à faire** : seuil du quotidien à trancher ; option abonnement. Terminée quand, sur un vrai trajet domicile-travail, le trajet recommandé à 8 h tient compte du trafic et reste le même d'un jour à l'autre.
+**v4, reste à faire** : seuil du quotidien à trancher. Terminée quand, sur un vrai trajet domicile-travail, le trajet recommandé à 8 h tient compte du trafic et reste le même d'un jour à l'autre.
 
 ## Limites connues
 
@@ -175,5 +175,5 @@ Une page statique (GitHub Pages), sans serveur, sans compte, sans dépendance à
 - **Un seul véhicule mesuré** : conso, relief et trajet à 110 calés sur une compacte essence ; les autres gabarits sont déduits.
 - **Hypothèses, pas des mesures** : bouchons (1 L/h), feux (0,01 L), usure en ville.
 - **Péage** : une gare non reconnue retombe sur le tarif au km (signalé dans le détail).
-- **Google Maps** refait son tracé entre les étapes du lien : trois sans clé TomTom ; avec une clé, le lien du trajet en tête en reçoit d'autres là où le GPS quitterait la route, neuf au plus, aucune à moins de 8 km des deux bouts (`suivi-maps.js`). Chaque étape se pose loin des carrefours (3.97.0, `mixtes.js` `auCalme`) : Maps y demande un toucher, et son tracé peut rester gris jusqu'à la manœuvre suivante.
+- **Google Maps** refait son tracé entre les étapes du lien : trois sans clé TomTom ; avec une clé, le lien du trajet en tête en reçoit d'autres là où le GPS quitterait la route, neuf au plus, aucune à moins de 8 km des deux bouts (`suivi-maps.js`). Chaque étape se pose loin des carrefours (3.97.0, `mixtes.js` `auCalme`) : Maps y demande un toucher, et son tracé peut rester gris jusqu'à la manœuvre suivante. Deux étapes restent à 5 km l'une de l'autre au moins, sauf si le GPS partait ailleurs (3.98.1).
 - **Serveur public** : partagé, sans garantie. Au-delà d'un cercle privé, il faudrait un serveur à soi.

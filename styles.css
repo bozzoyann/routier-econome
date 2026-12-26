@@ -395,7 +395,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .actions .maps{min-height:48px;border-radius:var(--r-m)}button.maps{border:0;font:600 var(--t-m) var(--police)}.actions button:disabled{opacity:.5}
 
 /* Avancement : une petite route qui se trace */
-.bilan-li{padding:4px 4px 8px}.bilan-li:has(#bilan:empty){display:none}
+.bilan-li{padding:4px 4px 8px}.bilan-li:has(#bilan:empty){display:none}.rappel{flex-basis:100%}
 /* Avancement dans la plaque du trajet, sous les noms et les boutons, sur toute la largeur */
 #avancement{flex-basis:100%;display:flex;flex-direction:column;gap:4px;padding:2px 10px 2px 0}#avancement:empty{display:none}
 :is(#avancement,.epingle) .avance-txt{font-size:var(--t-xs);flex-wrap:nowrap;align-items:flex-start}:is(#avancement,.epingle) .pc{flex:none;white-space:nowrap;line-height:20px}
@@ -486,7 +486,7 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 .tr .via span{white-space:nowrap}.tr .refs .c:has(+.via){margin-right:4px}
 .c{font:700 var(--t-xs) var(--police);padding:2px 6px;border-radius:6px;background:var(--rouge);color:#fff;white-space:nowrap;flex:none}
 .c.cM{background:var(--metropole)}.c.cE{background:var(--dir-vert)}
-.c.cD{background:var(--jaune);color:#111827}
+.c.cD{background:var(--jaune);color:#111827}.c.cP{background:var(--asphalte)}
 /* Le trajet choisi : une ligne bleue */
 .tr.choisi .corps{background:var(--bleu);color:#fff}
 .tr.choisi .point{background:#fff}

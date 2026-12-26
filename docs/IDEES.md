@@ -45,7 +45,6 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Le plus confortable** : le moins de feux et de ronds-points. Les ronds-points sont déjà dans chaque réponse du serveur (30 trajets : 8 en moyenne au plus rapide, 35 en Équilibré, 71 en Max) | Vérifier que les comptes reflètent le ressenti |
 | **Rennes → Paris** : par Laval et la N12, 79 € à +46 min, trouvé par TomTom seulement (l'appli a 70 € à +58 min) | Un second cas du même genre, avant d'ajouter des requêtes |
 | **Voiture louée (LOA, LLD)** : l'usure n'y pèse pas pareil. Sous le forfait de km, elle est déjà payée par le loyer, au plus près de 0 ; au-delà, chaque km est facturé, [5 à 10 centimes](https://www.maif.fr/vehicule-mobilite/guide-achat-voiture/depassement-kilometrage-loa) ou plus selon le contrat, l'ordre de grandeur de l'usure actuelle | Chantier à prévoir (demande de l'auteur, 22 décembre 2026) : voir un ou deux vrais contrats (forfait, prix du km en trop, pneus et entretien compris ou non). En attendant, le champ « Usure » se règle à la main |
-| **Abonnement trajets fréquents** (badge, ≈ −30 %) | Relever les vraies offres |
 | **Départ à froid** : ≈ 0,1 L par départ, coût fixe | Quelques petits trajets mesurés de plus |
 | **Coût d'une relance** (feu, rond-point) : 0,01 L par feu, supposé | Traces GPS en ville et sur départementale |
 | **Relief** : part rendue en descente supposée (la moitié) | Une montée et une descente mesurées |
@@ -60,7 +59,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Tirelire et « trajet fait ? »** (3.67.0) : gardées le temps de recaler l'appli avec les durées réelles, à retirer à terme (auteur, 25 décembre 2026) | Une dizaine de trajets notés |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
-| Étapes intermédiaires, coût par personne | Pas demandé pour l'instant |
+| Étapes intermédiaires | Pas demandé pour l'instant |
 
 ## Écarté, ne pas reproposer
 
@@ -116,6 +115,16 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Boutons ou détail sur les marches de l'escalier | Une fonction, un seul endroit : la carte du résultat ; l'escalier ne sert qu'à comparer (3.86.0, 26 décembre 2026) |
 | Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes » et « Maps » au départ, le reste se déplie (3.86.0, 26 décembre 2026) |
 | Retirer du lien Maps les étapes dont TomTom se passe | 47 étapes → 18 sur 17 petites routes, donc moins de « Prochain arrêt » à toucher ; mais Google peut choisir une autre route que TomTom (décision de l'auteur, 26 décembre 2026) |
+| Péages moins chers à certaines heures : A1 vers Paris le dimanche, A14 aux heures creuses, duplex A86 | Trop rare (décision de l'auteur, 26 décembre 2026) |
+| Abonnement de péage signalé au-delà de 30 min de trajet | L'appli ne sait pas si le trajet est régulier : on laisse au quotidien (décision de l'auteur, 26 décembre 2026) |
+| L'abonnement de péage compté dans le prix et le classement | Vingt-deux trajets : aucun conseil ne change. Et il faut l'avoir pris : signalé seulement (3.101.0, 26 décembre 2026) |
+| Limiteur à 120, ou à 100 sur les voies à 110 | Vingt trajets : 4 choix changent à 120, au mieux −1,40 € ; aucun à 100. Le 110 suffit (26 décembre 2026) |
+| Sortir du péage pour un plein moins cher | 4 à 5 € gagnés sur 40 L, 7 à 12 min perdues : au bord du seuil (26 décembre 2026) |
+| Astuce « À plusieurs » : prix par personne | Évident (décision de l'auteur, 26 décembre 2026) |
+| Astuces « coffre de toit » et « pneus » en tuiles | Évident aussi : un simple rappel en bas de page suffit (3.99.0, 26 décembre 2026) |
+| Astuce « Partir au bon moment » : comparer les heures de départ | Du temps (11 à 31 min sur cinq trajets, 20 h au lieu de 17 h), presque pas d'euros ; ne plaît pas à l'auteur (26 décembre 2026) |
+| Étape courte sans panneau lu : prendre la direction de l'étape d'après | Panneaux cachés un par un, 57 étapes de 10 à 25 km : 75 % justes → 65 %. Gardé pour le périphérique seul (3.98.1) |
+| Jamais deux étapes Maps à moins de 5 km | Jusqu'à 7,7 km suivis en moins : l'étape en trop se déplace, si le GPS suit aussi bien (3.98.1) |
 | Recoller au vrai péage seul, sans l'estimé | Jusqu'à 3,70 € perdus sur un trajet neuf : moins de pistes. Les deux péages ensemble sont en place (3.98.0) |
 | Équilibré au-delà de sa limite dès que le gain est gros | Paris → Rouen : −9 € pour +14 min, dans la limite de 20 min, plutôt que −21 € pour +28 min, qu'Économe propose déjà. La règle actuelle reste, très bonne affaire comprise (décision de l'auteur, 26 décembre 2026) |
 | Montants, total et couleurs répétés dans le détail du coût | Déjà dans la barre juste au-dessus : le détail n'explique que ce qui a besoin de l'être (3.88.0, 26 décembre 2026) |

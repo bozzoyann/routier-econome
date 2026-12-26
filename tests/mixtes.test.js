@@ -147,6 +147,10 @@ test('étape au calme : juste après une manœuvre, de la route libre devant, sa
   // Aucun endroit assez calme : le plus dégagé du voisinage, jamais une erreur.
   pres(auCalme(trajet(Array.from({ length: 61 }, (_, i) => i).filter(i => i !== 31)), a(33)), 30.3);
   assert.deepEqual(auCalme({ pts }, a(20)), a(20));   // manœuvres inconnues
+  // Deux étapes ne se rapprochent pas à moins de 5 km (3.98.1) : la première irait au km 31,2, à 3,8 km de la seconde.
+  const { toutesAuCalme } = await import('../mixtes.js');
+  const l = toutesAuCalme(r, [a(30.4), a(35)]); pres(l[0], 30.4); pres(l[1], 35);
+  const loin = toutesAuCalme(r, [a(20), a(30.4)]); pres(loin[0], 20); pres(loin[1], 31.2);
   const { libreDevant } = await import('../mixtes.js');
   assert.ok(Math.abs(libreDevant(r, a(30.4)) - 0.5) < 0.02); assert.ok(Math.abs(libreDevant(r, [45 + 10.05 / 111.2, 2]) - 19.95) < 0.02); assert.equal(libreDevant({ pts }, a(20)), Infinity);
 });

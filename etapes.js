@@ -122,7 +122,7 @@ export function peagesPlaces(r, { toll = 0, classe = 1, facteur = 1, gares = [] 
     for (const k of t.troncons) pris.add(k);
     const a = seg[t.troncons[0]], z = seg[t.troncons.at(-1)];
     if (!a || !z) continue;
-    for (const [, sortie, p1, p2] of t.billets) peages.push({ i: z.i1, texte: `Péage ${aGare(nomPeage(sortie))}`, prix: classe === 2 ? p2 : p1, environ: false });
+    for (const [, sortie, p1, p2] of t.billets) if (p1) peages.push({ i: z.i1, texte: `Péage ${aGare(nomPeage(sortie))}`, prix: classe === 2 ? p2 : p1, environ: false });
     const [de, vers] = t.billets[0], g = de !== vers && gares.find(x => x.nom === de);
     if (g && g.pos.some(x => dkm(x.p, r.pts[a.i0]) < 3)) entrees.push({ i: a.i0, nom: nomPeage(de) });
   }
@@ -249,7 +249,7 @@ function estVerte(ref, pts, i0, i1, vertes) {
 // qui a le plus de points à moins de 2 km du tracé, deux au moins (une route qu'on croise n'en a qu'un). Pas pour une
 // autoroute : la nationale qui la longe lui donnait son nom (3.67.0).
 function numeroVert(t, pts, vertes) {
-  const seg = vertes && t.e ? pts.slice(t.i0, t.i1 + 1).filter((_, k, l) => k % Math.ceil(l.length / 200) === 0) : [];
+  const seg = vertes && /^E/.test(t.e || '') ? pts.slice(t.i0, t.i1 + 1).filter((_, k, l) => k % Math.ceil(l.length / 200) === 0) : [];
   if (!seg.length) return null;
   const [n, ref] = [...vertes].map(([ref, l]) => [l.filter(p => seg.some(q => Math.abs(p[0] - q[0]) < 0.02 && dkm(p, q) < 2)).length, ref]).sort((a, b) => b[0] - a[0])[0] || [0];
   return n >= 2 ? ref : null;
@@ -414,7 +414,8 @@ export function feuilleRoute(r, { max = 7, arrivee = null, peages = [], entrees 
     if (!cap) {
       // Sur l'autoroute, une grande ville s'annonce de loin : l'arrivée au bout de l'étape, plutôt qu'une ville plus petite en chemin (3.67.1).
       const v = devant(i0, i1, x.auto || t.ref?.[0] === 'N' ? 6 : 3, verte), annoncee = x.auto && arrivee && pole(arrivee) && dkm(r.pts[i1], B) < APPROCHE_KM;
-      suivant = annoncee && habitants(arrivee) >= habitants(v) ? arrivee : verte && prochainPole(i0) || v || !x.auto && devant(i0, i1, PASSEE_KM, verte, 0, 50000) || (!x.auto && !fin && mene(t.ref, i0, der.i1, t.ref?.[0] === 'N' ? 6 : 3, verte)) || (utile(suivant, x, i0) ? suivant : arrivee);
+      // Sur le périphérique, la direction est celle de la route d'après, pas une ville qu'on contourne (3.98.1).
+      suivant = t.ref === 'Périph' ? suivant : annoncee && habitants(arrivee) >= habitants(v) ? arrivee : verte && prochainPole(i0) || v || !x.auto && devant(i0, i1, PASSEE_KM, verte, 0, 50000) || (!x.auto && !fin && mene(t.ref, i0, der.i1, t.ref?.[0] === 'N' ? 6 : 3, verte)) || (utile(suivant, x, i0) ? suivant : arrivee);
       if (x.auto) suivant = capAuto(t.ref, i0, der.i1, suivant);
     }
     const auBac = !cap && bac, vers = auBac ? null : cap || suivant;   // aucun panneau lu avant un bac : « Jusqu'au bac »

@@ -79,3 +79,14 @@ test('completer : une étape gênante se déplace si le GPS suit aussi bien, et 
   demandes.length = 0; await completer(route, tout, suivre); assert.deepEqual(demandes, [4]);
   assert.deepEqual(await completer(route, tout, async () => null, { gene: () => true }), tout);
 });
+
+test('completer : deux étapes serrées, l\'ajoutée va dans le plus long vide, sans jamais disparaître (3.98.1)', async () => {
+  const suivre = async l => gpsPar(l), b = k => [45.1, k + 0.5], vaine = [45, 1.15], utile = [45.1, 1.19];   // à 3 km l'une de l'autre
+  const vers = () => { let n = 0; return x => (Math.abs(x[1] - 1.5) < 0.1 ? (n++ ? utile : vaine) : x); }, bouts = l => l.map(p => +p[1].toFixed(2));
+  assert.deepEqual(bouts(await completer(route, [b(0), b(2)], suivre, { poser: vers() })), [0.5, 1.19, 1.8, 2.5]);
+  // Une étape de départ reste, même serrée ; une étape ajoutée qui tient la route aussi.
+  assert.deepEqual(bouts(await completer(route, [b(0), vaine, b(2)], suivre, { poser: x => (Math.abs(x[1] - 1.5) < 0.1 ? utile : x) })), [0.5, 1.15, 1.19, 2.5]);
+  // Une étape gênante n'est pas déplacée contre sa voisine.
+  const genante = [45.1, 1.35], tout = [b(0), genante, b(1), b(2)];
+  assert.deepEqual(await completer(route, tout, suivre, { gene: p => p === genante, poser: () => [45.1, 1.48] }), tout);
+});

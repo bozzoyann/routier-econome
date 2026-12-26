@@ -1,7 +1,7 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
 import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, plusSobre, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
 import { fetchDelai, traceSegments, geocode, route, routeLieux, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES } from './routing.js';
-import { pointsDePassage, auCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
+import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
 import { lireAutoroutes, attributs } from './autoroutes.js';
 import { villesProches, villesDistinctives, routesDistinctives, nomsTrajets } from './villes.js';
@@ -11,7 +11,7 @@ import { villesCarte, feuilleRoute, routesLues, peagesPlaces, lirePanneaux, lire
 import { cleMorceau } from './explore.js';
 import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
-import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe } from './tickets.js';
+import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe, offrir, jourOuvre, abonnement } from './tickets.js';
 import { prixDuJour, prixSaisis } from './carburant.js';
 import { TYPES, vehiculeMoyen, estMoyen, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
@@ -25,7 +25,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.98.0';
+export const VERSION = '3.101.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -101,6 +101,7 @@ const CISEAUX = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t
 // Allure et ticket du trajet, devant ses routes : panneau 110, ciseaux.
 // Bateau d'un bac, étiquette de la vignette suisse (3.67.2) : même trait que les ciseaux.
 const BATEAU = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><path d="M3.5 13.5 12 11l8.5 2.5-2.3 5H5.8zM7 12.3V7h10v5.3M12 7V3.5M3 21.3c1.5 0 1.5-.8 3-.8s1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8"/></svg>`;
+const BADGE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><rect x="3" y="11" width="18" height="9" rx="2.5"/><path d="M7 15.5h4M8.5 7.5a5 5 0 0 1 7 0M6 4.8a8.6 8.6 0 0 1 12 0"/></svg>`;   // badge de télépéage
 const ETIQUETTE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
 const PICTOS = (r, t) => `${r.jumeau ? PANNEAU(t) : ''}${r.coupe ? CISEAUX(t) : ''}${(r.bacs || []).length ? BATEAU(t) : ''}`;
 // Nom d'une gare de la grille pour l'écran, le même que sur la feuille de route (3.82.1). Sans l'autoroute de la grille : un nom couvre
@@ -225,7 +226,7 @@ function etapesMaps({ r, c }, ref) {
   // Gardés par tracé : le double à 110 d'un trajet, refait à chaque prix, a les mêmes (3.58.0).
   const cle = ref && ref !== r ? ref.pts : null;
   let passage = passagesVus.get(r.pts);
-  if (!passage || passage.cle !== cle) passagesVus.set(r.pts, passage = { cle, pts: (cle ? pointsDePassage(r.pts, cle) : along(r.pts, [0.25, 0.5, 0.75])).map(p => auCalme(r, p, cle)) });
+  if (!passage || passage.cle !== cle) passagesVus.set(r.pts, passage = { cle, pts: toutesAuCalme(r, cle ? pointsDePassage(r.pts, cle) : along(r.pts, [0.25, 0.5, 0.75]), cle) });
   // Départ « Ma position » : on ne l'envoie pas, Maps part du téléphone (bouton « Démarrer » direct).
   const ici = ends && ends.a && ends.a.name === 'Ma position';
   // La station choisie pour le plein, puis le point gratuit de chaque coupe (après le péage), avec les points de passage : trois en tout,
@@ -354,18 +355,21 @@ function chiffrer(s, liste) {
   const mois = court && !maintenant && !depart;   // trajet quotidien : chaque coût passe au mois (cost.js auMois, 20 trajets) ; la vignette suisse, à l'année, n'y compte pas
   // Ponts, tunnels, bacs, vignette : prix fixes au jour du départ, relus si le jour change ou si la vignette est achetée (3.67.2).
   const auj = depart || new Date(), vignette = mois || s.vignette, quand = `${s.jour} ${vignette}`;
+  const ouvre = new Date(auj.getFullYear(), auj.getMonth(), auj.getDate()); while (mois && !jourOuvre(ouvre)) ouvre.setDate(ouvre.getDate() + 1);   // le trajet quotidien : un jour de travail
   for (const r of liste) {
     if (r.id == null) r.id = seq++;   // identifiant stable : couleur et sélection ne bougent pas quand la liste se réordonne
     if (!r.ouvrages || r.ouvragesDe !== quand) { r.ouvrages = ouvragesTraverses(r, auj, { vignette }); r.ouvragesDe = quand; delete r.j110; }
     // Tickets de gare à gare (2.18.0) : grilles chargées au premier trajet à péage, puis calculés une fois par trajet.
     if (!r.tickets && r.tollKm >= 1) {
       const res = grilles();
-      if (res) { r.tickets = ticketsTrajet(r, res, new Set(r.ouvrages.map(o => o.i))); delete r.coupes; delete r.j110; }
+      if (res) { r.tickets = r.grille = ticketsTrajet(r, res, new Set(r.ouvrages.map(o => o.i))); delete r.ticketsDu; delete r.coupes; delete r.j110; }
     }
+    // Barrière gratuite ce jour-là (3.100.0) : relu quand le jour change.
+    if (r.tickets && r.ticketsDu !== +ouvre) { const t = offrir(r, r.grille, ouvre); r.ticketsDu = +ouvre; if (t !== r.tickets) { r.tickets = t; delete r.j110; } }
     // Jumeau « à 110 » (cost.js jumeau110) : même tracé, limiteur à 110 sur l'autoroute ; un trajet à part entière.
     if (!('j110' in r)) { r.j110 = jumeau110(r); if (r.j110) r.j110.id = r.id + J110; r.coupesT = null; }
     // Tickets coupés (2.19.0, couperTickets) : une ou deux coupes, sur le trajet et sur son jumeau « à 110 ».
-    if (!r.coupesT) r.coupesT = (r.coupes || []).flatMap((o, i) => [r, r.j110].filter(Boolean).map(b => Object.assign(jumeauCoupe(b, o), { id: b.id + COUPE * (i + 1) })));
+    if (!r.coupesT) r.coupesT = (r.coupes || []).flatMap((o, i) => [r, r.j110].filter(Boolean).map(b => Object.assign(jumeauCoupe(b, o), { id: b.id + COUPE * (i + 1) })).map(x => Object.assign(x, { tickets: offrir(x, x.tickets, ouvre) })));
   }
   const a110 = $('a110').checked && !court, coupe = $('coupe').checked && !court;   // options des réglages (3.0.0 : ticket coupé)
   const tous = liste.flatMap(r => [r, ...(r.j110 ? [r.j110] : []), ...r.coupesT]);
@@ -518,7 +522,7 @@ function render(dessin = true) {
     const villes = r.villes.map((v, i) => `<span>${esc(v)}${i < r.villes.length - 1 ? '\u00a0·' : ''}</span>`).join(' ');
     const memes = !!haut && !!r.villes.length && r.villes.join() === haut.r.villes.join();
     const via = villes && `<span class="via">${memes ? 'mêmes villes' : villes}</span>`;
-    const refs = ((r.src || r).routes || r.refs.slice(0, 3)).map(x => `<span class="c${x[0] === 'D' ? ' cD' : ''}">${esc(x)}</span>`).join('');
+    const refs = ((r.src || r).routes || r.refs.slice(0, 3)).map(x => `<span class="c c${esc(x[0])}">${esc(x)}</span>`).join('');
     const cls = ['tr', best.id === id && !attente ? 'choisi' : '', estDomine ? 'variante' : ''].filter(Boolean).join(' ');
     return `<li class="${cls}" data-i="${id}">
 <div class="corps">
@@ -543,8 +547,11 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   // Ce qu'il faut faire en route (limiteur, sortie-rentrée) : aussi important que par où on passe, donc sous le nom, avant les coûts (3.88.0, demande
   // de l'auteur). Ce que ça rapporte est dans le détail, sur la ligne de son coût, avec le même fond gris (3.89.1).
   const astuce = (pic, txt) => `<div class="note110">${pic}<span>${txt}</span></div>`;
+  // Trajet quotidien à péage : l'abonnement, s'il rapporte. Hors du prix et du classement : il faut l'avoir pris (3.101.0).
+  const abo = r => (mois && !s.rembourse && (GABARITS[s.gabarit] || GABARITS.compacte).classe !== 2 ? abonnement(r, reseauGares, jours) : 0);
   const astuces = r => (r.jumeau ? astuce(PANNEAU(24), `<b>Limiteur à 110</b> sur ${Math.round(r.a110.km)} km d'autoroute`) : '')
-    + (r.coupe ? astuce(CISEAUX(24), `Sortir à ${garesTxt(r.coupe.gares)}, payer, reprendre un ticket`) : '');
+    + (r.coupe ? astuce(CISEAUX(24), `Sortir à ${garesTxt(r.coupe.gares)}, payer, reprendre un ticket`) : '')
+    + (abo(r) ? astuce(BADGE(24), `<b>Avec un abonnement</b> : −${Math.round(abo(r))}\u00a0€/mois de péage`) : '');
   // Le détail du coût, sous la barre des dépenses : un toucher sur elle l'ouvre (3.86.0 ; avant, sur chaque ligne de l'escalier). Un relevé, sans
   // phrase (3.88.0) : le nom à gauche, la valeur et son unité à droite. Seulement ce qui explique : les montants, le total et les couleurs sont dans la barre.
   // Au quotidien, tout y est pour un trajet : des litres du mois à côté des km d'un trajet ne se comparaient pas (3.89.1).
@@ -556,10 +563,11 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
     const pris = new Set([...(r.tickets || []).flatMap(t => t.troncons), ...r.ouvrages.map(o => o.i)]), libres = [...new Set(seg.filter((x, k) => !pris.has(k)).map(x => x.ref || 'Autre section'))];
     const n = r.coupe ? r.coupe.gares.length : 0;
     const peage = [
-      ...(r.tickets || []).flatMap(t => t.billets).map(([de, vers, p1, p2]) => [de === vers ? nomPeage(vers) : `${nomPeage(de)} → ${nomPeage(vers)}`, fmtEur(classe === 2 ? p2 : p1)]),
+      ...(r.tickets || []).flatMap(t => t.billets).map(([de, vers, p1, p2]) => [de === vers ? nomPeage(vers) : `${nomPeage(de)} → ${nomPeage(vers)}`, p1 ? fmtEur(classe === 2 ? p2 : p1) : 'gratuit en semaine']),
       reste >= 0.5 && [`${libres.join(', ')} (estimé)`, `≈ ${Math.round(reste)} €`],
       ...r.ouvrages.map(o => [`${o.nom}${o.verifier ? ' (à vérifier)' : ''}`, o.inconnu ? 'billet en plus' : !o.gratuit ? fmtEur(o.prix) : o.bac ? 'gratuit' : o.vignette ? 'déjà achetée' : 'gratuit dans ce sens']),
-      n > 0 && [`Gain ${n > 1 ? 'des sorties-rentrées' : 'de la sortie-rentrée'}, +${fmtT(r.coupe.min)}`, fmtEur(r.coupe.gain), true]];
+      n > 0 && [`Gain ${n > 1 ? 'des sorties-rentrées' : 'de la sortie-rentrée'}, +${fmtT(r.coupe.min)}`, fmtEur(r.coupe.gain), true],
+      abo(r) > 0 && ['Abonnement, dès 20 passages par mois', '−30 %', true]];
     const arrets = (r.src || r).arrets || {};
     const groupe = (mot, valeur, l) => { const suite = l.filter(Boolean); return suite.length || valeur ? `<li><b>${mot}</b>${valeur && `<b>${valeur}</b>`}</li>${suite.map(([m, v, gris]) => `<li class="dt-s${gris ? ' dt-a' : ''}"><span>${esc(m)}</span><span>${esc(v)}</span></li>`).join('')}` : ''; };
     return `<ul class="dt">${mois ? groupe('Par trajet', `× ${jours} par mois`, []) : ''}${groupe('Carburant', `${dec(c.litres)} ${u} à ${prixLitre(s.prix)}/${u}`, effets(r, c))}${groupe('Péage', '', peage)}${groupe('Distance', km(r.km), [
@@ -1426,6 +1434,7 @@ function blocAvancement(nouveaux = derniersNeufs) {
 // la preuve de tout ce qui a été cherché ; le graphique ne montre que ceux qui restent en lice. « · exploration arrêtée »
 // et « · 2 échecs » seulement s'il y a lieu. Plus de durée ni de sort de l'exploration : ses trouvailles sont annoncées
 // dans l'avancement (« · 2 nouveaux »). Le bouton « Explorer encore » est retiré en v1.59.2 (l'exploration démarre seule).
+const RAPPEL = '<span class="rappel"><b>Pour consommer moins</b> : lever le pied tôt, pneus bien gonflés, clim limitée, moteur coupé à l\'arrêt, ni coffre ni barres de toit inutiles, voiture entretenue et peu chargée.</span>';   // demande de l'auteur (3.99.0, 3.100.0)
 function blocBilan() {
   let h = '';
   if (rech.etat === 'fini' && expl.etat !== 'encours') {
@@ -1436,7 +1445,7 @@ function blocBilan() {
     if (rech.arretee) bouts.push('recherche arrêtée');
     else if (expl.etat === 'fini' && expl.stop) bouts.push('exploration arrêtée');
     if (rech.echecs) bouts.push(`${rech.echecs} échec${pluriel(rech.echecs)}`);
-    h = `<span>${bouts.join(' · ')}</span>`;
+    h = `<span>${bouts.join(' · ')}</span>${RAPPEL}`;
   }
   return `<div id="bilan" class="avance-txt">${h}</div>`;
 }

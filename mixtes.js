@@ -192,6 +192,20 @@ export function auCalme(r, p, autre = null) {
   return [0, 1].map(j => pts[i - 1][j] + (pts[i][j] - pts[i - 1][j]) * f);
 }
 
+/** Écart gardé entre deux étapes, en km de route : plus près, deux « Prochain arrêt » à toucher de suite (3.98.1). */
+export const ESPACE_KM = 5;
+
+/** Toutes les étapes au calme, sans en rapprocher deux à moins d'ESPACE_KM : celle qui serrerait sa voisine reste où elle est. */
+export function toutesAuCalme(r, points, autre = null) {
+  const cum = cumul(r.pts), km = p => cum[plusProche(r.pts, 0, r.pts.length - 1, p)[1]], K = points.map(km), out = [...points];
+  points.forEach((p, i) => {
+    const q = auCalme(r, p, autre), x = km(q);
+    if ([i - 1, i + 1].some(j => j in K && Math.abs(x - K[j]) < Math.min(ESPACE_KM, Math.abs(K[i] - K[j])))) return;
+    out[i] = q; K[i] = x;
+  });
+  return out;
+}
+
 /**
  * Points de passage qui obligent un GPS (Google Maps…) à suivre le trajet `pts` plutôt que le trajet `ref`
  * (le plus rapide, que le GPS choisirait de lui-même). On repère les portions où `pts` s'écarte de `ref` de plus

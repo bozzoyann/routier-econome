@@ -347,6 +347,51 @@ export function transitsTrajet(out, res) {
   return out;
 }
 
+/* ---------- Péage offert certains jours (3.100.0) ---------- */
+/** Jours fériés de l'année (« mois-jour »), les trois qui suivent Pâques compris (calcul de Meeus). */
+function feries(an) {
+  const a = an % 19, b = Math.floor(an / 100), c = an % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+  const l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  const mobiles = [1, 39, 50].map(j => { const d = new Date(an, Math.floor(n / 31) - 1, n % 31 + 1 + j); return `${d.getMonth() + 1}-${d.getDate()}`; });
+  return new Set(['1-1', '5-1', '5-8', '7-14', '8-15', '11-1', '11-11', '12-25', ...mobiles]);
+}
+/** Du lundi au vendredi, hors jours fériés. */
+export const jourOuvre = d => d.getDay() % 6 !== 0 && !feries(d.getFullYear()).has(`${d.getMonth() + 1}-${d.getDate()}`);
+/** Barrières gratuites les jours ouvrés, voitures et fourgons (classes 1 et 2). `sens` : [cap, premier jour, dernier jour]. A14 : travaux de
+ *  l'A13, arrêté du 13 novembre 2026 ; à retirer en septembre 2027. L'entrée de Chambourcy reste payante. */
+export const GRATUITES = [{ nom: 'PEAGE DE MONTESSON TARIF DE BASE', p: [48.91348, 2.1604], sens: [['ouest', '2026-11-16', '2027-08-31'], ['est', '2027-06-28', '2027-08-31']] }];
+/** Les tickets du trajet `r`, à 0 € là où la barrière est gratuite ce jour-là, dans ce sens. */
+export function offrir(r, tickets, date, liste = GRATUITES) {
+  if (!tickets?.length || !jourOuvre(date)) return tickets;
+  const jour = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  const libres = new Set(liste.filter(g => tickets.some(t => t.billets.some(b => b[0] === g.nom && b[1] === g.nom)) && g.sens.some(([cap, du, au]) => {
+    const [d, i] = plusProche(r.pts, 0, r.pts.length - 1, g.p, 1);
+    return jour >= du && jour <= au && d <= 1 && (capDeg(r.pts, i) >= 180) === (cap === 'ouest');
+  })).map(g => g.nom));
+  if (!libres.size) return tickets;
+  return tickets.map(t => {
+    const billets = t.billets.map(b => (b[0] === b[1] && libres.has(b[0]) ? [b[0], b[1], 0, 0] : b));
+    return { ...t, billets, p1: +billets.reduce((s, b) => s + b[2], 0).toFixed(2), p2: +billets.reduce((s, b) => s + b[3], 0).toFixed(2) };
+  });
+}
+
+/* ---------- Abonnement au trajet régulier (3.101.0) ---------- */
+/** La même offre chez Vinci (Ulys 30), Sanef et Sapn (Fréquence+), APRR et AREA (Cito 30), relevée en décembre 2026 : −30 % sur le trajet choisi dès
+ *  20 passages dans le mois, retour compris, pour environ 3 € par mois. `mini` : € par mois sous lesquels elle ne vaut pas la démarche. */
+export const ABONNEMENT = { remise: 0.3, frais: 3, passages: 20, mini: 4 };
+// Sociétés sans cette offre, ou avec une autre (ATMB) : ALIS (A28 au nord d'Alençon), Atlandes (A63 dans les Landes), Adelac (A41 au nord d'Annecy)…
+const AUTRES = new Set(['A65', 'A69', 'A75', 'A79', 'A88', 'A150', 'A355']);
+const offre = ({ a, pos: [{ p: [la, lo] }] }) => !AUTRES.has(a) && !(a === 'A28' && la > 48.45) && !(a === 'A63' && la > 43.7) && !(a === 'A41' && la > 46) && !(a === 'A40' && lo > 5.85);
+/** Ce que l'abonnement ferait gagner par mois sur le trajet `r`, fait `jours` fois à l'aller (le retour compte pour les 20 passages, pas dans le gain) ;
+ *  0 s'il ne vaut pas le coup. Un seul trajet préféré : le billet le plus cher. Voitures seulement. */
+export function abonnement(r, res, jours) {
+  if (!res || 2 * jours < ABONNEMENT.passages) return 0;
+  const connue = nom => { const g = res.gares.find(x => x.nom === nom); return g ? offre(g) : nom !== 'Nécy' && res.rampes.some(x => x.nom === nom); };
+  const prix = Math.max(0, ...(r.tickets || []).flatMap(t => t.billets).filter(b => connue(b[0]) && connue(b[1])).map(b => b[2]));
+  const gain = prix * jours * ABONNEMENT.remise - ABONNEMENT.frais;
+  return gain >= ABONNEMENT.mini ? gain : 0;
+}
+
 /* ---------- Ticket coupé (2.19.0) ---------- */
 // Sortir à un échangeur, payer, reprendre aussitôt un ticket : deux tickets coûtent parfois moins qu'un seul (les
 // grilles ne suivent pas la distance). Au plus 2 coupes par trajet ; le détour (sortie, péage, rond-point, retour)
