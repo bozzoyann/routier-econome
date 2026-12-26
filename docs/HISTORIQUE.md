@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Un rappel pour consommer moins : **3.99.0 (26 décembre 2026)**
+- **La demande** (auteur) : tout en bas, après le nombre de trajets comparés, les bonnes pratiques pour consommer moins. Une phrase, sans chiffre ni bouton, une fois la recherche finie (`app.js` `RAPPEL`).
+- **Idées d'astuces écartées** par l'auteur : prix à plusieurs, coffre de toit, heure de départ. Cette dernière mesurée avec TomTom (trafic habituel d'un vendredi, 20 h au lieu de 17 h, cinq trajets entre villes) : 11 à 31 min gagnées, presque pas d'euros.
+- **Au passage** : dans la liste des trajets, une route de métropole (« M50 ») était en rouge ; elle a sa couleur, comme sur la feuille de route.
+
 ### Chasse aux bugs : **3.98.1 (26 décembre 2026)**
 - **Cherché** : dix trajets relus à l'œil et à la machine, douze cas tordus, tous les états du résultat (pastilles, détail, voyage pro), interface en clair et en sombre, gestes au hasard aux deux écrans.
 

@@ -25,7 +25,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.98.1';
+export const VERSION = '3.99.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -518,7 +518,7 @@ function render(dessin = true) {
     const villes = r.villes.map((v, i) => `<span>${esc(v)}${i < r.villes.length - 1 ? '\u00a0·' : ''}</span>`).join(' ');
     const memes = !!haut && !!r.villes.length && r.villes.join() === haut.r.villes.join();
     const via = villes && `<span class="via">${memes ? 'mêmes villes' : villes}</span>`;
-    const refs = ((r.src || r).routes || r.refs.slice(0, 3)).map(x => `<span class="c${x[0] === 'D' ? ' cD' : ''}">${esc(x)}</span>`).join('');
+    const refs = ((r.src || r).routes || r.refs.slice(0, 3)).map(x => `<span class="c c${esc(x[0])}">${esc(x)}</span>`).join('');
     const cls = ['tr', best.id === id && !attente ? 'choisi' : '', estDomine ? 'variante' : ''].filter(Boolean).join(' ');
     return `<li class="${cls}" data-i="${id}">
 <div class="corps">
@@ -1426,6 +1426,7 @@ function blocAvancement(nouveaux = derniersNeufs) {
 // la preuve de tout ce qui a été cherché ; le graphique ne montre que ceux qui restent en lice. « · exploration arrêtée »
 // et « · 2 échecs » seulement s'il y a lieu. Plus de durée ni de sort de l'exploration : ses trouvailles sont annoncées
 // dans l'avancement (« · 2 nouveaux »). Le bouton « Explorer encore » est retiré en v1.59.2 (l'exploration démarre seule).
+const RAPPEL = '<span class="rappel"><b>Pour consommer moins</b> : pneus bien gonflés, ni coffre ni barres de toit inutiles, voiture entretenue et peu chargée, conduite souple.</span>';   // demande de l'auteur (3.99.0)
 function blocBilan() {
   let h = '';
   if (rech.etat === 'fini' && expl.etat !== 'encours') {
@@ -1436,7 +1437,7 @@ function blocBilan() {
     if (rech.arretee) bouts.push('recherche arrêtée');
     else if (expl.etat === 'fini' && expl.stop) bouts.push('exploration arrêtée');
     if (rech.echecs) bouts.push(`${rech.echecs} échec${pluriel(rech.echecs)}`);
-    h = `<span>${bouts.join(' · ')}</span>`;
+    h = `<span>${bouts.join(' · ')}</span>${RAPPEL}`;
   }
   return `<div id="bilan" class="avance-txt">${h}</div>`;
 }

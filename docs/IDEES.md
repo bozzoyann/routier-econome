@@ -60,7 +60,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Tirelire et « trajet fait ? »** (3.67.0) : gardées le temps de recaler l'appli avec les durées réelles, à retirer à terme (auteur, 25 décembre 2026) | Une dizaine de trajets notés |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
-| Étapes intermédiaires, coût par personne | Pas demandé pour l'instant |
+| Étapes intermédiaires | Pas demandé pour l'instant |
 
 ## Écarté, ne pas reproposer
 
@@ -116,6 +116,9 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Boutons ou détail sur les marches de l'escalier | Une fonction, un seul endroit : la carte du résultat ; l'escalier ne sert qu'à comparer (3.86.0, 26 décembre 2026) |
 | Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes » et « Maps » au départ, le reste se déplie (3.86.0, 26 décembre 2026) |
 | Retirer du lien Maps les étapes dont TomTom se passe | 47 étapes → 18 sur 17 petites routes, donc moins de « Prochain arrêt » à toucher ; mais Google peut choisir une autre route que TomTom (décision de l'auteur, 26 décembre 2026) |
+| Astuce « À plusieurs » : prix par personne | Évident (décision de l'auteur, 26 décembre 2026) |
+| Astuces « coffre de toit » et « pneus » en tuiles | Évident aussi : un simple rappel en bas de page suffit (3.99.0, 26 décembre 2026) |
+| Astuce « Partir au bon moment » : comparer les heures de départ | Du temps (11 à 31 min sur cinq trajets, 20 h au lieu de 17 h), presque pas d'euros ; ne plaît pas à l'auteur (26 décembre 2026) |
 | Étape courte sans panneau lu : prendre la direction de l'étape d'après | Panneaux cachés un par un, 57 étapes de 10 à 25 km : 75 % justes → 65 %. Gardé pour le périphérique seul (3.98.1) |
 | Jamais deux étapes Maps à moins de 5 km | Jusqu'à 7,7 km suivis en moins : l'étape en trop se déplace, si le GPS suit aussi bien (3.98.1) |
 | Recoller au vrai péage seul, sans l'estimé | Jusqu'à 3,70 € perdus sur un trajet neuf : moins de pistes. Les deux péages ensemble sont en place (3.98.0) |
