@@ -24,7 +24,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.104.3';
+export const VERSION = '3.105.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -573,7 +573,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const rang = new Map(rows.map((x, j) => [x, j])), tenus = [rapide, best, ...recos, ...montres.filter(garde)].map(x => rang.get(x));
   const lignesVues = new Set(lignesListe(rows.map(x => ({ min: x.r.min, eur: x.c.eur * regle.ech })), montres.filter(x => !domMap.has(x.id)).map(x => rang.get(x)), tenus).map(j => rows[j]));
   const suite = montres.filter(x => voirDomines || lignesVues.has(x)).sort((a, b) => a.r.min - b.r.min || b.c.eur - a.c.eur);
-  let html = suite.length > 1 ? '<li class="tr-note">Écart avec la marche du dessus</li>' : '';
+  let html = suite.length > 1 ? '<li class="tr-note">Écart avec la ligne du dessus</li>' : '';
   suite.forEach((x, j) => { html += carte(x, suite[j - 1]); });
   // Les marches trop serrées et les variantes (trajets montrables mais pas dans l'escalier) : repliées. Les trajets écartés, eux,
   // ne sont que comptés dans le bilan et dessinés en gris sur le graphique.
@@ -2143,22 +2143,24 @@ async function majPrixDuJour(lieu) {
 }
 const ENERGIES = [...$('carbu').options].map(o => o.value), champPrix = c => $(`prix-${ENERGIES.indexOf(c)}`);
 $('prixl').innerHTML = ENERGIES.map((c, i) => `<label>${c}<input id="prix-${i}" data-c="${c}" type="number" step="any" min="0" inputmode="decimal" aria-label="${c}, prix en €/${unite(c)}"></label>`).join('');
+// Seulement les énergies du garage (3.105.0) : une voiture n'en utilise qu'une. Garage vide : celle de la compacte provisoire.
+const mesEnergies = () => { const l = new Set([actif().carbu, ...profils.list.map(p => p.carbu)]); return ENERGIES.filter(c => l.has(c)); };
 /** Les prix des réglages : le champ qu'on remplit n'est jamais réécrit. */
 function majPrix() {
-  const c = actif().carbu, vus = [c, ...ENERGIES].filter(x => prices[x] == null).map(x => prixVus.get(x)).filter(Boolean), ici = vus.find(v => v.zone === 'local');
+  const c = actif().carbu, miennes = mesEnergies(), vus = [c, ...miennes].filter(x => prices[x] == null).map(x => prixVus.get(x)).filter(Boolean), ici = vus.find(v => v.zone === 'local');
   for (const x of ENERGIES) {
     const e = champPrix(x);
     if (e !== document.activeElement) e.value = prixPour(x);
-    e.parentNode.classList.toggle('saisi', prices[x] != null);
+    e.parentNode.classList.toggle('saisi', prices[x] != null); e.parentNode.hidden = !miennes.includes(x);
   }
   $('prix-etat').textContent = `${c} ${prixLitre(prixPour(c))}/${unite(c)}`;
-  $('prixjour').hidden = !ENERGIES.some(x => x !== ELEC && prices[x] != null);
+  $('prixjour').hidden = !miennes.some(x => x !== ELEC && prices[x] != null);
   const nom = ici?.lieu?.name;
-  $('prixinfo').textContent = !vus.length ? (ENERGIES.every(x => x === ELEC || prices[x] != null) ? 'Prix saisis.' : 'Prix du jour indisponible.') : `Prix du jour, ${!ici ? 'moyenne en France' : nom === 'Ma position' ? 'autour du départ' : `autour ${/^[aeiouyhéèêâîô]/i.test(nom) ? 'd\'' : 'de '}${nom}`}.`;
+  $('prixinfo').textContent = !vus.length ? (miennes.every(x => x === ELEC || prices[x] != null) ? 'Prix saisis.' : 'Prix du jour indisponible.') : `Prix du jour, ${!ici ? 'moyenne en France' : nom === 'Ma position' ? 'autour du départ' : `autour ${/^[aeiouyhéèêâîô]/i.test(nom) ? 'd\'' : 'de '}${nom}`}.`;
 }
-/** Tous les prix du jour, l'un après l'autre, quand les réglages les montrent. */
+/** Les prix du jour du garage, l'un après l'autre, quand les réglages les montrent. */
 async function lireTousLesPrix() {
-  for (const c of ENERGIES) if (await lirePrixDuJour(c)) majPrix();
+  for (const c of mesEnergies()) if (await lirePrixDuJour(c)) majPrix();
   render();
 }
 $('prixd').addEventListener('toggle', () => { if ($('prixd').open) lireTousLesPrix(); });

@@ -6,7 +6,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 ## Principes tenus (décisions de l'auteur)
 
 - **Le trajet se voit toujours sur une carte** ; seul un geste sur la poignée fait passer le panneau par-dessus (22 décembre 2026).
-- **Un écart dans la liste se lit face à la marche du dessus**, jamais face au plus rapide ; celui de la synthèse et des pastilles, face au plus rapide (22 décembre 2026).
+- **Un écart dans la liste se lit face à la ligne du dessus**, jamais face au plus rapide ; celui de la synthèse et des pastilles, face au plus rapide (22 décembre 2026).
 - **La carte ne montre que les trajets des quatre pastilles**, chacun dans sa couleur, sans prix, et le trajet choisi ; les autres sont sur le graphique (22 décembre 2026). Le trajet choisi y nomme ses villes, chacune avec sa route dans la couleur du panneau (25 décembre 2026).
 - **Chercher un maximum de pistes, ne proposer que celles en lice** : ce qui est battu de loin, en temps et en prix, sort du classement (23 décembre 2026), mais **reste en point gris sur le graphique**, pour montrer que l'appli a essayé. La carte, elle, n'en montre rien (26 décembre 2026).
 - **Le graphique reste**, et l'appli exploite **un maximum de pistes** : ne jamais proposer d'en réduire le nombre pour aller plus vite.
@@ -107,7 +107,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Feuille de route : cacher une direction déduite quand elle est peu sûre | L'auteur la garde, en pointillés (26 décembre 2026) |
 | Feuille de route sans le petit texte gris (routes suivantes, entrée, péage) | L'auteur le garde : il tient sur la ligne (24 décembre 2026) |
 | Export GPX (retiré en 3.63.0) | Personne ne s'en servait ; la feuille de route dit par où on passe, Maps guide |
-| Plusieurs écarts sur une même ligne de la liste (taux « 1 € toutes les N s », écart avec le plus rapide) | « Un bordel » : un seul écart par ligne, avec la marche du dessus (26 décembre 2026) |
+| Plusieurs écarts sur une même ligne de la liste (taux « 1 € toutes les N s », écart avec le plus rapide) | « Un bordel » : un seul écart par ligne, avec celle du dessus (26 décembre 2026) |
+| Retirer « Vider le cache », le détail du relief ou « Affiner » l'usure pour alléger | L'auteur y tient : deux actions différentes, un détail amusant, un vrai réglage (27 décembre 2026) |
 | Note d'explication sous la liste des stations | Du bruit : les explications vont dans « Méthode de calcul », en restant courtes ; un titre d'une ligne au-dessus suffit (3.84.1, 26 décembre 2026) |
 | Adresse sous le nom de la station (retirée en 3.85.1) | La ville suffit ; l'arrêt s'ajoute à Maps d'un toucher (26 décembre 2026) |
 | La carte du résultat ouverte dans l'escalier, à la place de la marche choisie | Maps change de place à chaque pastille et sort de l'écran sur téléphone (3.86.0, 26 décembre 2026) |

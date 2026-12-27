@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Réglages et méthode allégés : **3.105.0 (27 décembre 2026)**
+- **Prix des carburants** : seulement les énergies des véhicules du garage, au lieu de six champs (`mesEnergies`). Un prix saisi pour une autre énergie reste gardé.
+- **« Supprimer toutes les données » en rouge** (`--bad`), « Vider le cache » reste en bleu : deux actions différentes, choix de l'auteur.
+- **Méthode de calcul** : les douze sujets passent d'environ 1 700 à 780 mots. Partis : les noms des sociétés, les coefficients de durée, les cas rares. « Option à couper dans les réglages » était faux : À 110 et Sortie-rentrée sont dans les astuces. L'ancien texte : `git show 7c3e1d2:index.html`.
+- **Liste** : « Écart avec la ligne du dessus », au lieu de « la marche ».
+- **Gardés par l'auteur** : le relief dans le détail, « Affiner » l'usure.
+
 ### Une redite en moins au quotidien : **3.104.3 (27 décembre 2026)**
 - « Aucun détour rentable sous 5 min », sous le prix, répétait la pastille du dessus (« Rien sous 5 min ») : retiré de la carte, choix de l'auteur. Il reste « 7,00 € le trajet ».
 
