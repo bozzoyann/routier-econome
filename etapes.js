@@ -323,16 +323,34 @@ function auDela(ref, pts, i, lues) {
 /** Le numéro d'une sortie, comme sur le panneau : « 24 », « 7b », « 1.2 » ; null pour un numéro de route (« A750 ») ou rien. */
 export const numSortie = s => { const x = /^(?:sortie )?(\d+(?:\.\d+)?) ?([a-z])?$/i.exec((s || '').trim()); return x ? x[1] + (x[2] || '').toLowerCase() : null; };
 
+export const ETAPES_FEUILLE = 12;
+/** Minutes roulées depuis le départ, à chaque indice du tracé (3.108.0) : les temps par portion (r.air, bacs), le reste de l'estimation sans trafic en ville,
+ *  puis tout à l'échelle de la durée affichée (le trafic s'étale donc sur le trajet). Renvoie une fonction indice → minutes. */
+export function minutesA(r) {
+  const n = r.pts.length, d = r.pts.map((p, i) => (i ? dkm(r.pts[i - 1], p) : 0)), parKm = new Float64Array(n);
+  // À 110, le temps en plus est sur l'autoroute, pas en ville.
+  const o = r.src || r, plus = r.jumeau ? r.a110?.s || 0 : 0, auto = (r.air || []).reduce((s, p) => s + (p.auto ? p.tc || 0 : 0), 0), lent = auto ? 1 + plus / auto : 1;
+  for (const p of r.air || []) if (p.tc > 0 && p.L > 0) parKm.fill(p.tc / 60 / p.L * (p.auto ? lent : 1), p.i0 + 1, p.i1 + 1);
+  for (const b of r.bacs || []) if (b.min > 0 && b.km > 0) parKm.fill(b.min / b.km, b.i0 + 1, b.i1 + 1);
+  let su = auto ? -plus / 60 : 0, reste = 0;
+  for (let i = 1; i < n; i++) if (parKm[i]) su += d[i] * parKm[i]; else reste += d[i];
+  const ville = Math.min(4, Math.max(1, reste ? ((o.min0 ?? o.min) - su) / reste : 1)), cumul = new Float64Array(n);   // entre 15 et 60 km/h
+  for (let i = 1; i < n; i++) cumul[i] = cumul[i - 1] + d[i] * (parKm[i] || ville);
+  const f = cumul[n - 1] ? r.min / cumul[n - 1] : 0;
+  return i => cumul[Math.min(n - 1, Math.max(0, i))] * f;
+}
+
 /**
- * Feuille de route du trajet `r` : ses grandes lignes, en `max` étapes au plus, sans les ronds-points ni les rues du départ.
+ * Feuille de route du trajet `r` : ses grandes lignes, en `max` étapes au plus (douze depuis la 3.108.0 : chaque vrai changement de route se dit), sans les ronds-points ni les rues du départ.
  * [{ref, auto, km, i0, i1, vers, lu, panneau, puis: [refs], suite, payeAvant, sortie: {n, ref}, entree, peages: [{texte, prix, environ}], coupes: [noms], bac, auBac}] (`i0`, `i1` : indices
  * dans le tracé, pour la carte ; `sortie` : le numéro de la sortie à prendre au bout de la route (3.80.0), `ref` si elle est sur une autre, trop courte pour être nommée ; `ref` null : route sans numéro ; `bac` : le nom de la traversée, étape à elle seule ; `auBac` : elle suit, et aucun panneau n'est lu d'ici là). `vers` : la direction des panneaux, sinon la grande ville
  * devant soi, sinon le prochain pôle vert ou la ville devant soi, sinon celle où mène la route (`lues` : routesLues), sinon celle de l'étape suivante, sinon l'arrivée (`arrivee` ; null si elle n'a pas de nom) ; sur autoroute, le cap habituel de ses panneaux passe avant (`panneaux.caps`) ;
  * `payeAvant` : on paie avant ces autres routes (3.75.1). `lu` : c'est bien un panneau de cette route, lu par ce trajet ou par un autre (faux : une déduction). `suite` : les autres routes, et la direction suivante si `vers` est passée bien avant la fin de l'étape (« N3, N4 vers Metz », « Metz, N3 », ''). `panneau`, sa couleur :
+ * `rues` : {km, i1, refs}, ce qu'on roule au départ avant de prendre la première route, compté dans ses km (null : rien). `ensuite` : {vers, panneau}, la direction suivante sans quitter la route (3.108.0) ; sinon null.
  * 'bleu' sur autoroute, 'vert' vers une grande ville par une route du réseau vert (`panneaux` : lirePanneaux), 'blanc' sinon. `peages`, `entrees` (peagesPlaces) et `coupes` :
  * [{i, nom}], posés sur l'étape de leur point `i`.
  */
-export function feuilleRoute(r, { max = 7, arrivee = null, peages = [], entrees = [], coupes = [], panneaux = null, villes = VILLES, lues = null } = {}) {
+export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages = [], entrees = [], coupes = [], panneaux = null, villes = VILLES, lues = null } = {}) {
   const tous = r.troncons || [], petit = etapeKm(tous.reduce((s, t) => s + t.km, 0));
   if (!tous.length || !r.pts || r.pts.length < 2) return [];
   const liste = [];
@@ -346,7 +364,8 @@ export function feuilleRoute(r, { max = 7, arrivee = null, peages = [], entrees 
   const court = (t, j) => !t.bac && !liste[j + 1].bac && (j === 0 ? t.km < (t.ref && t.km * 2 > liste[1].km ? petit : Math.max(petit, RUES_KM)) : t.km < petit && t.auto && liste[j + 1].auto && !liste[j - 1].auto);
   for (let j = 0; j < liste.length - 1;) {
     if (!court(liste[j], j)) { j++; continue; }
-    const [a] = liste.splice(j, 1); liste[j] = { ...liste[j], km: liste[j].km + a.km, i0: a.i0, vers: liste[j].vers || a.vers, vu: liste[j].vers ? a.km + (liste[j].vu || 0) : 0 };
+    const [a] = liste.splice(j, 1); liste[j] = { ...liste[j], km: liste[j].km + a.km, i0: a.i0, vers: liste[j].vers || a.vers, vu: liste[j].vers ? a.km + (liste[j].vu || 0) : 0,
+      ...(j ? {} : { avant: { km: a.km, i1: a.i1, refs: [...(a.avant?.refs || []), ...(a.ref ? [a.ref] : [])] } }) };   // au départ, la route ne se prend qu'après (3.108.0)
   }
   // Les rues de l'arrivée, sans numéro : au bout de la dernière route, comme celles du départ (3.80.0). Seules, elles prenaient les péages de l'autoroute.
   const z = liste.at(-1), y = liste.at(-2);
@@ -408,7 +427,7 @@ export function feuilleRoute(r, { max = 7, arrivee = null, peages = [], entrees 
   return g.map((x, j) => [x, j]).reverse().map(([x, j]) => {
     const m = x.morceaux, t = m[0], i0 = t.i0, i1 = m.at(-1).i1, fin = j === g.length - 1, avant = g[j - 1];
     const ici = p => (p.i > i0 || j === 0) && (p.i <= i1 || fin), passes = peages.filter(ici), payes = passes.map(({ texte, prix, environ }) => ({ texte, prix, environ }));
-    if (t.bac) return { ref: null, auto: false, km: x.km, i0, i1, vers: null, lu: false, panneau: null, bac: t.bac, puis: [], suite: '', sortie: null, entree: null, peages: payes, coupes: [] };
+    if (t.bac) return { ref: null, auto: false, km: x.km, i0, i1, vers: null, lu: false, panneau: null, bac: t.bac, ensuite: null, puis: [], suite: '', sortie: null, entree: null, peages: payes, coupes: [] };
     const der = m.findLast(y => y.ref === t.ref), verte = !x.auto && estVerte(t.ref, r.pts, i0, der.i1, panneaux?.vertes);
     // Un panneau lu au début de l'étape : plus loin, c'est celui d'une sortie, ou la direction d'après (3.65.0).
     const tot = y => m.slice(0, m.indexOf(y)).reduce((s, z) => s + z.km, 0) + (y.vu || 0) <= Math.max(10, DEBUT * x.km);
@@ -444,8 +463,10 @@ export function feuilleRoute(r, { max = 7, arrivee = null, peages = [], entrees 
     // Dans l'ordre de la route : la ville suivante avant les autres routes si on y passe avant de les prendre, « vers » elle sinon.
     const vue = ensuite && puis.length ? villePassee(ensuite, r.pts, i0, i1, villes) : -1, avantElles = vue >= 0 && vue < puis[0].i0;
     const suite = [...(ensuite && (avantElles || !puis.length) ? [ensuite] : []), ...noms.map(num)].join(', ') + (ensuite && puis.length && !avantElles ? ` vers ${ensuite}` : '');
+    const rues = j ? null : t.avant || null;
+    const couleur = n => (x.auto ? 'bleu' : verte && pole(n) ? 'vert' : 'blanc');
     return {
-      ref: t.ref, auto: x.auto, km: x.km, i0, i1, vers, lu: !!cap, panneau: !vers ? null : x.auto ? 'bleu' : verte && pole(vers) ? 'vert' : 'blanc',
+      ref: t.ref, auto: x.auto, km: x.km, i0, i1, vers, lu: !!cap, panneau: vers ? couleur(vers) : null, rues, ensuite: ensuite && !puis.length ? { vers: ensuite, panneau: couleur(ensuite) } : null,
       puis: noms, suite, payeAvant: passes.length > 0 && puis.length > 0 && Math.max(...passes.map(p => p.i)) <= puis[0].i0 + 1, ...(auBac ? { auBac } : {}),
       sortie: prise ? { n: numSortie(prise.sortie), ref: prise.ref === t.ref ? null : prise.ref } : null,
       entree: x.auto && avant && !avant.auto ? entrees.find(p => dkm(r.pts[p.i], r.pts[i0]) < 2)?.nom ?? null : null,

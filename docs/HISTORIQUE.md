@@ -5,6 +5,16 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La feuille de route à l'heure : **3.108.0 (27 décembre 2026)**
+- **Demande de l'auteur**, après un long trajet fait avec la feuille en main : pas assez claire. Six maquettes. Retenu : un point = quelque chose à faire, à cette heure (« Prendre A11 direction Paris ») ; le trait jusqu'au suivant = la route où l'on roule, dans sa couleur, km et péage à gauche.
+- **La sortie passe au point où l'on sort.** Elle était écrite sur la ligne de la route d'avant, parfois une heure trop tôt.
+- **Heures** (`minutesA`) : les temps de l'appli portion par portion, le reste de la durée en ville, à l'échelle de la durée affichée. Le trafic s'étale donc sur tout le trajet : une étape peut être décalée de quelques minutes, l'arrivée non. Le départ est l'heure de la recherche, ou celle choisie ; au quotidien, celle donnée par le trafic, sinon aucune heure.
+- **Arrivée affichée à côté de la durée**, à la minute partout : arrondie à 5 min pour un départ choisi, elle contredisait la feuille.
+- **Douze étapes au plus**, au lieu de sept : un vrai changement de panneau ne se tait plus. La feuille se fait donc défiler sur un long trajet, choix assumé.
+- **Point « Départ »** quand les petites routes du début durent 3 min ou plus : la première grande route était annoncée trop tôt.
+- **« direction » disparaît sur un écran étroit** ; le nom du péage aussi, partout : le prix est contre le trait de sa route.
+- **Essayés, écartés** : le nom de la route répété sur le trait ; des lignes plus serrées ; les routes de moins de 10 km réunies à la précédente.
+
 ### Annuler ou Garder : **3.107.0 (27 décembre 2026)**
 - **Choix de l'auteur** : les essais faits dans la méthode ne tiennent que si l'on touche « Garder ». « Annuler », la croix, Échap ou la page rechargée ramènent les réglages d'avant : rien ne s'écrit pendant un essai (`save`, `enEssai`). La pastille choisie, elle, se retient.
 - **« Seuil d'économie » et « Favoriser l'autoroute »** quittent les réglages : un seul endroit, la méthode.

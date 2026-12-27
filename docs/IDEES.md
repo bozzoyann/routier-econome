@@ -18,7 +18,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Un seul seuil pour Pressé, Équilibré et Économe** (1 € toutes les 4 min, réglable) : seul le détour accepté les sépare, et ses limites ne bougent pas, même sur un très long trajet (23 décembre 2026).
 - **Pressé prend le plus rentable**, la bonne affaire évidente ; Équilibré, Économe et Max disent jusqu'où gratter (24 décembre 2026). Équilibré tombe au même endroit qu'Économe, ou à moins de 2 € : il prend le meilleur palier entre Pressé et lui (25 décembre 2026).
 - **Une très bonne affaire vaut un dépassement** : Pressé et Équilibré vont jusqu'à une fois et demie leur limite, à 1 € la minute au moins. Économe et le quotidien gardent la leur (24 décembre 2026).
-- **Lire le trajet avant de partir** : la feuille de route à côté de Maps, en sept étapes, avec la vraie couleur des panneaux (24 décembre 2026).
+- **Lire le trajet avant de partir** : la feuille de route à côté de Maps, avec la vraie couleur des panneaux (24 décembre 2026). **Un point = quelque chose à faire, à cette heure ; le trait = la route où l'on roule**, dans sa couleur, avec ses km et son péage à gauche. Chaque vrai changement de route a son point, même pour quelques km ; pas de lignes serrées (27 décembre 2026).
 - **Un toucher pour un trajet connu** : favoris et récents à l'accueil (demande de l'auteur, 25 décembre 2026).
 - **Rien de personnel ne quitte le navigateur** : véhicules et favoris y restent (25 décembre 2026).
 - **Mesurer l'usage, sans suivre personne** : un compteur anonyme et « Signaler un problème » (choix de l'auteur, 25 décembre 2026). Jamais un lieu ni un trajet ; allumé d'office, toujours refusable, et muet si le navigateur refuse le suivi. Un bloqueur n'est pas contourné.
@@ -60,6 +60,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) | Quelques longs trajets, pour voir si la liste sert |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
+| **Suivi en route** (idées de l'auteur, 27 décembre 2026) : la prochaine étape en gros, ou un point qui avance le long du trait ; les étapes passées repliées ; stations et pauses dans la feuille | À discuter avec l'auteur avant de coder. Rouvre « Guidage dans l'appli » et « Relance automatique » |
 | Étapes intermédiaires | Pas demandé pour l'instant |
 
 ## Écarté, ne pas reproposer
@@ -74,7 +75,6 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Ouvrir le trajet dans Waze | Son lien n'accepte que la destination : il prendrait sa propre route (25 décembre 2026) |
 | Numéro de sortie de l'IGN quand le serveur se tait | Souvent celui de la route d'à côté, 3.80.0 : un faux numéro est pire que pas de numéro |
 | Bouton aller-retour | Non (les favoris, écartés eux aussi au début, sont faits en 3.67.0 à la demande de l'auteur) |
-| Heure d'arrivée affichée | Inutile (hors trajet quotidien) |
 | Thème « luxe » | Doublait le coût de chaque nouveauté |
 | Détour en pourcentage, valeur de l'heure en €/h | Pas parlants |
 | Détour accepté en pente à toutes les durées | Deux trajets de 1 à 2 h plus chers (5 et 9 €) ; la pente ne sert qu'entre 3 h et 4 h (3.45.0) |

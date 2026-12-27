@@ -279,6 +279,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .cadre.lie{border-color:var(--bleu);padding-top:4px}.cherche .cadre.lie{border-style:dashed}
 .synth .ligne{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .synth .prix{font:700 var(--t-xxl)/1 var(--chiffres);font-variant-numeric:tabular-nums}
+.arr{font:600 var(--t-m)/1 var(--police);color:var(--ink)}
 .bouchons{font:600 var(--t-xs)/1.2 var(--police);color:var(--mut)}
 .synth .duree{font:600 var(--t-xl)/1 var(--chiffres);font-variant-numeric:tabular-nums;color:var(--mut)}
 .synth .ecart{align-self:center;margin-left:auto;font-size:var(--t-s);font-weight:600;color:var(--vert);background:var(--vert-pale);border-radius:var(--r-s);padding:4px 10px;font-variant-numeric:tabular-nums}
@@ -322,29 +323,34 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .pl li+li{border-top:1px solid var(--line)}.pl button[aria-pressed=true]{background:var(--bleu-pale)}.pl .pic{color:var(--bleu-txt)}
 .pl-km{white-space:nowrap;font:600 var(--t-m) var(--chiffres);color:var(--mut)}.pl-n b{font-weight:600;line-height:1.2}.pl-n small{display:block}.pl small{font-size:var(--t-xs);color:var(--mut)}
 .pl-p{display:grid;justify-items:end;font:600 var(--t-l)/1.1 var(--chiffres);font-variant-numeric:tabular-nums}.pl .pl-p small{font:500 var(--t-xs)/1.3 var(--police)}
-.fr{list-style:none;margin:0;padding:0}
-.fr li{position:relative}
-.fr li:not(:last-child)::before{content:"";position:absolute;z-index:1;pointer-events:none;left:26px;top:50%;height:100%;width:4px;background:var(--pointille)}
-.fr li.auto::before{background:var(--dir-bleu)!important}
-/* 38 px par ligne, sous les 44 des autres boutons : sept étapes tiennent sur un écran (3.64.0, demande de l'auteur) */
-.fr button{position:relative;width:100%;min-height:38px;display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:0 8px;align-items:center;padding:2px 4px 2px 1px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
+.fr{list-style:none;margin:0;padding:0;container-type:inline-size;--g:100px}
+.fr li{position:relative;--k:var(--bord)}.fr .auto,.fr .rA,.fr .rN{--k:var(--rouge)}.fr .rD{--k:var(--jaune)}.fr .rM{--k:var(--metropole)}.fr .rE{--k:var(--dir-vert)}
+/* Le trait, d'un point au suivant, de la couleur de la route : plein ; un filet blanc sur l'autoroute, blanc cerné sans numéro, pointillé en bac (3.108.0) */
+.fr li:not(.fin)::before{content:"";position:absolute;z-index:1;pointer-events:none;left:calc(var(--g) + 14px);top:18px;height:100%;width:12px;background:var(--k)}
+.fr li.auto::before{background:linear-gradient(90deg,var(--k) 5px,#fff 5px 7px,var(--k) 7px)}
+.fr li:not([class])::before,.fr li[class=""]::before{background:var(--surf);border-inline:2px solid var(--bord)}
+.fr li.bac::before{background:none;border-left:4px dotted var(--mut);width:0;margin-left:4px}
+.fr button{display:block;width:100%;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .fr button[aria-pressed=true]{background:var(--bleu-pale)}
-.fr-q{position:relative;z-index:2;display:flex;justify-content:center;align-items:center}
-.fr-q .ciseaux{padding:2px 0;background:var(--surf)}.fr-q .c{min-width:46px;padding:4px 5px;font-size:var(--t-s);line-height:1.2;text-align:center;border-radius:var(--r-s)}
-.fr-pt{width:10px;height:10px;border-radius:50%;background:var(--mut);border:2px solid var(--surf);box-sizing:content-box}
-.fr-c{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px}   /* les détails à côté du panneau, ou dessous s'ils n'y tiennent pas */
-.fr-t{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}.fr-t b{font-weight:600}.fr-t svg{display:block}
+.fr-l{display:grid;grid-template-columns:var(--g) 22px minmax(0,1fr);gap:0 9px;align-items:center;min-height:36px}.fr-r{min-height:34px}
+.fr-h{font:700 var(--t-l)/1 var(--chiffres);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.fr-pt{position:relative;z-index:2;width:22px;height:22px;border-radius:50%;background:var(--surf);border:6px solid var(--ink)}
+.fr-p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}.fr-p b{font-weight:600}.fr-p svg{display:block}.fr-dir{font-size:var(--t-s);color:var(--mut)}
+.fr-p .c{min-width:50px;padding:5px;font-size:var(--t-s);line-height:1.2;text-align:center;border-radius:var(--r-s)}
+.fr.court .fr-dir{display:none}   /* une ligne ne tient pas : le panneau suffit (choix de l'auteur) */
+@container(max-width:380px){.fr li{--g:62px}.fr-l{gap:0 7px;grid-template-columns:62px 22px minmax(0,1fr)}.fr li:not(.fin)::before{left:74px}}
 .fr-pan{padding:1px 8px;border:1px solid transparent;border-radius:var(--r-s);font-weight:600;line-height:24px;overflow-wrap:anywhere}
 .fr-pan.bleu{background:var(--dir-bleu);color:#fff}.fr-pan.vert{background:var(--dir-vert);color:#fff}.fr-pan.blanc{background:var(--dir-blanc);color:var(--panneau-txt);border-color:var(--bord)}
 .fr-pan.deduit{border:2px dashed;padding:0 7px}   /* pas lue sur un panneau (3.62.0) */
 .fr-pan.deduit.bleu{background:none;color:var(--ink);border-color:var(--dir-bleu-t)}.fr-pan.deduit.vert{background:none;color:var(--ink);border-color:var(--dir-vert-t)}.fr-pan.deduit.blanc{background:none;color:var(--ink);border-color:var(--bord)}
 .fr-so{flex:none;display:inline-flex;align-items:center;gap:3px;padding:0 7px 0 4px;border:1.5px solid var(--ink);border-radius:var(--r-s);font-weight:600;font-size:var(--t-s);line-height:23px;white-space:nowrap}   /* le numéro à guetter (3.80.0) */
 .fr-so svg{flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.fr-so small{margin-left:3px;font-size:var(--t-xs);font-weight:400;color:var(--mut)}.fr-d b{font-weight:600;color:var(--ink)}
-.fr-d{font-size:var(--t-xs);line-height:1.25;color:var(--mut)}.fr-d span{display:inline-block}.fr-d svg{vertical-align:-2px}
-.fr-km{display:flex;flex-direction:column;align-items:flex-end;font:600 var(--t-m)/18px var(--chiffres);color:var(--mut);white-space:nowrap}
+.fr-d{font-size:var(--t-s);line-height:1.25;color:var(--mut)}.fr-d span{display:inline-block}.fr-d svg{vertical-align:-2px}
+.fr-km{display:flex;align-items:center;justify-content:flex-end;gap:6px;font:600 var(--t-m)/18px var(--chiffres);color:var(--mut);white-space:nowrap}
+@container(max-width:380px){.fr-km{flex-direction:column;align-items:flex-end;gap:1px}}
 @media(max-width:399px){.fr-pan{font-size:var(--t-s)}}   /* le nom entier, plutôt qu'une ligne de plus */
 .fr-pe{padding:0 5px;border-radius:4px;background:var(--peage);color:var(--sur-clair);font-size:var(--t-s);line-height:17px}
-.cadre:has(.fr){padding-bottom:6px}   /* sept étapes entières à l'écran sans défiler, sur l'écran de référence (3.64.2) */
+.cadre:has(.fr){padding-bottom:6px}
 .fr-note{display:flex;align-items:center;gap:8px;margin:-4px 0 0;padding:0 4px;font-size:var(--t-xs);line-height:16px;color:var(--mut)}.fr-note .fr-pan{flex:none;width:24px;height:14px;padding:0}
 /* Mode pro : « Pro » à côté du nom, et la note de frais dans la synthèse, comme un ticket */
 .note-frais{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:4px;padding:8px 6px;border:1.5px dashed var(--pointille);border-radius:var(--r-m);text-align:center;position:relative}
