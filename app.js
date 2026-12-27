@@ -1,5 +1,5 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
-import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
+import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
 import { fetchDelai, traceSegments, geocode, route, routeLieux, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES } from './routing.js';
 import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
@@ -24,7 +24,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.105.1';
+export const VERSION = '3.106.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -419,7 +419,7 @@ function render(dessin = true) {
     for (const id of ['list', 'carte', 'vignette']) $(id).style.setProperty('--h', `${-Math.round(render.vu)}ms`);
     majSeuil();
   }
-  if (!routes.length) { nuageArgs = null; $('vignette').hidden = true; majRuses(); return; }
+  if (!routes.length) { nuageArgs = null; $('vignette').hidden = true; majRuses(); majMethode(); return; }
   const s = settings();
   if (JSON.stringify(s) !== triVu) routes = ranger(trouves());
   const x = chiffrer(s, routes), { minRapide, trajets, cout, lignes, rows, regle, points, ranges } = x;
@@ -438,7 +438,7 @@ function render(dessin = true) {
   k.tout = cran === 3 || (grandAngle && recos[cran] === recos[3]);
   k.detour = k.tout ? detourAuto(minRapide, 2) : detour;
   const plus = j => rows[j].r.min - rows[k.rapide].r.min;
-  // La zone bleue va jusqu'au recommandé : même un peu au-delà du détour (SOUPLESSE), ou avant, là où Pressé s'arrête (3.60.0).
+  k.zones = zonesDetour(parCran, minRapide, plus);
   if (limiteAuto) limite = k.tout ? Infinity : k.casse ? plus(k.choix) : Math.max(detour, plus(k.choix));
   else {
     const main = [...k.escalier, ...k.variantes].find(j => rows[j].id === choixMain);
@@ -638,7 +638,7 @@ const seuilTxt = v => (v < 1 ? `${v * 60}\u00a0s` : `${v}\u00a0min`), regleMois 
 function majSeuil() {
   const txt = seuilTxt, segs = SEUILS.map(v => `<button type="button" data-s="${v}" aria-pressed="${v === seuil}">${txt(v)}</button>`).join('');
   for (const id of ['seuil', 'seuil2']) $(id).innerHTML = segs;   // « Méthode de calcul » et réglages (3.31.0)
-  $('pres').innerHTML = PRES.map(v => `<button type="button" data-p="${v}" aria-pressed="${v === pres}">${v ? `${v} €` : 'Non'}</button>`).join('');
+  $('pres').innerHTML = $('pres2').innerHTML = PRES.map(v => `<button type="button" data-p="${v}" aria-pressed="${v === pres}">${v ? `${v} €` : 'Non'}</button>`).join('');
   for (const e of document.querySelectorAll('.seuil-n')) e.textContent = txt(seuil);
 }
 
@@ -710,31 +710,40 @@ function depenses(c, ref, remb, motP = 'Péage') {
 }
 
 // Le graphique, toujours visible : sur téléphone sous le prix, en écran large en vignette sur la carte, réductible en
-// pilule. Chaque trajet selon son temps en plus (→) et son prix (↑), l'escalier avec ses prix, la zone du détour accepté
+// pilule. Chaque trajet selon son temps en plus (→) et son prix (↑), l'escalier avec ses prix, les zones des quatre pastilles
 // et, depuis chaque marche, la ligne du seuil. Toucher un point choisit le trajet (3.35.0 : il remplace les pilules de
 // « Détour acceptable »). Dessiné à la taille de sa place (texte à taille fixe), redessiné au redimensionnement.
 let nuageArgs = null;
 let dejaVus = new Set();   // points déjà dessinés : les nouvelles pistes apparaissent une à une pendant la recherche
-/** `etape` (« Méthode de calcul ») : 1, les pistes ; 2, les marches ; 3, le choix ; 0, tout, points touchables.
- *  `lim`, `n` : détour accepté et seuil ; `reco` : identifiant du recommandé. */
-function svgNuage(rows, k, nom, W, H, { etape = 0, lim = limite, n = seuilVu, reco = recoId } = {}) {
+/** `n` : le seuil ; `reco` : identifiant du recommandé ; `zone` : la pastille choisie, -1 pour un trajet choisi à la main. */
+function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limiteAuto ? cran : -1 } = {}) {
   const G = 38, HT = 16, B = 26;   // marges (gauche, haut, bas)
   const rapide = rows[k.rapide], t0 = rapide.r.min, p0 = rapide.c.eur;
   const montres = [...k.escalier, ...k.variantes], choix = rows[k.choix], gris = k.gris || [], seul = k.escalier.length === 1;
-  const xmax = Math.max(10, ...(k.tout ? [...montres, ...k.masques] : montres).map(j => rows[j].r.min - t0), ...[lim, k.detour].filter(Number.isFinite), ...(seul ? gris.map(g => Math.min(g.m, t0)) : [])) * 1.08;
+  const xmax = Math.max(10, ...(k.tout ? [...montres, ...k.masques] : montres).map(j => rows[j].r.min - t0), ...k.zones.filter(Number.isFinite), ...(seul ? gris.map(g => Math.min(g.m, t0)) : [])) * 1.08;
   // Toutes les pistes y sont : celles qui dépassent le cadre se serrent dans une bande à droite, sans quadrillage, qui finit à la plus longue.
   const loin = Math.max(0, ...gris.map(g => g.m)), bande = loin > xmax ? 34 : 0, D = 14 + bande;
   const ys = montres.map(j => rows[j].c.eur), etendue = p0 - Math.min(...ys);
   // Au-dessus du plus rapide, les points gris n'écrasent pas les marches : un tiers de la hauteur au plus, puis la marge du haut. Sans marche, ils prennent la place.
-  const cher = Math.max(p0, ...gris.map(g => g.e)), marge = Math.max(etendue * 0.18, 2), plafond = seul ? p0 : etendue / 2;
-  const ymin = Math.min(...ys) - Math.max(etendue * 0.3, 2), ymax = p0 + Math.max(marge, Math.min(plafond, (cher - p0) * 1.08));   // en bas, la place des étiquettes
+  const ymin = Math.min(...ys) - Math.max(etendue * 0.3, 2), noms0 = 38 / (H - HT - B);   // en bas, la place des étiquettes ; en haut, celle du nom des zones et du prix du plus rapide
+  const cher = Math.max(p0, ...gris.map(g => g.e)), marge = Math.max(etendue * 0.18, 2, noms0 / (1 - noms0) * (p0 - ymin)), plafond = seul ? p0 : etendue / 2;
+  const ymax = p0 + Math.max(marge, Math.min(plafond, (cher - p0) * 1.08));
   const X = m => G + m / xmax * (W - G - D), Y = e => HT + (ymax - e) / (ymax - ymin) * (H - HT - B);
   const pas = (e, choix, n) => choix.find(v => e / v <= n) || choix.at(-1);
   const px = pas(xmax, [5, 10, 15, 30, 60, 120, 240], Math.max(3, Math.floor(W / 110)));
   const py = pas(ymax - ymin, [1, 2, 5, 10, 20, 50, 100], Math.max(3, Math.floor(H / 60)));
   const fx = v => (v ? `+${fmtT(v).replace(' h 00', ' h')}` : '0');
   let svg = '';
-  if (etape !== 1 && etape !== 2 && lim > 0) svg += `<rect class="n-zone" x="${X(0)}" y="${HT}" width="${X(Math.min(lim, xmax)) - X(0)}" height="${H - HT - B}"/>`;
+  // Les zones des quatre pastilles, toujours toutes là (3.106.0, demande de l'auteur ; avant, la choisie seule) : un voile de la couleur de chacune,
+  // un trait plein en haut, comme sur la pastille. La choisie ressort. Deux pastilles au même détour n'en font qu'une.
+  const zones = [];
+  k.zones.forEach((z, i) => { const de = zones.at(-1)?.a ?? 0, a = Math.min(z, xmax); if (a > de) zones.push({ de, a, crans: [i] }); else zones.at(-1)?.crans.push(i); });
+  let noms = '';   // écrits par-dessus les points gris
+  for (const { de, a, crans } of zones) {
+    const x = X(de), w = X(a) - x, on = crans.includes(zone) ? ' on' : '', c = on ? zone : crans[0], g = `<g class="n-zone${on}" style="--z:var(--cran-${c})">`;
+    svg += `${g}<rect${c === 3 ? ' class="n-zm"' : ''} x="${x}" y="${HT}" width="${w}" height="${H - HT - B}"/></g>`;
+    noms += `${g}<rect class="n-zt" x="${x + 1}" y="${HT - 4}" width="${Math.max(1, w - 2)}" height="4" rx="2"/>${w > CRANS[c].length * 6.2 + 4 ? `<text x="${x + w / 2}" y="${HT + 14}" text-anchor="middle">${CRANS[c]}</text>` : ''}</g>`;
+  }
   for (let v = 0; v <= xmax; v += px) svg += `<line class="n-grille" x1="${X(v)}" x2="${X(v)}" y1="${HT}" y2="${H - B}"/><text class="n-axe" x="${X(v)}" y="${H - B + 16}" text-anchor="${v ? 'middle' : 'start'}">${fx(v)}</text>`;
   for (let v = Math.ceil(ymin / py) * py; v <= ymax; v += py) svg += `<line class="n-grille" x1="${G}" x2="${W - D}" y1="${Y(v)}" y2="${Y(v)}"/><text class="n-axe" x="${G - 5}" y="${Y(v) + 4}" text-anchor="end">${v} €</text>`;
   const der = Math.floor(xmax / px) * px;
@@ -745,7 +754,7 @@ function svgNuage(rows, k, nom, W, H, { etape = 0, lim = limite, n = seuilVu, re
   // La courbe passe par tous les trajets que rien ne bat, pas seulement les marches (3.54.0, remarque de l'auteur : des ronds
   // creux passaient dessous, et semblaient meilleurs qu'elle).
   const courbe = k.ligne.map(j => ({ m: rows[j].r.min - t0, e: rows[j].c.eur })).filter(p => p.m <= xmax && p.e >= ymin).map(p => ({ x: X(p.m), y: Y(p.e) }));
-  if (etape !== 1) {
+  {
     marches.forEach((a, i) => {
       const m0 = a.r.min - t0, b = marches[i + 1];
       const m1 = b ? b.r.min - t0 : Math.min(xmax, m0 + (a.c.eur - ymin) * n), e1 = a.c.eur - (m1 - m0) / n;
@@ -759,39 +768,35 @@ function svgNuage(rows, k, nom, W, H, { etape = 0, lim = limite, n = seuilVu, re
     const x = rows[j], m = x.r.min - t0;
     if (m > xmax || x.c.eur > ymax || x.c.eur < ymin) return '';
     const cx = X(m).toFixed(1), cy = Y(x.c.eur).toFixed(1), titre = `<title>${esc(`${nom(x)} · ${prixE(x.c.eur)} · ${fmtT(x.r.min)}`)}</title>`;
-    const neuf = !etape && !dejaVus.has(x.id) ? ` n-neuf" style="animation-delay:${j * 37 % 400}ms` : '';
-    if (!etape) dejaVus.add(x.id);
-    return cls === 'n-ecarte' || etape ? `<circle class="${cls}${neuf}" cx="${cx}" cy="${cy}" r="${r}">${etape ? '' : titre}</circle>`
+    const neuf = !dejaVus.has(x.id) ? ` n-neuf" style="animation-delay:${j * 37 % 400}ms` : '';
+    dejaVus.add(x.id);
+    return cls === 'n-ecarte' ? `<circle class="${cls}${neuf}" cx="${cx}" cy="${cy}" r="${r}">${titre}</circle>`
       : `<g class="n-pt" data-n="${x.id}" role="button" tabindex="0" aria-pressed="${x === choix}" aria-label="${esc(`${nom(x)} · ${prixE(x.c.eur)} · ${fmtT(x.r.min)}`)}">${titre}<circle class="n-cible" cx="${cx}" cy="${cy}" r="12"/><circle class="${cls}${neuf}" cx="${cx}" cy="${cy}" r="${r}"/></g>`;
   };
-  const tout = etape === 1, choisi = j => j === k.choix && etape !== 2;
-  if (!etape) svg += `<circle class="n-onde" cx="${X(rows[k.choix].r.min - t0).toFixed(1)}" cy="${Y(rows[k.choix].c.eur).toFixed(1)}" r="8"/>`;   // tant que ça cherche
+  const choisi = j => j === k.choix;
+  svg += `<circle class="n-onde" cx="${X(rows[k.choix].r.min - t0).toFixed(1)}" cy="${Y(rows[k.choix].c.eur).toFixed(1)}" r="8"/>`;   // tant que ça cherche
   // Un seul tracé pour tous (des traits de longueur nulle, à bouts ronds) : 700 pistes ne pèsent rien.
   const Xg = m => (m <= xmax ? X(m) : W - D + 6 + (m - xmax) / (loin - xmax) * bande), Yg = e => (e <= ymax ? Math.min(Y(e), H - B - 4) : HT - (e - ymax) / (cher - ymax) * (HT - 4));
-  if (gris.length && etape !== 2 && etape !== 3) svg += `<path class="n-gris" d="${gris.map(g => `M${Xg(g.m).toFixed(1)} ${Yg(g.e).toFixed(1)}h0`).join('')}"/>`;
-  svg += k.masques.map(j => point(j, 'n-ecarte', 2.5)).join('');
-  svg += k.variantes.filter(j => !choisi(j)).map(j => point(j, tout ? 'n-ecarte' : 'n-var', tout ? 2.5 : 4.5)).join('');
-  svg += k.escalier.filter(j => !choisi(j)).map(j => point(j, tout ? 'n-ecarte' : 'n-marche', tout ? 2.5 : 5.5)).join('');
-  if (tout) return cadre();
-  if (etape !== 2) svg += point(k.choix, 'n-choix', 8);
+  if (gris.length) svg += `<path class="n-gris" d="${gris.map(g => `M${Xg(g.m).toFixed(1)} ${Yg(g.e).toFixed(1)}h0`).join('')}"/>`;
+  svg += k.masques.map(j => point(j, 'n-ecarte', 2.5)).join('') + noms;
+  svg += k.variantes.filter(j => !choisi(j)).map(j => point(j, 'n-var', 4.5)).join('');
+  svg += k.escalier.filter(j => !choisi(j)).map(j => point(j, 'n-marche', 5.5)).join('');
+  svg += point(k.choix, 'n-choix', 8);
   // Les prix, du plus important au moins important : le choix, le recommandé, les deux bouts, les quatre détours, puis les
   // autres marches. Celui qui toucherait un autre prix, un point ou la courbe est omis (3.38.2, voir placerPrix).
   const ici = j => ({ x: X(rows[j].r.min - t0), y: Y(rows[j].c.eur), r: choisi(j) ? 8 : 5.5 });
   const prix = [...new Set([k.choix, k.escalier.find(j => rows[j].id === reco), k.escalier[0], k.escalier.at(-1), ...(k.crans || []), ...k.escalier])]
     .filter(j => j !== undefined).map(j => {
-      const gros = choisi(j), l1 = prixE(rows[j].c.eur), l2 = rows[j].id === reco && etape !== 2 ? 'Recommandé' : '';
+      const gros = choisi(j), l1 = prixE(rows[j].c.eur), l2 = rows[j].id === reco ? 'Recommandé' : '';
       return { ...ici(j), gros, l1, l2, w: Math.max(l1.length * (gros ? 9.4 : 8), l2.length * 8), h: l2 ? 30 : 15, force: gros };
     });
-  placerPrix(prix, { points: montres.map(ici), traits: courbe.slice(1).map((b, i) => [courbe[i].x, courbe[i].y, b.x, b.y]), fins, cadre: [G, 0, W, H - B] }).forEach((p, i) => {
+  placerPrix(prix, { points: montres.map(ici), traits: courbe.slice(1).map((b, i) => [courbe[i].x, courbe[i].y, b.x, b.y]), fins, cadre: [G, HT + 17, W, H - B] }).forEach((p, i) => {
     if (!p) return;
     const { gros, l1, l2, w } = prix[i], tx = (p.x + { start: 0, middle: w / 2, end: w }[p.ancre]).toFixed(1);
     svg += `<text class="n-prix${gros ? ' n-gros' : ''}" x="${tx}" y="${(p.y + 13).toFixed(1)}" text-anchor="${p.ancre}">${l1}${l2 ? `<tspan class="n-reco" x="${tx}" dy="15">${l2}</tspan>` : ''}</text>`;
   });
-  return cadre();
-  function cadre() {
-    const q = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
-    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="${etape ? 'img' : 'group'}" aria-label="Trajets selon le temps en plus et le prix : ${q(k.escalier.length, 'trajet rentable', 'trajets rentables')}, ${q(k.variantes.length, 'autre trajet', 'autres trajets')}, ${q(k.masques.length + gris.length, 'écarté', 'écartés')}">${svg}</svg>`;
-  }
+  const q = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Trajets selon le temps en plus et le prix : ${q(k.escalier.length, 'trajet rentable', 'trajets rentables')}, ${q(k.variantes.length, 'autre trajet', 'autres trajets')}, ${q(k.masques.length + gris.length, 'écarté', 'écartés')}">${svg}</svg>`;
 }
 function nuage(rows, k, nom) {
   nuageArgs = [rows, k, nom];
@@ -810,7 +815,8 @@ function nuage(rows, k, nom) {
   cible.innerHTML = svgNuage(rows, k, nom, W, H)
     + `<ul class="n-leg"><li><i class="n-l-marche"></i>Trajets rentables</li>${k.variantes.length ? '<li><i class="n-l-var"></i>Petits gains</li>' : ''}${k.masques.length || k.gris?.length ? '<li><i class="n-l-gris"></i>Écartés</li>' : ''}<li>Toucher pour choisir</li></ul>`;
 }
-// « Méthode de calcul » : ses trois gestes et l'addition, sur la dernière recherche ; sans recherche, un exemple.
+// « Méthode de calcul » (3.106.0, idée de l'auteur) : un terrain de jeu. Le résultat et le graphique en haut, les réglages dessous, sur la
+// dernière recherche ; sans recherche, un exemple.
 const EXEMPLE = [[180, 74], [196, 61], [228, 44], [214, 58], [270, 41], [189, 73], [205, 66], [219, 63], [236, 52], [242, 47], [252, 55], [201, 70], [231, 60], [262, 49], [247, 64]];
 // Les limites de détour, tirées de la règle elle-même (cost.js TRANCHES) : une ligne par durée du plus rapide, une colonne par
 // pastille. `min` : durée du plus rapide de la recherche en cours, sa ligne est surlignée et dit la limite exacte (3.59.0).
@@ -828,23 +834,85 @@ function tableauDetour(min) {
     + `<tbody>${mode('Trajet quotidien', `${regleMois()} de plus, 2\u00a0€/mois au moins`)}${lignes(l.filter(x => x.a <= QUOTIDIEN_MAX), mois)}</tbody>`
     + `<tbody>${mode('Trajet unique', `1\u00a0€ pour ${seuilTxt(seuil)} de plus, 2\u00a0€ au moins (0,50\u00a0€ sous 1\u00a0h)`)}${lignes(l, !mois)}</tbody>`;
 }
+function exemple() {
+  const rows = EXEMPLE.map(([min, eur], id) => ({ id, r: { min }, c: { eur, fuel: eur * 0.38, wear: eur * 0.32, toll: eur * 0.3 } })), t = EXEMPLE[0][0];
+  const parCran = classerCrans(rows.map(x => ({ min: x.r.min, eur: x.c.eur, attente: 0, petites: 0 })), t, seuil, undefined, 0), k = parCran[cran];
+  return [rows, Object.assign(k, { minRapide: t, crans: parCran.map(x => x.choix), zones: zonesDetour(parCran, t, j => rows[j].r.min - t) }), () => 'Exemple'];
+}
+// Les réglages qui changent les propositions, tels qu'à l'ouverture : « Annuler les essais » y revient, et le résultat dit ce qu'il était avant.
+let essai = { r: null, cle: '', avant: null };
+const reglages = () => ({ seuil, pres, jours, pro, prices: { ...prices }, a110: $('a110').checked, coupe: $('coupe').checked, champs: PROF_KEYS.map(k => $(k).value) });
+$('calcul').addEventListener('toggle', () => { const r = reglages(); essai = { r, cle: JSON.stringify(r), avant: null }; majMethode(); });
+$('m-annuler').addEventListener('click', () => {
+  const r = essai.r;
+  ({ seuil, pres, jours, pro } = r); prices = { ...r.prices }; $('jours').value = jours;
+  $('a110').checked = r.a110; $('coupe').checked = r.coupe; PROF_KEYS.forEach((k, i) => { $(k).value = r.champs[i]; });
+  render();
+});
+// Les chiffres du véhicule, d'un toucher : `pas`, les bornes, la valeur lue, et le champ d'origine, qui fait tout le reste.
+const saisir = (id, v, type = 'input') => { $(id).value = v; $(id).dispatchEvent(new Event(type, { bubbles: true })); };
+const PAS = {
+  prix: { pas: () => (actif().carbu === ELEC ? 0.02 : 0.05), min: 0.05, max: 5, lire: () => prixPour(actif().carbu), dire: v => `${prixLitre(v)}/${unite(actif().carbu)}`, sous: () => actif().carbu, poser: v => { prices[actif().carbu] = v; render(); } },
+  cmoy: { pas: () => 0.5, min: 1, max: 40, lire: () => consoMoyenne(settings()), dire: v => `${nb1(v)} ${unite(actif().carbu)}/100`, sous: () => actif().nom, poser: v => saisir('cmoy', v) },
+  usure: { pas: () => 0.5, min: 0, max: 50, lire: () => versChamp('usure', settings().usure), dire: v => `${nb1(v)} €/100`, sous: () => 'pneus, freins, décote', poser: v => saisir('usure', v) },
+  jours: { pas: () => 1, min: 1, max: 31, lire: () => jours, dire: v => `${v} j`, sous: () => 'de travail', poser: v => saisir('jours', v, 'change') }
+};
+$('m-plus').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  const p = PAS[b.closest('[data-pas]').dataset.pas];
+  p.poser(Math.min(p.max, Math.max(p.min, Math.round((p.lire() + b.dataset.d * p.pas()) * 100) / 100)));
+});
+$('m-ruses').addEventListener('change', e => { const o = $(e.target.dataset.pour); o.checked = e.target.checked; o.dispatchEvent(new Event('change', { bubbles: true })); });
+$('m-nuage').addEventListener('click', e => { if (nuageArgs) choisirDansNuage(e); });
+$('m-nuage').addEventListener('keydown', e => { if (nuageArgs) choisirDansNuage(e); });
+/** Le graphique redessiné : ses points glissent de leur ancienne place à la nouvelle, pour voir ce qu'un réglage déplace. */
+function glisser(fig, html) {
+  if (fig.vu === html) return;
+  fig.vu = html;
+  const ou = c => [+c.getAttribute('cx'), +c.getAttribute('cy')], points = () => [...fig.querySelectorAll('.n-pt')].map(p => [p, ou(p.querySelector('.n-cible'))]);
+  const avant = new Map(points().map(([p, xy]) => [p.dataset.n, xy]));
+  fig.innerHTML = html;
+  if (!avant.size || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let bouge = false;
+  for (const [p, [x, y]] of points()) {
+    const [x0, y0] = avant.get(p.dataset.n) || [x, y], neuf = !avant.has(p.dataset.n);
+    if (!neuf && Math.hypot(x0 - x, y0 - y) < 1) continue;
+    bouge = true;
+    p.animate(neuf ? [{ opacity: 0 }, { opacity: 1 }] : [{ transform: `translate(${x0 - x}px,${y0 - y}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.2,.8,.3,1)' });
+  }
+  if (bouge) for (const l of fig.querySelectorAll('.n-esc,.n-seuil,.n-ecart,.n-prix')) l.animate([{ opacity: 0 }, { opacity: 0, offset: 0.4 }, { opacity: 1 }], { duration: 450 });
+}
 function majMethode() {
   if (!$('calcul').open) return;
-  $('regle-m').textContent = nuageArgs && mois ? regleMois() : `1\u00a0€ toutes les ${seuilTxt(seuil)}`;
-  let [rows, k, nom] = nuageArgs || [], opt = {};
-  if (!rows) {
-    rows = EXEMPLE.map(([min, eur], id) => ({ id, r: { min }, c: { eur, fuel: eur * 0.38, wear: eur * 0.32, toll: eur * 0.3 } }));
-    k = classer(rows.map(x => ({ min: x.r.min, eur: x.c.eur })), 60, seuil); nom = () => '';
-    opt = { lim: 60, n: seuil, reco: rows[k.choix].id };
+  const ex = !nuageArgs, auMois = !ex && mois, [rows, k, nom] = nuageArgs || exemple(), x = rows[k.choix], recos = k.crans.map(j => rows[j]);
+  $('regle-m').textContent = auMois ? regleMois() : `1\u00a0€ toutes les ${seuilTxt(seuil)}`;
+  // En haut, toujours visible : les pastilles, le trajet, et ce qu'il était avant les essais.
+  const h = pastilles(recos, rows[k.rapide], x, k.minRapide, Math.min(...rows.map(y => y.c.eur))).replace(' id="crans"', '');
+  if ($('m-crans').vu !== h) $('m-crans').innerHTML = $('m-crans').vu = h;   // inchangé : rien ne disparaît sous le doigt
+  $('m-cadre').classList.toggle('lie', x === recos[cran]);
+  const change = JSON.stringify(reglages()) !== essai.cle, dit = y => `${prixE(y.c.eur)}, ${fmtT(y.r.min)}`;
+  if (!change && !enCours()) essai.avant = recos.map(y => ({ id: y.id, txt: dit(y) }));
+  const a = change && limiteAuto && essai.avant?.[cran], p = parts(x.c, cents && !ex);
+  $('m-nom').textContent = nom(x);
+  $('m-res').innerHTML = `<span class="prix">${nbE(p.tot)} €${auMois ? '<small class="mois">/mois</small>' : ''}</span><span class="duree">${fmtT(x.r.min)}</span>`
+    + (a ? `<span class="m-av">${a.id === x.id && a.txt === dit(x) ? 'rien ne change' : `avant : ${a.txt}`}</span>` : '');
+  $('m-annuler').hidden = !change;
+  const f = $('m-nuage'), W = Math.max(240, f.clientWidth);
+  glisser(f, svgNuage(rows, k, nom, W, Math.round(ecranLarge() ? Math.min(W * 0.85, innerHeight - 290) : Math.min(Math.max(150, innerHeight * 0.22), 230)), ex ? { n: seuil, reco: x.id, zone: cran } : {}));
+  // Dessous, les réglages : au quotidien, le seuil et l'autoroute n'ont pas d'effet, les jours par mois en ont un.
+  $('m-exemple').hidden = !ex; $('m-plus').hidden = ex; $('m-seuil').hidden = auMois; $('m-pres').hidden = ex || auMois; $('m-quot').hidden = !auMois;
+  $('m-quot').textContent = `Trajet quotidien : le seuil est fixe, ${regleMois()}.`;
+  for (const c of $('m-ruses').querySelectorAll('input')) { const o = $(c.dataset.pour); c.checked = o.checked; c.parentNode.querySelector('small').textContent = o.parentNode.querySelector('small').textContent; }
+  for (const d of $('m-plus').querySelectorAll('[data-pas]')) {
+    const q = PAS[d.dataset.pas], v = q.lire(), [moins, plus] = d.querySelectorAll('button');
+    d.hidden = d.dataset.pas === 'jours' && !auMois;
+    d.querySelector('output').textContent = q.dire(v); d.querySelector('.pas-n small').textContent = q.sous();
+    moins.disabled = v <= q.min; plus.disabled = v >= q.max;
   }
-  for (const etape of [1, 2, 3]) {
-    const f = $(`m${etape}`), W = Math.max(240, f.clientWidth);
-    f.innerHTML = svgNuage(rows, k, nom, W, Math.min(Math.round(W * 0.62), 230), { ...opt, etape });
-  }
-  tableauDetour(nuageArgs ? k.minRapide : null);
-  const c = rows[k.choix].c, p = parts(c, cents && !!nuageArgs), bloc = (cls, nom, v, d) => `<div class="add-${cls}"><small>${cls === 'total' ? '' : `<i class="pt pt-${cls}"></i>`}${nom}</small><b>${nuageArgs ? prixE(v) : fmtE(v)}</b><small>${d}</small></div>`;
+  tableauDetour(ex ? null : k.minRapide);
+  const c = x.c, bloc = (cls, mot, v, d) => `<div class="add-${cls}"><small>${cls === 'total' ? '' : `<i class="pt pt-${cls}"></i>`}${mot}</small><b>${ex ? fmtE(v) : prixE(v)}</b><small>${d}</small></div>`;
   $('addition').innerHTML = [bloc('conso', 'Carburant', p.conso, 'litres × prix'), bloc('usure', 'Usure', p.usure, 'km × usure'), bloc('peage', 'Péage', p.peage, c.rembourse ? 'remboursé' : p.peage ? 'tickets réels' : 'pas de péage')].join('<i>+</i>')
-    + `<i>=</i>${bloc('total', nuageArgs ? 'Trajet choisi' : 'Exemple', p.tot, nuageArgs && mois ? 'par mois' : 'par trajet')}`;
+    + `<i>=</i>${bloc('total', ex ? 'Exemple' : 'Trajet choisi', p.tot, auMois ? 'par mois' : 'par trajet')}`;
 }
 let vignetteGrande = false;   // agrandie à droite du panneau (3.41.0) ; gardée d'une recherche à l'autre
 let vignetteOuverte = true;   // réductible en pilule ; dépliée à chaque recherche (décision du 8 décembre 2026)
@@ -2285,17 +2353,17 @@ $('list').addEventListener('change', e => {
   if (e.target.id !== 'arrivee') return;
   arrivee = lireHeure(e.target.value); oublierTT(); routes = ranger(trouves()); render();
 });
-$('list').addEventListener('click', e => {
+for (const id of ['list', 'm-crans']) $(id).addEventListener('click', e => {
   const b = e.target.closest('button[data-c]'); if (!b) return;
   grandAngle = 'max' in b.dataset && !(grandAngle && b.getAttribute('aria-pressed') === 'true');
   prendreCran(+b.dataset.c);
-  $('crans').querySelector(`[data-c="${cran}"]`).focus();
+  $(id).querySelector(`[data-c="${cran}"]`).focus({ preventScroll: id !== 'list' });
 });
 for (const id of ['seuil', 'seuil2']) $(id).addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b) return;
   seuil = +b.dataset.s; render();
 });
-$('pres').addEventListener('click', e => {
+for (const id of ['pres', 'pres2']) $(id).addEventListener('click', e => {
   const b = e.target.closest('button[data-p]'); if (!b) return;
   pres = +b.dataset.p; render();
 });
@@ -2387,7 +2455,6 @@ addEventListener('keydown', e => {
   for (const d of ouverts) d.open = false;
   if (!ouverts.length) fermerModif();
 });
-$('calcul').addEventListener('toggle', majMethode);
 // Carte des péages (3.80.0, carte-peages.js) : ses données n'arrivent qu'à la première ouverture, puis elle reste prête.
 let pagePeages = null;
 $('autoroutes').addEventListener('toggle', async () => {

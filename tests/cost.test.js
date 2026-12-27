@@ -1083,3 +1083,14 @@ test('parts : au centime, les additions tombent juste', async () => {
   assert.deepEqual(p, { tot: 5.17, conso: 3.02, usure: 2.15, peage: 0 });
   assert.equal(Math.round((p.conso + p.usure + p.peage) * 100), 517);
 });
+
+test('zonesDetour : les quatre zones du graphique, dans l\'ordre, jusqu\'au recommandé de chaque pastille (3.106.0)', async () => {
+  const { zonesDetour, classerCrans, detourAuto } = await import('../cost.js');
+  const t = [[180, 74], [196, 61], [228, 44], [270, 41]].map(([min, eur]) => ({ min, eur, attente: 0, petites: 0 })), plus = i => t[i].min - 180;
+  const l = classerCrans(t, 180, 4, undefined, 0), z = zonesDetour(l, 180, plus);
+  assert.equal(z.length, 4); assert.equal(z[3], Infinity, 'Max : sans limite');
+  z.forEach((v, i) => { assert.ok(v >= plus(l[i].choix), `le recommandé de la pastille ${i} est dans sa zone`); assert.ok(!i || v >= z[i - 1], 'jamais à l\'envers'); });
+  assert.equal(z[2], Math.max(detourAuto(180, 2), plus(l[2].choix)));
+  assert.deepEqual(zonesDetour([{ casse: true, choix: 1 }, { choix: 1 }, { choix: 2 }, { choix: 3 }], 180, plus).slice(0, 1), [16], 'Pressé s\'arrête avant sa limite');
+  assert.deepEqual(zonesDetour([{ choix: 2 }, { casse: true, choix: 0 }, { choix: 0 }, { choix: 0 }], 180, plus).slice(0, 2), [48, 48], 'une zone ne recule pas');
+});

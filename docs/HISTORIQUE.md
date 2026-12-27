@@ -5,6 +5,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La méthode devient un terrain de jeu : **3.106.0 (27 décembre 2026)**
+- **Idée de l'auteur** : qui ouvre la méthode de calcul aime jouer. Tous les réglages qui changent les propositions y sont, le résultat et le graphique restent en haut. Titre : « Méthode de calcul et réglages » (sa demande aussi).
+- **Instantané** : tout se refait en 20 à 35 ms, sans requête. Les points glissent de leur ancienne place à la nouvelle (`glisser`) ; « avant : 50 €, 3 h 13 » ou « rien ne change » ; un bouton revient aux réglages de l'ouverture (`essai`).
+- **Au quotidien**, le seuil et l'autoroute n'ont pas d'effet : une phrase les remplace, les jours par mois apparaissent. Sans recherche, un exemple, avec le seuil seul.
+- **Quatre zones sur le graphique** (demande de l'auteur), partout et toujours, au lieu de la seule choisie : `zonesDetour` (`cost.js`, testé). L'échelle va jusqu'à la fin de la zone Économe : elle ne bouge plus quand on change de pastille, sauf pour Max.
+- **Retirés** : les trois dessins « Toutes les pistes », « Les trajets rentables », « Le choix », remplacés par le graphique vivant et sa lecture en cinq lignes.
+- **Contrôle** : 480 gestes au hasard dans la page, sur quatre cas : le résultat épinglé est toujours celui du panneau, et l'annulation rend tout.
+
 ### « Trajets rentables » au lieu de « Marches » : **3.105.1 (27 décembre 2026)**
 - **Demande de l'auteur** : le mot de la légende du graphique et de la méthode de calcul. « Marche » et « escalier » restent les mots du code et des documents.
 

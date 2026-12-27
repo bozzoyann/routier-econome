@@ -179,7 +179,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .ligne-b{width:100%;padding:0;border:0;background:none;font:inherit;font-size:var(--t-m);text-align:left;cursor:pointer}.ligne-b .pic{width:22px;height:22px;color:var(--bleu-txt)}#signale:empty{display:none}
 .chk.ligne small,.seuil-regl small{display:block;margin-top:2px;font-size:var(--t-xs);color:var(--mut)}#stats-l{padding:9px 0}
 .options>.seuil-regl{padding:10px 0;margin-top:0}.tt-etat+.chevron{margin-left:0}.options>:first-child{border-top:0}
-.seuil-regl{flex-direction:column;align-items:stretch;gap:6px}.seuil-seg{grid-template-columns:repeat(5,minmax(0,1fr))!important;flex-basis:auto!important}#pres{grid-template-columns:repeat(6,minmax(0,1fr))!important}.seuil-regl .temps-tit{font-size:var(--t-m);color:var(--ink);text-align:left;align-self:flex-start}.seuil-regl .seg{width:100%;align-self:stretch}
+.seuil-regl{flex-direction:column;align-items:stretch;gap:6px}.seuil-seg{grid-template-columns:repeat(5,minmax(0,1fr))!important;flex-basis:auto!important}.seuil-seg.six{grid-template-columns:repeat(6,minmax(0,1fr))!important}.seuil-regl .temps-tit{font-size:var(--t-m);color:var(--ink);text-align:left;align-self:flex-start}.seuil-regl .seg{width:100%;align-self:stretch}
 .tt>summary{min-height:44px;display:flex;align-items:center;gap:8px;font-size:var(--t-m);color:var(--ink)}
 .tt-etat{margin-left:auto;color:var(--mut);font-size:var(--t-s)}
 .tt>summary .chevron{margin-left:0}
@@ -488,13 +488,20 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 /* Comment c'est calculé : sur la page, dépliable */
 .calcul{margin:20px 0 0;border-top:1px solid var(--line);padding-top:4px}
 .calc-tit{margin:24px 0 10px;font-size:var(--t-m);font-weight:600}
-/* Trois gestes, dessinés sur les trajets de la recherche */
-.gestes{list-style:none;counter-reset:geste;margin:0;padding:0;display:grid;gap:20px}
-.gestes li{counter-increment:geste;display:flex;flex-direction:column}
-.gestes h3{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--t-m)}
-.gestes h3::before{content:counter(geste);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bleu);color:#fff;font:700 var(--t-s) var(--police)}
-.gestes p{margin:4px 0 8px;font-size:var(--t-s);color:var(--mut)}
-.gestes .nuage{margin-top:auto;padding:8px;background:var(--carte);border-radius:var(--r-m)}
+/* Le terrain de jeu (3.106.0) : le résultat et le graphique épinglés, les réglages dessous (téléphone) ou à droite (écran large) */
+.jeu-vu{position:sticky;top:56px;z-index:2;margin:-12px -16px 0;padding:10px 16px 8px;background:var(--surf);border-bottom:1px solid var(--line)}
+.jeu-vu .synth{margin:8px 0 0}.jeu-vu .cadre{position:relative;gap:4px;padding:8px 12px 6px;box-shadow:none}
+.m-res{min-height:48px;padding-right:48px}.m-nom{font:600 var(--t-s)/1.4 var(--police);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jeu-vu .ligne{gap:2px 8px;flex-wrap:nowrap;white-space:nowrap}.jeu-vu .prix{font-size:var(--t-xl)}.jeu-vu .duree{font-size:var(--t-l)}
+.m-av{margin-left:auto;overflow:hidden;text-overflow:ellipsis;font-size:var(--t-s);color:var(--mut)}#m-annuler{position:absolute;top:10px;right:8px}
+.jeu-vu .synth .nuage{display:block}
+.pas{display:grid;grid-template-columns:1fr 44px 96px 44px;align-items:center;gap:4px;min-height:60px;border-top:1px solid var(--line);font-size:var(--t-m)}
+.pas small{display:block;font-size:var(--t-xs);color:var(--mut)}.pas output{text-align:center;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.pas .icone:disabled{opacity:.4}
+.jeu-regl .ruses{margin:16px 0}
+.lire{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:var(--t-s);color:var(--mut)}.lire b{font-weight:600;color:var(--ink)}
+.lire li{display:grid;grid-template-columns:20px 1fr;gap:8px}.lire i{justify-self:center;width:12px;height:12px;margin-top:4px;border-radius:50%}
+.lire .l-choix{width:16px;height:16px;margin-top:2px;background:var(--bleu-txt)}.lire .n-l-gris{width:7px;height:7px;margin-top:7px;background:var(--pointille)}
+.lire .l-zones{width:20px;border-radius:3px;background:linear-gradient(90deg,var(--cran-0) 25%,var(--cran-1) 25% 50%,var(--cran-2) 50% 75%,var(--cran-3) 75%)}
 /* L'addition : carburant + usure + péage */
 .addition{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .addition>div{flex:1 1 92px;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:var(--r-m);background:var(--carte)}
@@ -525,7 +532,8 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 .detours .choisi{font-weight:700;color:var(--bleu-txt)}
 .nuage{margin:0}
 .nuage svg{display:block;max-width:100%;height:auto;font:var(--t-xs) var(--police)}
-.n-zone{fill:var(--bleu-pale)}
+.n-zone rect{fill:var(--z);opacity:.09}.n-zone.on rect{opacity:.2}.n-zone .n-zm{opacity:.04}.n-zone.on .n-zm{opacity:.1}.n-zone .n-zt,.n-zone.on .n-zt{opacity:1}
+.n-zone text{fill:var(--mut);font-size:var(--t-xs);paint-order:stroke;stroke:var(--surf);stroke-width:3px;stroke-linejoin:round}.n-zone.on text{fill:var(--ink);font-weight:600}
 .n-grille{stroke:var(--line);stroke-width:1}
 .n-axe{fill:var(--mut);font-size:var(--t-xs);font-variant-numeric:tabular-nums}
 .n-seuil{stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 3}
@@ -544,7 +552,7 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 .n-pt:focus-visible .n-cible{stroke:var(--bleu-txt);stroke-width:2}
 .n-prix{fill:var(--ink);font-size:var(--t-s);font-weight:600;font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--surf);stroke-width:3px;stroke-linejoin:round}
 .n-gros{font-size:var(--t-m);font-weight:700}.n-reco{font-size:var(--t-xs);font-weight:600;fill:var(--bleu-txt)}
-.nuage svg{cursor:pointer;-webkit-tap-highlight-color:transparent}.gestes .nuage svg{cursor:default}
+.nuage svg{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .n-leg{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--t-xs);color:var(--mut)}
 .n-leg li{display:flex;align-items:center;gap:6px}
 .n-leg i{display:inline-block;width:10px;height:10px;border-radius:50%}
@@ -564,7 +572,7 @@ body:has(.calcul[open]){overflow:hidden}
 body.resultats.plaque-cachee:has(.calcul[open],#f:not(.replie)) .epingle:not(:empty){display:none}   /* sinon « Arrêter » couvre la croix de « Modifier » (3.46.1) */
 @media(min-width:720px){
   .calcul[open]{padding:0 24px 24px}.calcul[open]>summary{margin:0 -24px 16px;padding-left:24px;padding-right:16px}
-  .gestes{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}.jeu-vu{top:73px;margin:0;padding:0;border:0}.jeu-regl>.calc-tit:first-child{margin-top:0}
   .sujets{columns:2;column-gap:32px;border:0}.sujet{break-inside:avoid}
 }
 /* Carte des péages (3.80.0) : tout l'écran sous le titre ; la légende dans l'océan */
