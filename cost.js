@@ -536,15 +536,6 @@ export function cost(r, s, tarifs = TARIFS_KM) {
     tickets: tickets.length, kmMoyen };
 }
 
-/* ---------- Feuille : le trajet le plus sobre ---------- */
-
-/** Indice du trajet qui brûle le moins (litres ou kWh) ; à égalité, le premier ; -1 si la liste est vide. */
-export function plusSobre(litres) {
-  let k = -1;
-  litres.forEach((l, j) => { if (k < 0 || l < litres[k]) k = j; });
-  return k;
-}
-
 /* ---------- Relief ---------- */
 
 /** Pas des altitudes demandées au serveur (m), lissage (m) et seuil d'hystérésis (m) : le relief numérique est
@@ -1173,6 +1164,10 @@ export function classerCrans(items, minRapide, n = MIN_PAR_EURO, nMax = undefine
     .map((k, c, l) => (c === 1 && items[k.choix].eur - items[l[2].choix].eur < PAS_EUR ? entreDeux(items, l[0].choix, k, n)
       : c === 0 && k.choix === l[1].choix && k.choix === l[2].choix && !estQuotidien(minRapide) ? avant(items, k, n) : k));
 }
+/** Les zones du graphique (3.106.0) : la fin du détour de chaque pastille, en minutes de plus que le plus rapide. Un peu au-delà pour son
+ *  recommandé (SOUPLESSE), ou avant, là où Pressé s'arrête (3.60.0). `plus(i)` : les minutes en plus du trajet `i`. Jamais une zone à l'envers. */
+export const zonesDetour = (parCran, minRapide, plus) => parCran.map((c, i) => (c.casse ? plus(c.choix) : Math.max(detourAuto(minRapide, i), plus(c.choix))))
+  .reduce((l, v) => [...l, Math.max(v, l.at(-1) ?? 0)], []);
 
 /** Pressé au même trajet qu'Équilibré et Économe (3.85.0, l'auteur veut au moins trois propositions) : il s'arrête à une marche d'avant.
  *  Elle doit valoir le coup : un quart du gain au moins, trois quarts du détour au plus. La moins chère l'emporte. Aucune : ils restent ensemble. */

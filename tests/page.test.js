@@ -18,6 +18,11 @@ test('chaque élément que l\'appli cherche par son nom existe, une seule fois',
   assert.deepEqual(cherches.filter(x => !noms.includes(x) && !crees.has(x)), []);
 });
 
+test('une suggestion se choisit au relâchement du doigt : dès l\'appui, la fin du geste tombait sur un trajet récent (3.101.1)', () => {
+  const l = [...app.matchAll(/\bul\.addEventListener\('(\w+)'(.*)/g)];
+  assert.deepEqual(l.filter(x => x[2].includes('choisir(')).map(x => x[1]), ['click']);
+});
+
 test('un bouton sans texte a un nom pour les lecteurs d\'écran', () => {
   for (const [, attributs, dedans] of page.matchAll(/<button([^>]*)>([\s\S]*?)<\/button>/g)) {
     const id = /id="([^"]+)"/.exec(attributs)?.[1], ecrit = [`$('${id}').setAttribute('aria-label'`, `$('${id}').textContent = `].some(x => app.includes(x));   // nom ou texte écrit par l'appli

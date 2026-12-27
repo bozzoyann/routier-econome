@@ -12,6 +12,18 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.107.0', '2026-12-27', 'Essais des réglages : Annuler ou Garder'],
+  ['3.106.0', '2026-12-27', "Les réglages s'essaient dans la méthode"],
+  ['3.105.1', '2026-12-27', '« Trajets rentables » au lieu de « Marches »'],
+  ['3.105.0', '2026-12-27', 'Réglages et méthode de calcul allégés'],
+  ['3.104.3', '2026-12-27', 'Une redite en moins au quotidien'],
+  ['3.104.2', '2026-12-27', 'Textes plus clairs sans détour rentable'],
+  ['3.104.1', '2026-12-27', 'Sans la pastille « Le plus écologique »'],
+  ['3.104.0', '2026-12-27', 'Tirelire retirée ; stations ouvertes 24 h/24'],
+  ['3.103.0', '2026-12-26', 'Plus de stations ; la ville avant le hameau'],
+  ['3.102.1', '2026-12-26', 'Trois stations au moins, même près de chez soi'],
+  ['3.102.0', '2026-12-26', 'Les stations, à côté de Maps'],
+  ['3.101.1', '2026-12-26', 'Suggestion touchée : le bon lieu est gardé'],
   ['3.101.0', '2026-12-26', 'Quotidien à péage : ce que gagne un abonnement'],
   ['3.100.0', '2026-12-26', 'A14 gratuite en semaine vers la Normandie'],
   ['3.99.0', '2026-12-26', 'En bas : le rappel pour consommer moins'],

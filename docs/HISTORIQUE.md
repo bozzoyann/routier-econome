@@ -5,6 +5,75 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Annuler ou Garder : **3.107.0 (27 décembre 2026)**
+- **Choix de l'auteur** : les essais faits dans la méthode ne tiennent que si l'on touche « Garder ». « Annuler », la croix, Échap ou la page rechargée ramènent les réglages d'avant : rien ne s'écrit pendant un essai (`save`, `enEssai`). La pastille choisie, elle, se retient.
+- **« Seuil d'économie » et « Favoriser l'autoroute »** quittent les réglages : un seul endroit, la méthode.
+- Les deux boutons : en bas de l'écran sur téléphone, sous le graphique en écran large.
+
+### La méthode devient un terrain de jeu : **3.106.0 (27 décembre 2026)**
+- **Idée de l'auteur** : qui ouvre la méthode de calcul aime jouer. Tous les réglages qui changent les propositions y sont, le résultat et le graphique restent en haut. Titre : « Méthode de calcul et réglages » (sa demande aussi).
+- **Instantané** : tout se refait en 20 à 35 ms, sans requête. Les points glissent de leur ancienne place à la nouvelle (`glisser`) ; « avant : 50 €, 3 h 13 » ou « rien ne change » ; un bouton revient aux réglages de l'ouverture (`essai`).
+- **Au quotidien**, le seuil et l'autoroute n'ont pas d'effet : une phrase les remplace, les jours par mois apparaissent. Sans recherche, un exemple, avec le seuil seul.
+- **Quatre zones sur le graphique** (demande de l'auteur), partout et toujours, au lieu de la seule choisie : `zonesDetour` (`cost.js`, testé). L'échelle va jusqu'à la fin de la zone Économe : elle ne bouge plus quand on change de pastille, sauf pour Max.
+- **Retirés** : les trois dessins « Toutes les pistes », « Les trajets rentables », « Le choix », remplacés par le graphique vivant et sa lecture en cinq lignes.
+- **Contrôle** : 480 gestes au hasard dans la page, sur quatre cas : le résultat épinglé est toujours celui du panneau, et l'annulation rend tout.
+
+### « Trajets rentables » au lieu de « Marches » : **3.105.1 (27 décembre 2026)**
+- **Demande de l'auteur** : le mot de la légende du graphique et de la méthode de calcul. « Marche » et « escalier » restent les mots du code et des documents.
+
+### Réglages et méthode allégés : **3.105.0 (27 décembre 2026)**
+- **Prix des carburants** : seulement les énergies des véhicules du garage, au lieu de six champs (`mesEnergies`). Un prix saisi pour une autre énergie reste gardé.
+- **« Supprimer toutes les données » en rouge** (`--bad`), « Vider le cache » reste en bleu : deux actions différentes, choix de l'auteur.
+- **Méthode de calcul** : les douze sujets passent d'environ 1 700 à 780 mots. Partis : les noms des sociétés, les coefficients de durée, les cas rares. « Option à couper dans les réglages » était faux : À 110 et Sortie-rentrée sont dans les astuces. L'ancien texte : `git show 7c3e1d2:index.html`.
+- **Liste** : « Écart avec la ligne du dessus », au lieu de « la marche ».
+- **Gardés par l'auteur** : le relief dans le détail, « Affiner » l'usure.
+
+### Une redite en moins au quotidien : **3.104.3 (27 décembre 2026)**
+- « Aucun détour rentable sous 5 min », sous le prix, répétait la pastille du dessus (« Rien sous 5 min ») : retiré de la carte, choix de l'auteur. Il reste « 7,00 € le trajet ».
+
+### Deux textes qui se contredisaient : **3.104.2 (27 décembre 2026)**
+- **Vu sur une capture** : au quotidien, « aucun détour rentable » sur la carte et « Rien de rentable » pour Max, à côté d'Économe à −33 €/mois.
+- **Corrigé** : la carte dit la limite de la pastille, « aucun détour rentable sous 5 min », quand une pastille plus loin gagne quelque chose. Max dit « Rien de mieux ».
+
+### Sans la pastille « Le plus écologique » : **3.104.1 (27 décembre 2026)**
+- **Retirée** à la demande de l'auteur : la pastille et ses litres en moins (2.9.0, 3.21.0), son sujet dans la méthode de calcul.
+- **Dans la liste** : le trajet qui brûle le moins restait affiché, même sans être rentable (décision du 11 décembre 2026). Sans pastille, rien n'expliquait sa présence : il se replie comme les autres, et garde son point sur le graphique.
+
+### Tirelire retirée, stations ouvertes 24 h/24 : **3.104.0 (27 décembre 2026)**
+- **Tirelire** (3.67.0) : retirée à la demande de l'auteur, « c'est trop ». Avec elle, tout ce qui en dépendait : la question « trajet fait ? », le carnet (durée, conso et péage réels face au prévu), le véhicule recalé d'après la conso relevée, le sujet de la méthode de calcul, `carnet.js` et ses tests. « Maps » ne note plus rien ; seul le compteur anonyme reste.
+- **Ce qui était noté** (`rr-carnet`) reste dans le navigateur, sans être lu ; « Supprimer toutes les données » l'efface toujours.
+- **Stations** : « Ouvert 24 h/24 » (automate, ou aire d'autoroute) ou « Horaires à vérifier » sous chaque ville. L'auteur préfère la mention à une station toujours ouverte garantie parmi les trois.
+
+### Stations sans automate, et la ville avant le hameau : **3.103.0 (26 décembre 2026)**
+- **Stations sans automate 24 h/24** : écartées jusqu'ici, car peut-être fermées. Demande de l'auteur : les proposer, avec « Horaires à vérifier » sous la ville. Elles doivent rapporter 1 € de mieux qu'une station toujours ouverte.
+- **Pourquoi pas les vrais horaires** : le flux de l'État ne les donne que pour 956 stations sans automate sur 3 565, parfois « 01.00-01.00 ».
+- **La mesure** : les 22 trajets de la 3.102.1 gardent trois stations ; 12 en gagnent au moins une à vérifier, un seul n'a que celles-là.
+- **La liste des stations par `records`**, cent à la fois, et non plus par `exports/json` : l'export ne répondait plus le 26 décembre 2026 au soir (18 s sans réponse, trois fois sur trois), et la pompe disparaissait. Mêmes stations, en 0,7 s sur un trajet court, 1,2 s et quatre requêtes sur 770 km.
+- **La ville avant le hameau** : les suggestions du géocodeur de secours donnaient un hameau d'abord. Les communes dont le nom commence par le texte écrit passent devant, dans l'ordre du serveur ; la métropole avant l'outre-mer. Dix réponses demandées au lieu de six.
+
+### Trois stations au moins, partout : **3.102.1 (26 décembre 2026)**
+- **Demande** : trois stations au minimum. La 3.83.0 ne le faisait qu'à partir de 100 km ; plus court, seules celles qui font gagner restaient.
+- **La mesure** : 22 trajets de 15 à 42 km, prix du jour, trajet le plus rapide. Avant : aucune station sur 16, une sur 5, deux sur 1. Après, détours mesurés par le serveur : trois sur chacun, en 3 à 12 mesures.
+- **Vu aussi sur un trajet de 240 km** (capture de l'auteur) : une aire à 2,15 € au milieu. L'appli ne regardait qu'à 1,5 km de la route, et remplissait avec les aires. Maintenant : 1,87 € à +6 min, avant l'entrée du péage.
+- **La règle** : jusqu'à 4 km de la route (la marge des zones déjà lues) ; une station par portion de 200 km, puis les meilleures, minutes comptées en euros. Une voisine (un cinquième du trajet) doit rapporter 3 € de plus : du choix en route, pas trois stations à l'arrivée. Plus de 10 min de détour : seulement s'il en manque une.
+- **Autoroute gratuite** : on peut en sortir. **À péage** : non, sauf ses aires. Mesuré : +14 à +26 min pour gagner 2 € au plus.
+- **Sous le prix, le détour seul** (« +3 min », « sur la route ») : les euros et leur explication sont retirés, à la demande de l'auteur. Le classement les compte toujours.
+- **La pompe** tient sa place sur tous les trajets, grisée le temps de lire les prix ; absente seulement à l'électrique, hors connexion, ou sans aucune station.
+
+### La pompe à côté de Maps : **3.102.0 (26 décembre 2026)**
+- **Retour d'un testeur** : « Je ne vois pas l'option pour la station essence ». Depuis la 3.86.0, la pompe n'apparaissait qu'au bout des étapes dépliées. L'auteur la remonte à côté de « Maps ».
+- **Trois boutons** : « Étapes », la pompe, « Maps ». L'icône seule, sans le prix (choix de l'auteur) : il est dans la liste et sur la carte. La 3.86.0 en avait écarté quatre ; le détail du coût a quitté cette ligne depuis.
+- **Un seul volet à la fois** : étapes, stations ou coût. Volet déplié, « Maps » passe dessous, comme avant.
+- **Prix pas encore lus** : la pompe tient sa place, grisée ; « Maps » ne bouge pas sous le doigt.
+- **Station ajoutée** : la pompe se lit sur « Maps » (3.87.0) ; son bouton ne passe plus au bleu, deux boutons pleins se touchaient.
+
+### Suggestion touchée, accents des gares, minutes de la sortie-rentrée : **3.101.1 (26 décembre 2026)**
+- **Retour d'un testeur** : après une recherche, « Modifier », quelques lettres, la ville touchée dans la liste ; l'appli remettait l'ancienne arrivée et lançait la recherche. L'auteur l'avait vu aussi, et a deviné la cause.
+- **Cause** : la suggestion se choisissait dès l'appui. La liste se fermait, le trajet récent caché dessous se retrouvait sous le doigt et recevait la fin du geste. Au doigt seulement ; reproduit dans Chromium et dans Firefox, sur les deux écrans, avec la première suggestion.
+- **Correction** : choix au relâchement ; l'appui ne fait que garder le focus du champ. Quatre suggestions sur quatre bonnes, en appui court (60 ms) et long (350 ms). Les essais choisissaient au clavier : ils passent au doigt.
+- **Accents** : « Gace » au lieu de Gacé. Les noms de gares ne lisaient que les grandes villes ; ils lisent aussi les bourgs, puis une table de 35 mots. 64 noms sur 595 corrigés, relus un à un. Un bourg en début de nom ne compte que si la suite se lit aussi : « Ville Sous Laferte » devenait « Villé ».
+- **Minutes** : « +4 min » en haut, « +5 min » dans le détail, pour la même sortie-rentrée. Le détail compare maintenant les durées affichées, comme le haut.
+
 ### L'abonnement au trajet régulier : **3.101.0 (26 décembre 2026)**
 - **La demande** (auteur) : une astuce du genre péage ou 110. Sur un trajet quotidien à péage, une ligne sous le titre : « Avec un abonnement : −14 €/mois de péage », et la condition dans le détail.
 - **Les offres**, lues chez les vendeurs : [Ulys 30](https://ulys.com/faq/quel-est-labonnement-ideal-pour-des-trajets-domiciletravail/) (Vinci) et [Fréquence+](https://www.bipandgo.com/abonnement-telepeage-particuliers/reseau-sanef) (Sanef, Sapn) : −30 % sur un trajet choisi dès 20 passages dans le mois, retour compris, 3 € par mois chez Sanef. Cito 30 (APRR, AREA) : même règle, lue dans une recherche, pas sur le site ; prix par mois d'Ulys non trouvé, compté pareil. Les 40 % encore cités dataient de 2023. ATMB a son propre barème (15 à 40 % selon la dépense) : pas compté, comme ALIS, Atlandes, A'liénor et les autres petits réseaux.

@@ -131,7 +131,7 @@ test('direction : le lieu d\'un panneau, sans « centre » ni numéro de route',
 });
 
 test('nomPeage : la gare d\'un ticket, lisible', () => {
-  const cas = { 'MONTREUIL (REIMS)': 'Reims', 'BOURGES (LIM.CONC.)': 'Bourges', 'NIORT-S': 'Niort', 'TOURS-C/MONNAIE': 'Monnaie', 'BELLEVILLE S/SAONE': 'Belleville-sur-Saone', 'ABBEVILLE EST N°22': 'Abbeville Est',
+  const cas = { 'MONTREUIL (REIMS)': 'Reims', 'BOURGES (LIM.CONC.)': 'Bourges', 'NIORT-S': 'Niort', 'TOURS-C/MONNAIE': 'Monnaie', 'BELLEVILLE S/SAONE': 'Belleville-sur-Saône', 'ABBEVILLE EST N°22': 'Abbeville Est',
     'CLERMONT-BARRIERE': 'Clermont', 'PARIS / NOISY-LE-GRAND (péage de Coutevroult)': 'Coutevroult', 'GALLARGUES (F)': 'Gallargues',
     'LA FOLIE-B/PARIS': 'Saint-Arnoult', 'ARRAS NORD (A26) N°7': 'Arras Nord', 'HORDAIN (péage d\'Hordain)': 'Hordain', 'FONTENAY /LOING': 'Fontenay-sur-Loing', 'PONT D AIN': 'Pont d\'Ain', 'TARARE EST F': 'Tarare Est', 'A150 BARENTIN': 'Barentin', 'PEAGE DE MONTESSON TARIF DE BASE': 'Montesson',
     'CRIQUEBEUF N°20 à MAISON-BRÛLEE N°24 / ROUEN LES ESSARTS (A139)': 'Criquebeuf' };
@@ -417,4 +417,10 @@ test('feuilleRoute : un quartier ou un hameau d\'aucune liste ne dit rien sur 25
   lireBourgs([['Petit-Bourg', 47, 0.4]]);
   assert.notEqual(vers(30, 'Le Quartier').split(',')[0], 'Le Quartier'); assert.equal(vers(20, 'Le Quartier'), 'Le Quartier');
   assert.equal(vers(30, 'Petit Bourg'), 'Petit-Bourg', 'un bourg, si, sous son vrai nom');
+});
+
+test('nomPeage : une gare de bourg prend ses accents, sans abîmer les autres (3.101.1)', async () => {
+  lireBourgs((await import('../bourgs-data.js')).BOURGS);
+  const cas = { GACE: 'Gacé', 'LA FERTE BERNARD': 'La Ferté-Bernard', 'MAZERES SAVERDUN': 'Mazères Saverdun', 'VILLE SOUS LAFERTE': 'Ville-sous-la-Ferté', PEROUGES: 'Pérouges', 'MACON SUD': 'Mâcon Sud', ORBEC: 'Orbec' };
+  for (const [a, b] of Object.entries(cas)) assert.equal(nomPeage(a), b, a);
 });
