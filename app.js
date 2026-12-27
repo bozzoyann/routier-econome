@@ -24,7 +24,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.105.0';
+export const VERSION = '3.105.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -790,7 +790,7 @@ function svgNuage(rows, k, nom, W, H, { etape = 0, lim = limite, n = seuilVu, re
   return cadre();
   function cadre() {
     const q = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
-    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="${etape ? 'img' : 'group'}" aria-label="Trajets selon le temps en plus et le prix : ${q(k.escalier.length, 'marche', 'marches')}, ${q(k.variantes.length, 'autre trajet', 'autres trajets')}, ${q(k.masques.length + gris.length, 'écarté', 'écartés')}">${svg}</svg>`;
+    return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="${etape ? 'img' : 'group'}" aria-label="Trajets selon le temps en plus et le prix : ${q(k.escalier.length, 'trajet rentable', 'trajets rentables')}, ${q(k.variantes.length, 'autre trajet', 'autres trajets')}, ${q(k.masques.length + gris.length, 'écarté', 'écartés')}">${svg}</svg>`;
   }
 }
 function nuage(rows, k, nom) {
@@ -808,7 +808,7 @@ function nuage(rows, k, nom) {
   const H = Math.round(large ? vignetteGrande ? Math.max(210, Math.min(W * 0.75, innerHeight - 350)) : Math.min(Math.max(W * 0.56, 160), 210)
     : Math.max(240, Math.min(W * 1.1, innerHeight * 0.6 - 140)));   // téléphone : toujours grand, il tient sous la carte (3.44.0)
   cible.innerHTML = svgNuage(rows, k, nom, W, H)
-    + `<ul class="n-leg"><li><i class="n-l-marche"></i>Marches</li>${k.variantes.length ? '<li><i class="n-l-var"></i>Petits gains</li>' : ''}${k.masques.length || k.gris?.length ? '<li><i class="n-l-gris"></i>Écartés</li>' : ''}<li>Toucher pour choisir</li></ul>`;
+    + `<ul class="n-leg"><li><i class="n-l-marche"></i>Trajets rentables</li>${k.variantes.length ? '<li><i class="n-l-var"></i>Petits gains</li>' : ''}${k.masques.length || k.gris?.length ? '<li><i class="n-l-gris"></i>Écartés</li>' : ''}<li>Toucher pour choisir</li></ul>`;
 }
 // « Méthode de calcul » : ses trois gestes et l'addition, sur la dernière recherche ; sans recherche, un exemple.
 const EXEMPLE = [[180, 74], [196, 61], [228, 44], [214, 58], [270, 41], [189, 73], [205, 66], [219, 63], [236, 52], [242, 47], [252, 55], [201, 70], [231, 60], [262, 49], [247, 64]];

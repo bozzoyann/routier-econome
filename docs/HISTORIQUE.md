@@ -5,6 +5,9 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### « Trajets rentables » au lieu de « Marches » : **3.105.1 (27 décembre 2026)**
+- **Demande de l'auteur** : le mot de la légende du graphique et de la méthode de calcul. « Marche » et « escalier » restent les mots du code et des documents.
+
 ### Réglages et méthode allégés : **3.105.0 (27 décembre 2026)**
 - **Prix des carburants** : seulement les énergies des véhicules du garage, au lieu de six champs (`mesEnergies`). Un prix saisi pour une autre énergie reste gardé.
 - **« Supprimer toutes les données » en rouge** (`--bad`), « Vider le cache » reste en bleu : deux actions différentes, choix de l'auteur.
