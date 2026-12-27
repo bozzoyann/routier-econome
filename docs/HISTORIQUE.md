@@ -5,6 +5,15 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Le trajet lancé dans Maps reste : **3.109.0 (27 décembre 2026)**
+- **Pourquoi** : en route, un nouveau calcul proposait une autre sortie que celle suivie par Maps, pour 2 min de moins et 2,50 € de plus, puis revenait à la première sept minutes plus tard. La recherche trouvait bien les deux : presque à égalité, Pressé passait de l'une à l'autre au gré du trafic.
+- **Règle de l'auteur** : le trajet lancé reste le conseil ; un autre n'est proposé qu'à partir de 5 min ou 5 € gagnés. Deux cartes, « Garder » et « Changer ». Gardé, le même trajet se tait tant que son gain ne grandit pas encore d'autant.
+- **Maps met l'appli à l'arrière-plan**, et le téléphone peut la fermer : tout est écrit sur l'appareil au moment de l'appui (`lance.js`, tracé compris, environ 25 Ko pour 500 km), oublié à l'arrivée, hors de la route ou après 24 h.
+- **Le trajet lancé est redemandé** avant tout le reste (`refaire`) : ses étapes, puis une de plus là où la réponse quitte la route. Il entre dans la recherche sans en changer la suite (`imposer`).
+- **« Ma position », en route** : relue si elle a plus de 30 s (5 min avant, soit 10 km sur autoroute), et posée sur la chaussée suivie : le calcul pouvait partir de l'autre sens.
+- **Ce qui les distingue** est écrit : la ville que l'un traverse et pas l'autre, sinon la sortie. La carte ne montre alors que ces deux trajets. La même route sans une sortie-rentrée ou à une autre allure n'est pas « un autre trajet » (vu à l'essai).
+- **Les deux cartes attendent la fin** de la recherche et du trafic : un prix provisoire ferait changer de route pour rien. Le lien « Changer » reçoit les mêmes étapes complètes que « Maps ».
+
 ### La feuille de route à l'heure : **3.108.0 (27 décembre 2026)**
 - **Demande de l'auteur**, après un long trajet fait avec la feuille en main : pas assez claire. Six maquettes. Retenu : un point = quelque chose à faire, à cette heure (« Prendre A11 direction Paris ») ; le trait jusqu'au suivant = la route où l'on roule, dans sa couleur, km et péage à gauche.
 - **La sortie passe au point où l'on sort.** Elle était écrite sur la ligne de la route d'avant, parfois une heure trop tôt.

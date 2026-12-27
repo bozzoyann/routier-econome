@@ -274,6 +274,11 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 }
 
 /* Synthèse : en tête du panneau */
+/* En route : garder le trajet lancé dans Maps, ou changer (3.109.0). */
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.face{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:var(--r-l);background:var(--champ)}.face:first-child{background:var(--surf);box-shadow:inset 0 0 0 2px var(--bleu)}
+.face small{font-size:var(--t-s);color:var(--mut)}.face b{font:700 var(--t-xl)/1.2 var(--chiffres);font-variant-numeric:tabular-nums}.face span{font-size:var(--t-s);line-height:1.3;margin-bottom:auto}
+.face :is(button,.maps){flex:none;display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:8px;border:0;border-radius:var(--r-m);font:600 var(--t-m) var(--police);cursor:pointer}.face button{background:var(--bleu-pale);color:var(--bleu-txt)}
 .synth{display:flex;flex-direction:column;gap:12px;margin-bottom:10px}
 .cadre{scroll-margin-bottom:8px;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border:2px solid var(--bleu-pale);border-radius:var(--r-l);background:var(--surf);box-shadow:0 4px 16px rgb(17 24 39/.08)}
 .cadre.lie{border-color:var(--bleu);padding-top:4px}.cherche .cadre.lie{border-style:dashed}
