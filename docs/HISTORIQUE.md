@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Tirelire retirée, stations ouvertes 24 h/24 : **3.104.0 (27 décembre 2026)**
+- **Tirelire** (3.67.0) : retirée à la demande de l'auteur, « c'est trop ». Avec elle, tout ce qui en dépendait : la question « trajet fait ? », le carnet (durée, conso et péage réels face au prévu), le véhicule recalé d'après la conso relevée, le sujet de la méthode de calcul, `carnet.js` et ses tests. « Maps » ne note plus rien ; seul le compteur anonyme reste.
+- **Ce qui était noté** (`rr-carnet`) reste dans le navigateur, sans être lu ; « Supprimer toutes les données » l'efface toujours.
+- **Stations** : « Ouvert 24 h/24 » (automate, ou aire d'autoroute) ou « Horaires à vérifier » sous chaque ville. L'auteur préfère la mention à une station toujours ouverte garantie parmi les trois.
+
 ### Stations sans automate, et la ville avant le hameau : **3.103.0 (26 décembre 2026)**
 - **Stations sans automate 24 h/24** : écartées jusqu'ici, car peut-être fermées. Demande de l'auteur : les proposer, avec « Horaires à vérifier » sous la ville. Elles doivent rapporter 1 € de mieux qu'une station toujours ouverte.
 - **Pourquoi pas les vrais horaires** : le flux de l'État ne les donne que pour 956 stations sans automate sur 3 565, parfois « 01.00-01.00 ».

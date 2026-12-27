@@ -20,7 +20,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Une très bonne affaire vaut un dépassement** : Pressé et Équilibré vont jusqu'à une fois et demie leur limite, à 1 € la minute au moins. Économe et le quotidien gardent la leur (24 décembre 2026).
 - **Lire le trajet avant de partir** : la feuille de route à côté de Maps, en sept étapes, avec la vraie couleur des panneaux (24 décembre 2026).
 - **Un toucher pour un trajet connu** : favoris et récents à l'accueil (demande de l'auteur, 25 décembre 2026).
-- **Rien de personnel ne quitte le navigateur** : véhicules, favoris, carnet et tirelire y restent (25 décembre 2026).
+- **Rien de personnel ne quitte le navigateur** : véhicules et favoris y restent (25 décembre 2026).
 - **Mesurer l'usage, sans suivre personne** : un compteur anonyme et « Signaler un problème » (choix de l'auteur, 25 décembre 2026). Jamais un lieu ni un trajet ; allumé d'office, toujours refusable, et muet si le navigateur refuse le suivi. Un bloqueur n'est pas contourné.
 - **Trafic gardé 15 min**, puis redemandé (choix confirmé par l'auteur, 25 décembre 2026).
 - **Deux formats d'écran** : le pliant ouvert et le téléphone classique (21/9). Le pliant fermé ne compte pas, on ne l'essaie pas (26 décembre 2026).
@@ -38,7 +38,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Piste | Ce qui manque |
 |---|---|
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard (26 décembre 2026) |
-| **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas (tirelire en tête) |
+| **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |
 | **Feuille de route, directions déduites** : en pointillés quand la carte ne connaît pas le panneau. Panneaux cachés, la bonne ville est trouvée trois fois sur quatre sur autoroute, une sur deux ailleurs (3.82.1 : 56 % sur nationale, 54 % sur départementale) | Un trajet fait avec la feuille en main : noter les panneaux qui ne collent pas |
 | **Voie express comptée en autoroute** : dans une manœuvre de 150 km à numéro européen, 55 km de voie express prennent la conso d'autoroute | Mesurer l'écart de prix ; au plus ≈ 1 € attendu |
@@ -57,7 +57,6 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Réponse de Valhalla** à l'annonce de l'appli ([discussion 6639](https://github.com/valhalla/valhalla/discussions/6639), postée le 22 décembre 2026) | La charge leur convient-elle ? L'en-tête `Origin` suffit-il pour reconnaître l'appli ? Suivre la limite qu'ils donneraient |
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) | Quelques longs trajets, pour voir si la liste sert |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
-| **Tirelire et « trajet fait ? »** (3.67.0) : gardées le temps de recaler l'appli avec les durées réelles, à retirer à terme (auteur, 25 décembre 2026) | Une dizaine de trajets notés |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
 | Étapes intermédiaires | Pas demandé pour l'instant |
 
@@ -120,6 +119,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | L'abonnement de péage compté dans le prix et le classement | Vingt-deux trajets : aucun conseil ne change. Et il faut l'avoir pris : signalé seulement (3.101.0, 26 décembre 2026) |
 | Limiteur à 120, ou à 100 sur les voies à 110 | Vingt trajets : 4 choix changent à 120, au mieux −1,40 € ; aucun à 100. Le 110 suffit (26 décembre 2026) |
 | Sortir du péage pour un plein moins cher | 4 à 5 € gagnés sur 40 L, 7 à 12 min perdues : au bord du seuil (26 décembre 2026) |
+| Tirelire, question « trajet fait ? », carnet du réel face au prévu, véhicule recalé d'après la conso relevée | Trop (décision de l'auteur, 27 décembre 2026) : retirés en 3.104.0 |
+| Garantir une station ouverte 24 h/24 parmi les trois | Mentionner suffit : « Ouvert 24 h/24 » ou « Horaires à vérifier » (décision de l'auteur, 27 décembre 2026) |
 | Astuce « À plusieurs » : prix par personne | Évident (décision de l'auteur, 26 décembre 2026) |
 | Astuces « coffre de toit » et « pneus » en tuiles | Évident aussi : un simple rappel en bas de page suffit (3.99.0, 26 décembre 2026) |
 | Astuce « Partir au bon moment » : comparer les heures de départ | Du temps (11 à 31 min sur cinq trajets, 20 h au lieu de 17 h), presque pas d'euros ; ne plaît pas à l'auteur (26 décembre 2026) |

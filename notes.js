@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.104.0', '2026-12-27', 'Tirelire retirée ; stations ouvertes 24 h/24'],
   ['3.103.0', '2026-12-26', 'Plus de stations ; la ville avant le hameau'],
   ['3.102.1', '2026-12-26', 'Trois stations au moins, même près de chez soi'],
   ['3.102.0', '2026-12-26', 'Les stations, à côté de Maps'],
