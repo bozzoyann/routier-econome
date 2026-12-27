@@ -5,6 +5,10 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Deux textes qui se contredisaient : **3.104.2 (27 décembre 2026)**
+- **Vu sur une capture** : au quotidien, « aucun détour rentable » sur la carte et « Rien de rentable » pour Max, à côté d'Économe à −33 €/mois.
+- **Corrigé** : la carte dit la limite de la pastille, « aucun détour rentable sous 5 min », quand une pastille plus loin gagne quelque chose. Max dit « Rien de mieux ».
+
 ### Sans la pastille « Le plus écologique » : **3.104.1 (27 décembre 2026)**
 - **Retirée** à la demande de l'auteur : la pastille et ses litres en moins (2.9.0, 3.21.0), son sujet dans la méthode de calcul.
 - **Dans la liste** : le trajet qui brûle le moins restait affiché, même sans être rentable (décision du 11 décembre 2026). Sans pastille, rien n'expliquait sa présence : il se replie comme les autres, et garde son point sur le graphique.
