@@ -29,6 +29,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## À trancher par l'auteur
 
+- **La méthode de calcul comme terrain de jeu** (idée de l'auteur, 27 décembre 2026) : y mettre plus de réglages, pour voir en direct ce que chacun change sur le trajet affiché ; peut-être les retirer des réglages. En attendant, « Seuil d'économie » reste aux deux endroits. Mesuré : le classement se refait en 20 à 35 ms, sans requête. Sur un long trajet, le seuil change beaucoup (Équilibré passe de 0 à −28 €), « Favoriser l'autoroute » seulement à 5 € ; au quotidien, ni l'un ni l'autre ne change rien. Manque : le résultat, caché quand la méthode est ouverte.
 - **Max un cran au-dessus du seuil réglé** (idée de l'auteur, 26 décembre 2026) : au réglage par défaut (4 min), il y est déjà (10 min) ; aux autres réglages, il reste à 10 min.
 - **Vignette suisse** (3.67.2) : comptée en entier (43 €) tant que « Déjà achetée » n'est pas touché. L'autre choix : ne la compter que sur demande.
 - **Doser l'exploration** (3.78.0) : jusqu'à 94 requêtes. À 60 au plus, un long trajet finit 25 s plus tôt, 29 trajets sur 30 gardent leur conseil, le dernier perd 1,20 €, un cinquième des points gris disparaît. L'auteur, le 26 décembre 2026 : la carte des péages d'abord, ne rien limiter pour l'instant.
