@@ -60,7 +60,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) | Quelques longs trajets, pour voir si la liste sert |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
-| **Suivi en route** (idées de l'auteur, 27 décembre 2026) : la prochaine étape en gros, ou un point qui avance le long du trait ; les étapes passées repliées ; stations et pauses dans la feuille | À discuter avec l'auteur avant de coder. Rouvre « Guidage dans l'appli » et « Relance automatique » |
+| **Mode route dans l'appli, à l'essai** (décision de l'auteur, 27 décembre 2026) : l'appli à l'écran à la place de Maps, la prochaine étape en gros, un point qui avance, les étapes passées repliées, un son court hors du trajet ; stations et pauses ensuite | Première étape faite : « Maps suit-il ? » (3.110.0). Maps reste le guide par défaut |
 | Étapes intermédiaires | Pas demandé pour l'instant |
 
 ## Écarté, ne pas reproposer
@@ -71,7 +71,6 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Plus de routes cherchées sur un trajet quotidien (passages de côté) | Neuf trajets, six requêtes chacun, 42 routes nouvelles : un seul gain, 1,40 €/mois. Les réglages de l'appli trouvent déjà le moins cher (26 décembre 2026) |
 | Pressé un cran sous le seuil réglé | Essayé à 1 € toutes les 2 min (3.55.0), retiré (3.58.1) : 13 trajets sur 40 sans aucun détour, contre 5 ; la règle du plus rentable gagne autant (26 décembre 2026) |
 | Régler le seuil du trajet quotidien | 4 € par mois pour 3 min, fixe (26 décembre 2026) |
-| Guidage dans l'appli | On force les applis GPS avec des points de passage |
 | Ouvrir le trajet dans Waze | Son lien n'accepte que la destination : il prendrait sa propre route (25 décembre 2026) |
 | Numéro de sortie de l'IGN quand le serveur se tait | Souvent celui de la route d'à côté, 3.80.0 : un faux numéro est pire que pas de numéro |
 | Bouton aller-retour | Non (les favoris, écartés eux aussi au début, sont faits en 3.67.0 à la demande de l'auteur) |

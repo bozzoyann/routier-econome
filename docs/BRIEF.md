@@ -133,7 +133,7 @@ Une page statique (GitHub Pages), sans serveur, sans compte, sans dépendance à
 |---|---|
 | `index.html`, `styles.css`, `app.js` | La page, la charte, l'interface |
 | `suivi-maps.js` | Étapes ajoutées au lien Maps là où le GPS quitterait la route |
-| `lance.js` | Le trajet lancé dans Maps : retenu, repris en route, remplacé seulement à partir de 5 min ou 5 € |
+| `lance.js` | Le trajet lancé dans Maps : retenu, repris en route, remplacé seulement à partir de 5 min ou 5 € ; est-on dessus, et la prochaine étape |
 | `recherche.js`, `mixtes.js`, `explore.js`, `recoller.js` | Le moteur de recherche, sans DOM ni réseau |
 | `cost.js` | Le coût, les temps, le classement, les profils |
 | `routing.js`, `garde.js` | Adresses et itinéraires, gardés sept jours ; trafic, vent et prix, quelques minutes à quelques heures |
@@ -176,5 +176,6 @@ Une page statique (GitHub Pages), sans serveur, sans compte, sans dépendance à
 - **Hypothèses, pas des mesures** : bouchons (1 L/h), feux (0,01 L), usure en ville.
 - **Péage** : une gare non reconnue retombe sur le tarif au km (signalé dans le détail).
 - **Trajet lancé dans Maps** (3.109.0) : gardé sur l'appareil. Un nouveau calcul depuis « Ma position », vers la même destination, part de lui ; il reste le conseil de sa pastille, sauf 5 min ou 5 € de mieux (`lance.js`)
+- **Maps suit-il ?** (3.110.0) : au retour dans l'appli, « Sur le trajet » avec la prochaine étape et l'arrivée, ou « Hors du trajet » (plus de 300 m) avec « Recalculer d'ici » et « Reprendre dans Maps ». La position est suivie seulement tant que l'appli est à l'écran, sans jamais quitter l'appareil
 - **Google Maps** refait son tracé entre les étapes du lien : trois sans clé TomTom ; avec une clé, le lien du trajet en tête en reçoit d'autres là où le GPS quitterait la route, neuf au plus, aucune à moins de 8 km des deux bouts (`suivi-maps.js`). Chaque étape se pose loin des carrefours (3.97.0, `mixtes.js` `auCalme`) : Maps y demande un toucher, et son tracé peut rester gris jusqu'à la manœuvre suivante. Deux étapes restent à 5 km l'une de l'autre au moins, sauf si le GPS partait ailleurs (3.98.1).
 - **Serveur public** : partagé, sans garantie. Au-delà d'un cercle privé, il faudrait un serveur à soi.

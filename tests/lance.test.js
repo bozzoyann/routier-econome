@@ -1,7 +1,7 @@
 // Le trajet lancé dans Maps (lance.js) : retenu, repris en route, et remplacé seulement si ça vaut le coup.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { noter, lire, ou, horsDe, refaire, aProposer as proposer, refuser, gain, VIE_MS } from '../lance.js';
+import { noter, lire, ou, suivre, horsDe, refaire, aProposer as proposer, refuser, gain, VIE_MS } from '../lance.js';
 import { encode } from '../cost.js';
 import { lieuxUrl, routePar } from '../routing.js';
 import { recherche } from '../recherche.js';
@@ -66,4 +66,18 @@ test('le trajet repris a son relief, et entre dans la recherche sans la détourn
   assert.match(decodeURIComponent(url), /"elevation_interval":100/); assert.doesNotMatch(lieuxUrl([]), /elevation/);
   const m = recherche({ lat: 45, lon: 0 }, vers, async () => []), r = m.imposer(trip);
   assert.deepEqual(m.trouves, [r]); assert.equal(m.maj, 1); assert.ok(r.brut);
+});
+
+test('Maps suit-il le trajet ? sur la route, à côté, arrivé', () => {
+  const total = 258, pas = [{ km: 0, min: 0, e: {} }, { km: 100, min: 60, e: { ref: 'D1' } }, { km: total, min: 180, fin: true }];
+  const l = lire(JSON.parse(JSON.stringify(noter({ r: { pts }, etapes: [[45, 0.5], [45.1, 1.5]], vers, cran: 0, pas, lien: { station: [45, 2.5] } }))));
+  const a = suivre(l, { lat: 45.001, lon: 1 }, 0);
+  assert.equal(a.etat, 'route'); assert.equal(a.prochain.e.ref, 'D1'); assert.ok(Math.abs(a.prochain.dans - 21.4) < 0.3);
+  assert.ok(Math.abs(a.arrivee / 6e4 - 132.8) < 0.5);   // 60 × 78,6 / 100 = 47 min faites sur 180
+  assert.deepEqual(a.passages, [[45.1, 1.5], [45, 2.5]]);
+  const h = suivre(l, { lat: 45.02, lon: 1 }, 0);
+  assert.equal(h.etat, 'hors'); assert.ok(Math.abs(h.ecart - 2.2) < 0.1); assert.equal(h.passages.length, 2);
+  assert.equal(suivre(l, { lat: 45, lon: 2.999 }, 0).etat, 'arrive');
+  assert.equal(suivre(l, { lat: 45, lon: 2 }, 0).prochain.fin, true);
+  assert.equal(suivre(lance(), { lat: 45, lon: 1 }, 0).prochain, null);
 });

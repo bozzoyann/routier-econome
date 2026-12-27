@@ -46,8 +46,8 @@ function manque() {
 <div id="avancement"></div>
 </div>
 <div class="modif"><b>Modifier le trajet</b><button type="button" class="icone" id="fermer" aria-label="Revenir aux résultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-<!-- Un trajet lancé dans Maps (3.109.0) : le recalculer d'où l'on est, d'un toucher -->
-<button type="button" class="reprise" id="reprise" data-ici hidden>Recalculer d'ici</button>
+<!-- Un trajet lancé dans Maps : est-on dessus, et le recalculer d'où l'on est (3.110.0) -->
+<div class="suivi" id="reprise" hidden></div>
 <div class="od">
 <div class="ac"><label for="from">Départ</label><div class="champ"><input id="from" placeholder="ex. : Toulouse" autocomplete="off" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-l"><button type="button" class="ici" id="ici" aria-label="Partir de ma position"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button></div><ul class="sugg" id="from-l" role="listbox" hidden></ul></div>
 <button type="button" class="icone swap" id="swap" aria-label="Inverser départ et arrivée"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v16M8 4L4 8M8 4l4 4M16 20V4M16 20l-4-4M16 20l4-4"/></svg></button>
