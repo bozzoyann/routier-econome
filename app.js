@@ -24,7 +24,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.104.2';
+export const VERSION = '3.104.3';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -586,9 +586,6 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   derniersNeufs = k.marchesMax.filter(j => rows[j].r.explore).length;
   let synth = '';
   const pb = parts(best.c, cents), eco = ecartE(rapide.c.eur, best.c.eur);
-  // Le plus rapide est aussi le recommandé : aucun détour rentable. Une pastille plus loin en a un : la limite se dit (3.104.2), la même que dans la pastille.
-  const bout = [1, 2].reduce((b, i) => (i === b + 1 && recos[i] === rapide ? i : b), cran), plusLoin = recos.slice(bout + 1).some(x => x !== rapide);
-  const sansDetour = best === rapide && recoId === rapide.id ? ` · aucun détour rentable${plusLoin ? ` sous ${fmtT(detourAuto(minRapide, bout))}` : ''}` : '';
   // Une seule ligne sous le nom : prix, durée, heure du trafic (3.39.1). L'écart est déjà dans la pastille : il ne s'écrit que
   // pour un trajet choisi à la main.
   const ecart = best !== rapide ? best === recos[cran] ? '' : `<div class="ecart">${ecartTxt(eco, ecartT(t0, best.r.min))}</div>` : '';
@@ -606,7 +603,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <div class="ligne"><span class="prix vide">&nbsp;</span><span class="duree vide">&nbsp;</span></div><div class="vide v-barre"></div>
 <div class="actions">${boutonEtapes(' disabled')}${boutonPlein(null, pleinAttendu(best.r, s))}<button type="button" class="maps" disabled>Maps</button></div>`;
   else synth += `<div class="dist">${roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
-<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(best.r.min)}</span>${bouchonsTxt(best.r)}${ecart}</div>${mois ? `<div class="trafic-h">${unTrajet(best.c)}${sansDetour}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée vers ${versTxt(+depart + best.r.min * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
+<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(best.r.min)}</span>${bouchonsTxt(best.r)}${ecart}</div>${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée vers ${versTxt(+depart + best.r.min * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detail(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s))}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${boutonMaps(best)}</div>` : ''}`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).

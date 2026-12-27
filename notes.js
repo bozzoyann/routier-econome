@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.104.3', '2026-12-27', 'Une redite en moins au quotidien'],
   ['3.104.2', '2026-12-27', 'Textes plus clairs sans détour rentable'],
   ['3.104.1', '2026-12-27', 'Sans la pastille « Le plus écologique »'],
   ['3.104.0', '2026-12-27', 'Tirelire retirée ; stations ouvertes 24 h/24'],

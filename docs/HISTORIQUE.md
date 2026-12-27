@@ -5,6 +5,9 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Une redite en moins au quotidien : **3.104.3 (27 décembre 2026)**
+- « Aucun détour rentable sous 5 min », sous le prix, répétait la pastille du dessus (« Rien sous 5 min ») : retiré de la carte, choix de l'auteur. Il reste « 7,00 € le trajet ».
+
 ### Deux textes qui se contredisaient : **3.104.2 (27 décembre 2026)**
 - **Vu sur une capture** : au quotidien, « aucun détour rentable » sur la carte et « Rien de rentable » pour Max, à côté d'Économe à −33 €/mois.
 - **Corrigé** : la carte dit la limite de la pastille, « aucun détour rentable sous 5 min », quand une pastille plus loin gagne quelque chose. Max dit « Rien de mieux ».
