@@ -11,6 +11,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Maps met l'appli à l'arrière-plan**, et le téléphone peut la fermer : tout est écrit sur l'appareil au moment de l'appui (`lance.js`, tracé compris, environ 25 Ko pour 500 km), oublié à l'arrivée, hors de la route ou après 24 h.
 - **Le trajet lancé est redemandé** avant tout le reste (`refaire`) : ses étapes, puis une de plus là où la réponse quitte la route. Il entre dans la recherche sans en changer la suite (`imposer`).
 - **« Ma position », en route** : relue si elle a plus de 30 s (5 min avant, soit 10 km sur autoroute), et posée sur la chaussée suivie : le calcul pouvait partir de l'autre sens.
+- **« Recalculer d'ici »** (demande de l'auteur) : un seul geste au retour de Maps, en tête des résultats, ou à l'accueil si le téléphone a fermé l'appli.
 - **Ce qui les distingue** est écrit : la ville que l'un traverse et pas l'autre, sinon la sortie. La carte ne montre alors que ces deux trajets. La même route sans une sortie-rentrée ou à une autre allure n'est pas « un autre trajet » (vu à l'essai).
 - **Les deux cartes attendent la fin** de la recherche et du trafic : un prix provisoire ferait changer de route pour rien. Le lien « Changer » reçoit les mêmes étapes complètes que « Maps ».
 

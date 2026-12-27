@@ -430,8 +430,29 @@ function lancer(x) {
   const etapes = plus && plus.passages && plus.cle === cleEtapes(m) ? plus.passages : m.sansPlein;
   store.set(LKEY, lance.noter({ r: x.r, etapes, vers: ends.b, cran, refus: r === lanceR && lancee ? lancee.refus : [] }));
   lancee = lance.lire(store.get(LKEY)); lanceR = lancee && r;
+  majReprise();
   setTimeout(render, 300);   // après l'ouverture du lien : la carte du résultat dit que ce trajet est lancé
 }
+/** « Recalculer d'ici » (demande de l'auteur : un seul geste) : à l'accueil si le téléphone a fermé l'appli, en tête des résultats au retour de Maps. */
+let revenu = false;
+const CIBLE = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>';
+function majReprise() {
+  if (lancee && !lance.lire(store.get(LKEY))) oublierLance();   // un jour est passé
+  $('reprise').hidden = !lancee;
+  if (lancee) $('reprise').innerHTML = `${CIBLE}<span><small>Vers ${esc(nomCourt(lancee.vers.name))}</small><b>Recalculer d'ici</b></span>`;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !lancee) return;
+  majReprise(); revenu = true;
+  if (routes.length && !enCours()) render();
+});
+document.addEventListener('click', async e => {
+  if (!e.target.closest('[data-ici]') || !lancee || $('go').disabled) return;
+  const l = await localiser(); if (!l || !lancee || $('go').disabled) return;
+  const { name, lat, lon } = lancee.vers;
+  choix = { from: l, to: { name, lat, lon } }; $('from').value = l.name; $('to').value = name; $('jour').value = '';
+  $('f').requestSubmit($('go'));
+});
 function garderLance() {
   const { rows } = dernierClassement, L = rows[rangLance(rows)];
   if (!L || !autreMieux) return;
@@ -672,9 +693,10 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const ce = i => { const v = [0, 1].map(seule), n = [0, 1].map(sortieDe); return v[i] ? `par ${v[i]}` : !v[1 - i] && n[i] ? `sortie\u00a0${n[i]}` : nomsDeux[i]; };
   const face = (x, mot, action) => `<div class="face"><small>${mot}</small><b>${prixE(x.c.eur)}</b><span>${heureTxt(parti + x.r.min * 6e4)}, ${esc(ce(x === best ? 0 : 1))}</span>${action}</div>`;
   const duel = !choisir2 ? '' : `<li class="duel" role="group" aria-label="Un meilleur trajet existe">${face(best, 'Trajet lancé', '<button type="button" id="garder-l">Garder</button>')}${face(autreMieux, 'Autre trajet', boutonMaps(autreMieux).replace(/Maps<\/a>$/, 'Changer</a>').replace('Ouvrir dans Maps', 'Changer : ouvrir dans Maps'))}</li>`;
+  const reprise = revenu && lancee && !enCours() ? `<li><button type="button" class="reprise" data-ici>${CIBLE}<b>Recalculer d'ici</b></button></li>` : '';
   // Les pastilles, au-dessus et hors de la carte du trajet : on choisit, puis on lit le résultat (3.40.1, demande de l'auteur).
   const reprendre = garderVise();
-  $('list').innerHTML = quot + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide, Math.min(...rows.map(x => x.c.eur)))}</li><li class="synth">${synth}</li>` + html + pli + `<li class="bilan-li">${blocBilan()}</li>`;
+  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide, Math.min(...rows.map(x => x.c.eur)))}</li><li class="synth">${synth}</li>` + html + pli + `<li class="bilan-li">${blocBilan()}</li>`;
   // Écran étroit : dès qu'une étape passe à la ligne, le mot « direction » disparaît partout, le panneau suffit (choix de l'auteur, 3.108.0).
   $('list').querySelector('.fr')?.classList.toggle('court', [...$('list').querySelectorAll('.fr-p')].some(p => p.lastElementChild.offsetTop > p.firstElementChild.offsetTop + 12));
   majAvancement(false);
@@ -1928,9 +1950,9 @@ async function run(e) {
     garderTrajets(noterTrajet(trajets, a, b));
     depart = lireQuand(); parti = Date.now();
     // En route sur le trajet lancé dans Maps (3.109.0) : ce qu'il en reste entre dans la comparaison, et la recherche part de la bonne chaussée.
-    lancee = lance.lire(store.get(LKEY)); lanceR = null; enRoute = false; autreMieux = null;
+    lancee = lance.lire(store.get(LKEY)); lanceR = null; enRoute = revenu = false; autreMieux = null;
     const suite = lancee && a.name === ICI && !depart ? lance.ou(lancee, vrai, b) : { etat: 'autre' };
-    if (suite.etat === 'fini') { oublierLance(); }
+    if (suite.etat === 'fini') { oublierLance(); majReprise(); }
     if (suite.etat === 'route') { a = suite.a; cran = lancee.cran; }
     demanderVent(a, b);
     limiteAuto = !limiteLien; limiteLien = false; maintenant = suite.etat === 'route'; choixMain = -1; dejaVus = new Set(); sansBac = false;
@@ -2676,6 +2698,7 @@ const lieuSu = id => (choix[id] && choix[id].name === $(id).value ? choix[id] : 
 lancee = lance.lire(store.get(LKEY));
 function oublierLance() { lancee = null; try { localStorage.removeItem(LKEY); } catch (e) { /* stockage indisponible */ } store.ecrit.delete(LKEY); }
 if (!lancee) oublierLance();   // trop vieux
+majReprise();
 /** « Ma position » lue il y a plus de cinq minutes : on a pu bouger. */
 const datee = l => !!l && l.name === ICI && !(Date.now() - l.t < (lancee ? 30e3 : 5 * 60e3));   // un trajet lancé : on roule
 /** Le lieu choisi, sinon une recherche d'adresse classique. « Ma position » est relue si elle date (3.67.2 ; avant, la recherche du

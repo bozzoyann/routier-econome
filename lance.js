@@ -16,13 +16,13 @@ const fin = pts => pts.at(-1), lieu = p => ({ lat: p[0], lon: p[1] });
 
 /** Ce qu'on écrit à l'appui sur « Maps » : `r` le trajet, `etapes` celles du lien, `vers` la destination, `refus` ceux déjà refusés. */
 export const noter = ({ r, etapes = [], vers, cran, refus = [] }, t = Date.now()) => ({
-  t, vers: { lat: vers.lat, lon: vers.lon }, cran, pts: encode(r.pts, 5), etapes: etapes.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]),
+  t, vers: { name: vers.name, lat: vers.lat, lon: vers.lon }, cran, pts: encode(r.pts, 5), etapes: etapes.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]),
   jumeau: !!r.jumeau, coupe: r.coupe ? r.coupe.gares.map(g => g.nom) : [], refus
 });
 /** Le trajet lu dans le navigateur, ou null : abîmé, ou trop vieux. */
 export function lire(x, t = Date.now()) {
   try {
-    if (!x || !(t - x.t < VIE_MS) || !isFinite(x.vers.lat) || !isFinite(x.vers.lon)) return null;
+    if (!x || !(t - x.t < VIE_MS) || typeof x.vers.name !== 'string' || !isFinite(x.vers.lat) || !isFinite(x.vers.lon)) return null;
     const pts = decode(x.pts, 5);
     return pts.length > 1 && Array.isArray(x.etapes) && Array.isArray(x.refus) && Array.isArray(x.coupe) ? { ...x, trace: pts } : null;
   } catch (e) { return null; }

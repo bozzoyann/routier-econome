@@ -8,7 +8,7 @@ import { recherche } from '../recherche.js';
 
 // Vers l'est, par une bosse au nord entre les longitudes 1,2 et 1,8 : 0,1° de latitude, 11 km.
 const X = Array.from({ length: 1201 }, (_, i) => i / 400), bosse = x => (x > 1.2 && x < 1.8 ? 0.1 : 0);
-const pts = X.map(x => [45 + bosse(x), x]), droit = X.map(x => [45, x]), vers = { lat: 45, lon: 3 };
+const pts = X.map(x => [45 + bosse(x), x]), droit = X.map(x => [45, x]), vers = { name: 'La ville', lat: 45, lon: 3 };
 const lance = (plus = {}) => lire(JSON.parse(JSON.stringify(noter({ r: { pts, ...plus }, etapes: [[45, 0.5], [45.1, 1.5]], vers, cran: 0 }))));
 
 test('retenu puis relu : même tracé, mêmes ruses ; oublié après un jour ou abîmé', () => {

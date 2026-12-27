@@ -77,7 +77,7 @@ form.replie .plaque{display:flex}
 .modif{display:none;align-items:center;justify-content:space-between;min-height:44px;padding-left:4px}
 body.resultats form:not(.replie) .modif{display:flex}
 form.replie .regl>summary{display:none}   /* le bouton de la plaque ouvre et referme déjà */
-form.replie .od,form.replie .go,form.replie .regl:not([open]),form.replie:not(:has(.regl[open])) .vite{display:none}
+form.replie :is(.od,.reprise,.go),form.replie .regl:not([open]),form.replie:not(:has(.regl[open])) .vite{display:none}
 .od{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px 10px;align-items:end}
 .quand{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
 .ac{position:relative;display:grid;gap:4px}
@@ -95,6 +95,8 @@ input:focus,select:focus{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(-
 .lib{display:flex;align-items:center;justify-content:space-between;gap:8px}.lib .fav{display:flex;align-items:center;gap:4px;margin:-12px 0;font-weight:500}.lib .fav[hidden]{display:none}
 .fav[aria-pressed=true]{font-weight:600}.fav[aria-pressed=true] .pic{fill:currentColor}
 .trajets{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.reprise{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 14px;border:0;border-radius:var(--r-m);background:var(--bleu);color:#fff;font:600 var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}.reprise[hidden]{display:none}
+.reprise span{display:grid}.reprise small{font-size:var(--t-xs);font-weight:500}.reprise .pic{color:inherit}
 .tuile-t{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 10px;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);font:500 var(--t-s)/1.25 var(--police);text-align:left;cursor:pointer}
 .tuile-t span{display:grid}.tuile-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-xs);color:var(--mut)}.tuile-t b{font-weight:600}
 .tuile-t b,.g-v b:not(.g-p){overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}   /* un nom long tient en entier, sur deux lignes */
