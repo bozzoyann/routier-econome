@@ -25,12 +25,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Trafic gardé 15 min**, puis redemandé (choix confirmé par l'auteur, 25 décembre 2026).
 - **Deux formats d'écran** : le pliant ouvert et le téléphone classique (21/9). Le pliant fermé ne compte pas, on ne l'essaie pas (26 décembre 2026).
 - **Les quatre zones de détour toujours visibles sur le graphique**, dans la couleur de leur pastille (27 décembre 2026).
+- **On joue sans rien dérégler** : dans la méthode de calcul, les essais ne tiennent que si l'on touche « Garder » (27 décembre 2026). « Seuil d'économie » et « Favoriser l'autoroute » n'existent que là.
 - **Une fonction, un seul endroit** : les pastilles choisissent, la carte du résultat fait tout, l'escalier compare (26 décembre 2026).
 - Une information, une place ; textes courts et factuels ; rien qui ne soit demandé.
 
 ## À trancher par l'auteur
 
-- **Réglages en double** (27 décembre 2026) : « Seuil d'économie » et « Favoriser l'autoroute » restent dans les réglages et dans la méthode, le temps que l'auteur se décide.
 - **Max un cran au-dessus du seuil réglé** (idée de l'auteur, 26 décembre 2026) : au réglage par défaut (4 min), il y est déjà (10 min) ; aux autres réglages, il reste à 10 min.
 - **Vignette suisse** (3.67.2) : comptée en entier (43 €) tant que « Déjà achetée » n'est pas touché. L'autre choix : ne la compter que sur demande.
 - **Doser l'exploration** (3.78.0) : jusqu'à 94 requêtes. À 60 au plus, un long trajet finit 25 s plus tôt, 29 trajets sur 30 gardent leur conseil, le dernier perd 1,20 €, un cinquième des points gris disparaît. L'auteur, le 26 décembre 2026 : la carte des péages d'abord, ne rien limiter pour l'instant.

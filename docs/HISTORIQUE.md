@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Annuler ou Garder : **3.107.0 (27 décembre 2026)**
+- **Choix de l'auteur** : les essais faits dans la méthode ne tiennent que si l'on touche « Garder ». « Annuler », la croix, Échap ou la page rechargée ramènent les réglages d'avant : rien ne s'écrit pendant un essai (`save`, `enEssai`). La pastille choisie, elle, se retient.
+- **« Seuil d'économie » et « Favoriser l'autoroute »** quittent les réglages : un seul endroit, la méthode.
+- Les deux boutons : en bas de l'écran sur téléphone, sous le graphique en écran large.
+
 ### La méthode devient un terrain de jeu : **3.106.0 (27 décembre 2026)**
 - **Idée de l'auteur** : qui ouvre la méthode de calcul aime jouer. Tous les réglages qui changent les propositions y sont, le résultat et le graphique restent en haut. Titre : « Méthode de calcul et réglages » (sa demande aussi).
 - **Instantané** : tout se refait en 20 à 35 ms, sans requête. Les points glissent de leur ancienne place à la nouvelle (`glisser`) ; « avant : 50 €, 3 h 13 » ou « rien ne change » ; un bouton revient aux réglages de l'ouverture (`essai`).

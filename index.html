@@ -131,8 +131,6 @@ function manque() {
 <p class="hint prix-info"><span id="prixinfo"></span> <button type="button" class="lien" id="prixjour" hidden>Prix du jour</button></p>
 </div>
 </details>
-<div class="temps seuil-bloc seuil-regl" role="group" aria-label="Seuil d'économie : 1 € toutes les N min"><span class="temps-tit">Seuil d'économie</span><div class="seg seuil-seg" id="seuil2"></div></div>
-<div class="temps seuil-bloc seuil-regl" role="group" aria-labelledby="pres-tit"><span class="temps-tit" id="pres-tit">Favoriser l'autoroute<small>Une aire plus souvent, jusqu'à ce prix en plus</small></span><div class="seg seuil-seg six" id="pres"></div></div>
 <label class="ligne-champ">Jours de travail par mois<span class="u court"><input id="jours" type="number" step="any" min="1" max="31" inputmode="numeric" value="20"><span>j</span></span></label>
 <!-- Mesurer l'usage (3.70.0, mesure.js) : refusable ici -->
 <label class="chk ligne" id="stats-l" hidden><input type="checkbox" id="stats"><span>Statistiques anonymes<small>Ouvertures, recherches, erreurs. Aucun trajet.</small></span></label>
@@ -159,13 +157,15 @@ function manque() {
 <div class="jeu">
 <section class="jeu-vu" aria-label="Résultat">
 <div class="crans-li" id="m-crans"></div>
-<div class="synth"><div class="cadre lie" id="m-cadre"><div class="m-res" aria-live="polite"><div class="m-nom" id="m-nom"></div><div class="ligne" id="m-res"></div></div><button type="button" class="icone" id="m-annuler" aria-label="Annuler les essais" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button><figure class="nuage" id="m-nuage"></figure></div></div>
+<div class="synth"><div class="cadre lie" id="m-cadre"><div class="m-res" aria-live="polite"><div class="m-nom" id="m-nom"></div><div class="ligne" id="m-res"></div></div><figure class="nuage" id="m-nuage"></figure></div></div>
+<!-- Les essais ne tiennent que si on les garde (3.107.0, choix de l'auteur) -->
+<div class="jeu-b" id="m-barre" hidden><button type="button" class="secondaire" id="m-annuler">Annuler</button><button type="button" class="secondaire" id="m-garder">Garder</button></div>
 </section>
 <div class="jeu-regl">
 <h3 class="calc-tit">Réglages</h3>
 <p class="hint" id="m-exemple">Exemple. Avec un trajet comparé, tous les réglages s'essaient ici.</p>
 <div class="temps seuil-bloc seuil-regl" id="m-seuil" role="group" aria-labelledby="seuil-tit"><span class="temps-tit" id="seuil-tit">Seuil d'économie : 1&nbsp;€ toutes les<small>Court : moins de détours. Long : plus d'économies.</small></span><div class="seg seuil-seg" id="seuil"></div></div>
-<div class="temps seuil-bloc seuil-regl" id="m-pres" role="group" aria-labelledby="pres2-tit"><span class="temps-tit" id="pres2-tit">Favoriser l'autoroute<small>Une aire plus souvent, jusqu'à ce prix en plus</small></span><div class="seg seuil-seg six" id="pres2"></div></div>
+<div class="temps seuil-bloc seuil-regl" id="m-pres" role="group" aria-labelledby="pres-tit"><span class="temps-tit" id="pres-tit">Favoriser l'autoroute<small>Une aire plus souvent, jusqu'à ce prix en plus</small></span><div class="seg seuil-seg six" id="pres"></div></div>
 <p class="hint" id="m-quot">Trajet quotidien : le seuil est fixe, 4&nbsp;€/mois pour 3&nbsp;min.</p>
 <div id="m-plus">
 <div class="ruses" id="m-ruses" role="group" aria-label="Astuces">
@@ -177,7 +177,7 @@ function manque() {
 <div class="pas" data-pas="cmoy"><span class="pas-n">Consommation<small></small></span><button type="button" class="icone" data-d="-1" aria-label="Moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output></output><button type="button" class="icone" data-d="1" aria-label="Plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <div class="pas" data-pas="usure"><span class="pas-n">Usure<small></small></span><button type="button" class="icone" data-d="-1" aria-label="Moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output></output><button type="button" class="icone" data-d="1" aria-label="Plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
 <div class="pas" data-pas="jours"><span class="pas-n">Jours par mois<small></small></span><button type="button" class="icone" data-d="-1" aria-label="Moins"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><output></output><button type="button" class="icone" data-d="1" aria-label="Plus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
-<p class="hint">Les changements restent pour les prochaines recherches.</p>
+<p class="hint">Sans « Garder », tout revient à la fermeture.</p>
 </div>
 <h3 class="calc-tit">Lire le graphique</h3>
 <ul class="lire">

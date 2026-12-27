@@ -24,7 +24,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.106.0';
+export const VERSION = '3.107.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -206,11 +206,12 @@ function save() {
   const s = settings(), p = actif();
   for (const k of PROF_KEYS) p[k] = s[k];
   p.carbu = $('carbu').value; p.gabarit = $('gabarit').value;
-  store.set(PKEY, profils);
+  const essaye = $('calcul').open && enEssai();   // rien ne s'écrit pendant un essai : même la page rechargée, il s'oublie (3.107.0)
+  if (!essaye) store.set(PKEY, profils);
   majGarage();
   $('pro').hidden = !s.rembourse;
   $('proChk').checked = s.rembourse;
-  store.set(CKEY, { ik: s.ik, ikDef: DEF.ik, rembourse: s.rembourse, seuil, pres, cran, arrivee, jours, prix: prices, a110: $('a110').checked, coupe: $('coupe').checked });
+  if (!essaye) store.set(CKEY, { ik: s.ik, ikDef: DEF.ik, rembourse: s.rembourse, seuil, pres, cran, arrivee, jours, prix: prices, a110: $('a110').checked, coupe: $('coupe').checked });
   if (document.activeElement !== $('cmoy')) $('cmoy').value = nb1(consoMoyenne(s)).replace(',', '.');
   majPrix();
 }
@@ -637,8 +638,8 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 const seuilTxt = v => (v < 1 ? `${v * 60}\u00a0s` : `${v}\u00a0min`), regleMois = () => `${3 / SEUIL_QUOTIDIEN}\u00a0€/mois pour 3\u00a0min`;   // le même seuil, dit comme l'auteur l'a choisi
 function majSeuil() {
   const txt = seuilTxt, segs = SEUILS.map(v => `<button type="button" data-s="${v}" aria-pressed="${v === seuil}">${txt(v)}</button>`).join('');
-  for (const id of ['seuil', 'seuil2']) $(id).innerHTML = segs;   // « Méthode de calcul » et réglages (3.31.0)
-  $('pres').innerHTML = $('pres2').innerHTML = PRES.map(v => `<button type="button" data-p="${v}" aria-pressed="${v === pres}">${v ? `${v} €` : 'Non'}</button>`).join('');
+  $('seuil').innerHTML = segs;
+  $('pres').innerHTML = PRES.map(v => `<button type="button" data-p="${v}" aria-pressed="${v === pres}">${v ? `${v} €` : 'Non'}</button>`).join('');
   for (const e of document.querySelectorAll('.seuil-n')) e.textContent = txt(seuil);
 }
 
@@ -839,16 +840,25 @@ function exemple() {
   const parCran = classerCrans(rows.map(x => ({ min: x.r.min, eur: x.c.eur, attente: 0, petites: 0 })), t, seuil, undefined, 0), k = parCran[cran];
   return [rows, Object.assign(k, { minRapide: t, crans: parCran.map(x => x.choix), zones: zonesDetour(parCran, t, j => rows[j].r.min - t) }), () => 'Exemple'];
 }
-// Les réglages qui changent les propositions, tels qu'à l'ouverture : « Annuler les essais » y revient, et le résultat dit ce qu'il était avant.
+// Les réglages qui changent les propositions, tels qu'à l'ouverture ou au dernier « Garder ». « Annuler » y revient, fermer aussi (3.107.0) ; le
+// résultat dit ce qu'il était avant.
 let essai = { r: null, cle: '', avant: null };
 const reglages = () => ({ seuil, pres, jours, pro, prices: { ...prices }, a110: $('a110').checked, coupe: $('coupe').checked, champs: PROF_KEYS.map(k => $(k).value) });
-$('calcul').addEventListener('toggle', () => { const r = reglages(); essai = { r, cle: JSON.stringify(r), avant: null }; majMethode(); });
-$('m-annuler').addEventListener('click', () => {
+const enEssai = () => essai.r !== null && JSON.stringify(reglages()) !== essai.cle;
+const reperer = () => { const r = reglages(); essai = { r, cle: JSON.stringify(r), avant: null }; };
+function annulerEssai() {
   const r = essai.r;
   ({ seuil, pres, jours, pro } = r); prices = { ...r.prices }; $('jours').value = jours;
   $('a110').checked = r.a110; $('coupe').checked = r.coupe; PROF_KEYS.forEach((k, i) => { $(k).value = r.champs[i]; });
   render();
+}
+$('calcul').addEventListener('toggle', () => {
+  if ($('calcul').open) { reperer(); majMethode(); return; }
+  if (enEssai()) annulerEssai(); else save();   // la pastille choisie pendant un essai, elle, se retient
+  essai.r = null; $('m-barre').hidden = true;
 });
+$('m-annuler').addEventListener('click', annulerEssai);
+$('m-garder').addEventListener('click', () => { reperer(); save(); majMethode(); });
 // Les chiffres du véhicule, d'un toucher : `pas`, les bornes, la valeur lue, et le champ d'origine, qui fait tout le reste.
 const saisir = (id, v, type = 'input') => { $(id).value = v; $(id).dispatchEvent(new Event(type, { bubbles: true })); };
 const PAS = {
@@ -890,15 +900,15 @@ function majMethode() {
   const h = pastilles(recos, rows[k.rapide], x, k.minRapide, Math.min(...rows.map(y => y.c.eur))).replace(' id="crans"', '');
   if ($('m-crans').vu !== h) $('m-crans').innerHTML = $('m-crans').vu = h;   // inchangé : rien ne disparaît sous le doigt
   $('m-cadre').classList.toggle('lie', x === recos[cran]);
-  const change = JSON.stringify(reglages()) !== essai.cle, dit = y => `${prixE(y.c.eur)}, ${fmtT(y.r.min)}`;
+  const change = enEssai(), dit = y => `${prixE(y.c.eur)}, ${fmtT(y.r.min)}`;
   if (!change && !enCours()) essai.avant = recos.map(y => ({ id: y.id, txt: dit(y) }));
   const a = change && limiteAuto && essai.avant?.[cran], p = parts(x.c, cents && !ex);
   $('m-nom').textContent = nom(x);
   $('m-res').innerHTML = `<span class="prix">${nbE(p.tot)} €${auMois ? '<small class="mois">/mois</small>' : ''}</span><span class="duree">${fmtT(x.r.min)}</span>`
     + (a ? `<span class="m-av">${a.id === x.id && a.txt === dit(x) ? 'rien ne change' : `avant : ${a.txt}`}</span>` : '');
-  $('m-annuler').hidden = !change;
+  $('m-barre').hidden = !change;
   const f = $('m-nuage'), W = Math.max(240, f.clientWidth);
-  glisser(f, svgNuage(rows, k, nom, W, Math.round(ecranLarge() ? Math.min(W * 0.85, innerHeight - 290) : Math.min(Math.max(150, innerHeight * 0.22), 230)), ex ? { n: seuil, reco: x.id, zone: cran } : {}));
+  glisser(f, svgNuage(rows, k, nom, W, Math.round(ecranLarge() ? Math.min(W * 0.85, innerHeight - 310) : Math.min(Math.max(150, innerHeight * 0.22), 230)), ex ? { n: seuil, reco: x.id, zone: cran } : {}));
   // Dessous, les réglages : au quotidien, le seuil et l'autoroute n'ont pas d'effet, les jours par mois en ont un.
   $('m-exemple').hidden = !ex; $('m-plus').hidden = ex; $('m-seuil').hidden = auMois; $('m-pres').hidden = ex || auMois; $('m-quot').hidden = !auMois;
   $('m-quot').textContent = `Trajet quotidien : le seuil est fixe, ${regleMois()}.`;
@@ -2359,11 +2369,11 @@ for (const id of ['list', 'm-crans']) $(id).addEventListener('click', e => {
   prendreCran(+b.dataset.c);
   $(id).querySelector(`[data-c="${cran}"]`).focus({ preventScroll: id !== 'list' });
 });
-for (const id of ['seuil', 'seuil2']) $(id).addEventListener('click', e => {
+$('seuil').addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b) return;
   seuil = +b.dataset.s; render();
 });
-for (const id of ['pres', 'pres2']) $(id).addEventListener('click', e => {
+$('pres').addEventListener('click', e => {
   const b = e.target.closest('button[data-p]'); if (!b) return;
   pres = +b.dataset.p; render();
 });
