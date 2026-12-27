@@ -1094,3 +1094,13 @@ test('zonesDetour : les quatre zones du graphique, dans l\'ordre, jusqu\'au reco
   assert.deepEqual(zonesDetour([{ casse: true, choix: 1 }, { choix: 1 }, { choix: 2 }, { choix: 3 }], 180, plus).slice(0, 1), [16], 'Pressé s\'arrête avant sa limite');
   assert.deepEqual(zonesDetour([{ choix: 2 }, { casse: true, choix: 0 }, { choix: 0 }, { choix: 0 }], 180, plus).slice(0, 2), [48, 48], 'une zone ne recule pas');
 });
+
+test('Favoriser l\'autoroute : Économe le respecte, Max l\'ignore (choix de l\'auteur, 27 décembre 2026)', async () => {
+  const { classerCrans, PRES } = await import('../cost.js');
+  // Le plus rapide ; 50 € sans aire ; 55 € et 4 min de plus, une aire bien plus souvent ; 47 €, le moins cher.
+  const l = [[180, 78, 0], [212, 50, 60], [216, 55, 15], [229, 46, 60]].map(([min, eur, attente]) => ({ min, eur, attente, petites: 0 }));
+  const choix = pres => classerCrans(l, 180, 4, undefined, pres).map(k => k.choix);
+  assert.equal(choix(0)[2], 1, 'désactivé : le prix');
+  assert.equal(choix(5)[2], 2, 'à 5 € : Économe prend le trajet aux aires, même plus cher et plus long');
+  for (const p of PRES) assert.equal(choix(p)[3], 3, `Max ne bouge pas à ${p} €`);
+});
