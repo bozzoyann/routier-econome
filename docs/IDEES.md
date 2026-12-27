@@ -120,6 +120,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Limiteur à 120, ou à 100 sur les voies à 110 | Vingt trajets : 4 choix changent à 120, au mieux −1,40 € ; aucun à 100. Le 110 suffit (26 décembre 2026) |
 | Sortir du péage pour un plein moins cher | 4 à 5 € gagnés sur 40 L, 7 à 12 min perdues : au bord du seuil (26 décembre 2026) |
 | Tirelire, question « trajet fait ? », carnet du réel face au prévu, véhicule recalé d'après la conso relevée | Trop (décision de l'auteur, 27 décembre 2026) : retirés en 3.104.0 |
+| Pastille « Le plus écologique », et son trajet gardé dans la liste | Retirée (décision de l'auteur, 27 décembre 2026, 3.104.1) |
 | Garantir une station ouverte 24 h/24 parmi les trois | Mentionner suffit : « Ouvert 24 h/24 » ou « Horaires à vérifier » (décision de l'auteur, 27 décembre 2026) |
 | Astuce « À plusieurs » : prix par personne | Évident (décision de l'auteur, 26 décembre 2026) |
 | Astuces « coffre de toit » et « pneus » en tuiles | Évident aussi : un simple rappel en bas de page suffit (3.99.0, 26 décembre 2026) |

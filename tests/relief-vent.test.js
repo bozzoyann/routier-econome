@@ -1,18 +1,12 @@
-// Feuille (trajet le plus sobre), relief (dénivelé) et vent : cost.js et meteo.js.
+// Relief (dénivelé) et vent : cost.js et meteo.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { plusSobre, denivele, litresRelief, RELIEF, ventKm, cost, jumeau110, A_SUR_B, DEF, GABARITS, PEAGE_CLASSE2, gabaritDe } from '../cost.js';
+import { denivele, litresRelief, RELIEF, ventKm, cost, jumeau110, A_SUR_B, DEF, GABARITS, PEAGE_CLASSE2, gabaritDe } from '../cost.js';
 import { pointsVent, urlVent, lireVent } from '../meteo.js';
 import { joindre } from '../mixtes.js';
 import { routeUrl, PROFILES, VALHALLA } from '../routing.js';
 
 const presque = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) <= tol, `${a} ≉ ${b}`);
-
-test('plusSobre : le moins de litres, le premier à égalité, -1 si vide', () => {
-  assert.equal(plusSobre([20, 18.5, 19, 18.5]), 1);
-  assert.equal(plusSobre([7]), 0);
-  assert.equal(plusSobre([]), -1);
-});
 
 test('denivele : plat bruité ≈ 0, montée franche comptée, descente aussi', () => {
   const bruit = Array.from({ length: 200 }, (_, i) => 200 + (i % 2 ? 2 : -2));   // ±2 m : bruit du relief numérique

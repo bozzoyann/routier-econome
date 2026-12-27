@@ -5,6 +5,10 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Sans la pastille « Le plus écologique » : **3.104.1 (27 décembre 2026)**
+- **Retirée** à la demande de l'auteur : la pastille et ses litres en moins (2.9.0, 3.21.0), son sujet dans la méthode de calcul.
+- **Dans la liste** : le trajet qui brûle le moins restait affiché, même sans être rentable (décision du 11 décembre 2026). Sans pastille, rien n'expliquait sa présence : il se replie comme les autres, et garde son point sur le graphique.
+
 ### Tirelire retirée, stations ouvertes 24 h/24 : **3.104.0 (27 décembre 2026)**
 - **Tirelire** (3.67.0) : retirée à la demande de l'auteur, « c'est trop ». Avec elle, tout ce qui en dépendait : la question « trajet fait ? », le carnet (durée, conso et péage réels face au prévu), le véhicule recalé d'après la conso relevée, le sujet de la méthode de calcul, `carnet.js` et ses tests. « Maps » ne note plus rien ; seul le compteur anonyme reste.
 - **Ce qui était noté** (`rr-carnet`) reste dans le navigateur, sans être lu ; « Supprimer toutes les données » l'efface toujours.

@@ -1,5 +1,5 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
-import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, plusSobre, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
+import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
 import { fetchDelai, traceSegments, geocode, route, routeLieux, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES } from './routing.js';
 import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
@@ -24,7 +24,7 @@ import { completer, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.104.0';
+export const VERSION = '3.104.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -275,7 +275,7 @@ const nbE = v => (cents ? v.toFixed(2).replace('.', ',') : `${Math.round(v)}`), 
 // Un écart entre deux trajets s'écrit partout de la même façon : « −63 € pour +54 min » (marches, synthèse, graphique,
 // total du détail ; décision du 11 décembre 2026).
 // Trajet quotidien : « −9 €/mois pour +3 min » (euros du mois, minutes d'un trajet).
-const ecartTxt = (de, dt) => { const e = mois ? '€/mois' : '€'; return de <= -UN() ? `+${nbE(-de)} ${e}${dt >= 1 ? ` pour +${fmtT(dt)}` : ', même durée'}`   // plus cher (le plus écologique, 3.20.0)
+const ecartTxt = (de, dt) => { const e = mois ? '€/mois' : '€'; return de <= -UN() ? `+${nbE(-de)} ${e}${dt >= 1 ? ` pour +${fmtT(dt)}` : ', même durée'}`   // plus cher
   : de >= UN() && dt >= 1 ? `−${nbE(de)} ${e} pour +${fmtT(dt)}` : de >= UN() ? `−${nbE(de)} ${e}, même durée` : dt >= 1 ? `même prix, +${fmtT(dt)}` : 'même prix, même durée'; };
 // Toujours sous cette forme (2.15.0, demande de l'auteur : « 2,1 € par minute » et « gain négligeable » retirés) ;
 // sous la minute, en secondes (2.16.1) : « 1 € toutes les 29 s » plutôt que « 0,5 min ».
@@ -480,13 +480,9 @@ function render(dessin = true) {
   routesDistinctives(rivaux).forEach((v, j) => { rivaux[j].routes = v; });
   for (const x of montres) x.r.villes = (x.r.src || x.r).villes;
   const nomsT = new Map(nomsTrajets(traces.map(o => o.villes), traces.map(o => (o.refs.length ? o.refs : classerRefs(o.refsKm || {}, 1)))).map((n, j) => [traces[j], n]));
-  // Feuille : le trajet montré qui brûle le moins de carburant.
-  const sobreId = montres.length > 1 ? montres[plusSobre(montres.map(x => x.c.litres))].id : -1;   // seul, il n'est le plus écologique de rien (3.67.0)
-  // Le plus sobre reste affiché, même parmi les trajets repliés (liste et carte) : décision du 11 décembre 2026.
-  // Celui de la pastille Max aussi (3.38.0), même s'il ne fait pas une marche.
-  const maxId = rows[k.max].id, garde = v => v.id === sobreId || v.id === maxId;
-  domMap = new Set(autres.filter(x => !garde(x) && x !== best).map(x => x.id));
-  const FEUILLE = `<svg class="sobre" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 9-5 14-13 14zM5 19l7-7"/></svg>`;
+  // Le trajet de la pastille Max reste affiché (3.38.0), même s'il ne fait pas une marche.
+  const maxId = rows[k.max].id;
+  domMap = new Set(autres.filter(x => x.id !== maxId && x !== best).map(x => x.id));
   const base = x => nomsT.get(x.r.src || x.r) || `Trajet ${numero.get(x.id)}`;   // sans l'allure ni la coupe : leurs pictogrammes les disent
   const nom = x => `${base(x)}${x.r.jumeau ? '\u00a0· à\u00a0110' : ''}${x.r.coupe ? `\u00a0· sortie-rentrée à\u00a0${x.r.coupe.gares.map(nomGare).join(' et ')}` : ''}`;
 
@@ -500,14 +496,13 @@ function render(dessin = true) {
   const pleins = plein(best.r, s);   // le plein sur la route, une fois la recherche finie
 
   // Distinctions d'un trajet, en pastilles : le recommandé, puis sa place (la dernière marche : une variante dépliée peut
-  // coûter moins, sans valoir le temps perdu), et la feuille du plus sobre.
+  // coûter moins, sans valoir le temps perdu).
   // « Recommandé » : dans la liste et sur le graphique ; la carte du résultat, elle, est le détail de la pastille choisie (3.53.0). Au tout début de la recherche
   // (`attente`), la liste ne le montre pas encore ; un trajet choisi à la main se montre toujours.
   const attente = etatResultat() === 'noms' && best === recos[cran];
   const volet = attente ? '' : feuilleOuverte ? feuille(best) : pleinOuvert && pleins && pleins.length ? listePlein(pleins, best.r.km) : '';
   const roles = ({ id, c, r }, enLigne = false) => (enLigne && id === recoId && !attente ? '<span class="pil pil-rec">Recommandé</span>' : '')
-    + (id === rapide.id ? (enLigne || (recos[cran] === rapide && !attente) ? '' : '<span class="pil">Le plus rapide</span>') : id === maxId && id !== recoId ? '<span class="pil">Le plus économique</span>' : '')
-    + (sobreId === id ? `<span class="pil pil-sobre">${FEUILLE}Le plus écologique${litresTxt(c)}</span>` : '');
+    + (id === rapide.id ? (enLigne || (recos[cran] === rapide && !attente) ? '' : '<span class="pil">Le plus rapide</span>') : id === maxId && id !== recoId ? '<span class="pil">Le plus économique</span>' : '');
 
   // Un trajet : une ligne de l'escalier. Prix, durée et écart avec la ligne du dessus (`haut`) ; routes et villes. La toucher la choisit ; le reste est dans la carte du résultat (3.86.0).
   const carte = (x, haut) => {
@@ -534,9 +529,6 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   };
 
   // Relief, vent, bouchons et limiteur : ce qu'ils ajoutent au carburant, sous sa ligne.
-  // Litres (ou kWh) de moins que le plus rapide, dans la pastille du plus écologique : « · −1,2 L » (3.21.0 ; 3.22.0 :
-  // comparé au plus rapide plutôt qu'au recommandé, décision de l'auteur).
-  const litresTxt = c => { const d = rapide.c.litres - c.litres; return d >= 0.05 ? ` · −${dec(d)}\u00a0${u}` : ''; };
   const u = unite(s.carbu), dec = x => String(Math.round(x * 10) / 10).replace('.', ',').replace('-', '−');
   const signe = x => (x >= 0 ? '+' : '') + dec(x);
   const effets = (r, c) => [

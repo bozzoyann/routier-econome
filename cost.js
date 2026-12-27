@@ -536,15 +536,6 @@ export function cost(r, s, tarifs = TARIFS_KM) {
     tickets: tickets.length, kmMoyen };
 }
 
-/* ---------- Feuille : le trajet le plus sobre ---------- */
-
-/** Indice du trajet qui brûle le moins (litres ou kWh) ; à égalité, le premier ; -1 si la liste est vide. */
-export function plusSobre(litres) {
-  let k = -1;
-  litres.forEach((l, j) => { if (k < 0 || l < litres[k]) k = j; });
-  return k;
-}
-
 /* ---------- Relief ---------- */
 
 /** Pas des altitudes demandées au serveur (m), lissage (m) et seuil d'hystérésis (m) : le relief numérique est
