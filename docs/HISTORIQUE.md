@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Ce qui reste à remplir, cerclé de bleu : **3.125.0 (29 décembre 2026)**
+
+- **Demande de l'auteur** : sans véhicule, « Comparer » n'est plus là (3.123.1), et rien ne disait pourquoi. Départ, arrivée et garage portent un cercle bleu tant qu'ils manquent ; il s'efface une fois remplis, et « Comparer » arrive avec le véhicule.
+- **Un contour, pas un fond** : le fond bleu dit déjà « choisi » (astuces, véhicule).
+- Onglet Station : le lieu est facultatif, seul le garage vide est cerclé.
+
 ### Les centimes, seulement sous 10 € : **3.124.0 (29 décembre 2026)**
 
 - **Décision de l'auteur** : un trajet unique s'affiche au centime si le plus rapide coûte moins de 10 €, à l'euro au-dessus. Avant, c'était la durée (moins d'une heure, 3.92.0) : « 24,19 € » n'aidait pas. Le quotidien reste au mois, à l'euro ; les péages d'« Étapes » restent exacts.

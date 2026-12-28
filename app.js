@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.124.0';
+export const VERSION = '3.125.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2724,7 +2724,7 @@ function majGarage() {
   $('garage').classList.toggle('choisir', choisir);
   $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche;
-  $('go').hidden = vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
+  $('garage').classList.toggle('requis', vide); $('go').hidden = vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
   if (choisir) return;
   refaire($('vehs'), l.map(p => `<div class="rang"><button type="button" class="tuile-v" data-v="${esc(p.id)}" aria-pressed="${p === actif()}">${dessin(p)}<span><b>${esc(p.nom)}</b><small>${nb1(consoMoyenne(p))} ${unite(p.carbu)}/100 · usure ${String(versChamp('usure', p.usure ?? DEF.usure)).replace('.', ',')} €/100</small></span></button>`
