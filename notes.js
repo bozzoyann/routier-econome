@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.117.0', '2026-12-28', 'Durée d\'un plein réglable, 10 min'],
   ['3.116.0', '2026-12-28', 'Pleins en route comptés dans la durée'],
   ['3.115.0', '2026-12-28', 'Station la moins chère autour de soi'],
   ['3.114.0', '2026-12-28', 'Heures d\'arrivée dans la liste des trajets'],

@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Le temps compte aussi pour l'essence : **3.117.0 (28 décembre 2026)**
+
+- **« Durée d'un plein »**, réglable de 5 à 20 min, 10 par défaut (choix de l'auteur ; 16 était trop long). Banc à 28 L, 20 trajets : toujours 8 qui demandent un plein et 1 qui change de plus rapide, mais 2 conseils changés au lieu de 3 (Rennes → Paris, Bordeaux → Clermont-Ferrand).
+- **« La plus rentable » compte le temps**, au seuil d'économie des trajets : une seule règle dans l'appli.
+- **Plus chère et plus loin que la plus rapide ouverte 24 h/24 : pas montrée** (demande de l'auteur), onglet Station et plein à faire en route. Le prix comparé est celui du plein, détour compris.
+- **Les deux modes en onglets de la carte**, comme les pastilles des trajets (demande de l'auteur) : bleu clair pour la plus rapide, bleu foncé pour la plus rentable ; la même station n'en fait qu'un.
+
 ### Le plein en route se compte tout seul : **3.116.0 (28 décembre 2026)**
 
 - **Litres du trajet, plus 20 %**, face à « Un plein » du véhicule : au-delà, 16 min par arrêt (trois voitures devant, quatre minutes chacune, et la sienne ; supposé). La durée, l'heure d'arrivée, l'escalier, le graphique et le classement en tiennent compte. Aucun plein nécessaire : aucune mention.

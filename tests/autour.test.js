@@ -1,7 +1,7 @@
 // Trouver une station autour d'un lieu (3.115.0, autour.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, lireLieux, poserHoraires, lireAllerRetour, chiffrer, classer, aSuivre } from '../autour.js';
+import { urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, lireLieux, poserHoraires, lireAllerRetour, chiffrer, classer, aSuivre, utiles } from '../autour.js';
 import { lireHoraires, ouverture } from '../stations.js';
 
 const jour = (id, h, ferme = '') => ({ '@id': String(id), '@ferme': ferme, ...(h ? { horaire: h.length > 1 ? h.map(un) : un(h[0]) } : {}) }), un = ([a, b]) => ({ '@ouverture': a, '@fermeture': b });
@@ -59,4 +59,16 @@ test('trafic : la gagnante de chaque mode d\'abord, et les autres suivent le mê
   assert.equal(aSuivre(chiffrer(l, o), vues).id, 2); vues.add(2); l[1].vrai = { aller: 20, retour: 20, km: 10 };
   assert.equal(chiffrer(l, o).find(x => x.s.id === 1).min, 8);
   assert.equal(aSuivre(chiffrer(l, o), vues).id, 1); for (const i of [1, 3]) vues.add(i); assert.equal(aSuivre(chiffrer(l, o), vues), null);
+});
+
+test('rentable : le temps compte, au seuil d\'économie (3.117.0)', () => {
+  const l = [{ s: { id: 1 }, eur: 50, min: 10, ouv: { etat: 'ouvert' } }, { s: { id: 2 }, eur: 49.88, min: 14, ouv: { etat: 'ouvert' } }, { s: { id: 3 }, eur: 45, min: 20, ouv: { etat: 'ouvert' } }], ids = n => classer(l, 'rentable', n).map(x => x.s.id);
+  assert.deepEqual(ids(Infinity), [3, 2, 1]); assert.deepEqual(ids(4), [3, 1, 2]); assert.deepEqual(ids(1), [1, 2, 3]);
+});
+
+test('plus chère et plus loin que la plus rapide ouverte 24 h/24 : pas montrée (3.117.0)', () => {
+  const x = (id, eur, min, ouv = { etat: 'ouvert', fin: null }) => ({ s: { id }, eur, min, ouv }), ids = l => utiles(l).map(o => o.s.id);
+  assert.deepEqual(ids([x(1, 50, 5), x(2, 51, 9), x(3, 48, 12), x(4, 50, 5)]), [1, 3]);
+  assert.deepEqual(ids([x(1, 50, 5, { etat: 'ouvert', fin: 9e12 }), x(2, 51, 9)]), [1, 2]);            // pas 24 h/24 : les autres restent
+  assert.deepEqual(ids([x(1, 50, 5, { etat: 'inconnu' }), x(2, 51, 9), x(3, 52, 12)]), [1, 2]);
 });
