@@ -1,5 +1,5 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
-import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2, decode } from './cost.js';
+import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2, decode, auCentime } from './cost.js';
 import { fetchDelai, traceSegments, geocode, route, routeLieux, routePar, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES, LIBRE, DELAI_VALHALLA, VALHALLA_TEMPS } from './routing.js';
 import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.123.1';
+export const VERSION = '3.124.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -90,7 +90,7 @@ let seuil = MIN_PAR_EURO;  // seuil d'économie : chaque marche fait gagner 1 �
 // affichage ; `seuilVu` : seuil de ce classement.
 let mois = false, seuilVu = MIN_PAR_EURO;
 let court = false;   // plus rapide sous 30 min au dernier affichage : trajet quotidien possible
-let petit = false, cents = false;   // sous une heure (3.92.0) : tout le tracé est lu ; `cents` : prix d'un seul petit trajet, au centime
+let petit = false, cents = false;   // sous une heure (3.92.0) : tout le tracé est lu ; `cents` : prix au centime, trajet unique à moins de 10 € (cost.js auCentime, 3.124.0)
 // Trajet quotidien (3.30.0) : heure d'arrivée voulue (minutes depuis minuit, mémorisée ; null : pas d'heure, trafic du
 // moment) ; `maintenant` : « Partir maintenant » touché pour la recherche en cours (trajet unique, prix d'un trajet).
 let arrivee = null, maintenant = false;
@@ -296,7 +296,7 @@ function suitHtml(x, ref) {
 const fmtEur = v => `${v.toFixed(2).replace('.', ',')} €`;
 // Écart entre deux prix tel qu'on le lit à l'écran (prix arrondis) : 91 € − 70 € fait bien 21 €.
 const ecartE = (a, b) => (cents ? (Math.round(a * 100) - Math.round(b * 100)) / 100 : Math.round(a) - Math.round(b));
-// Petit trajet : au centime, sinon « 4 € » et « 3 € » cachaient un gain de 79 centimes (3.92.0). `UN()` : le plus petit écart qui se lit.
+// Sous 10 € : au centime, sinon « 4 € » et « 3 € » cachaient un gain de 79 centimes (3.92.0). `UN()` : le plus petit écart qui se lit.
 const nbE = v => (cents ? v.toFixed(2).replace('.', ',') : `${Math.round(v)}`), prixE = v => `${nbE(v)} €`, UN = () => (cents ? 0.01 : 1);
 // Ce que rapporte une marche, en minutes perdues par euro gagné : « 1 € toutes les 2,7 min ».
 // Un écart entre deux trajets s'écrit partout de la même façon : « −63 € pour +54 min » (marches, synthèse, graphique,
@@ -416,10 +416,10 @@ function chiffrer(s, liste) {
   const trajets = (a, c) => tous.filter(r => uniques.has(r.src || r) && (a || !r.jumeau) && (c || !r.coupe));   // avec ou sans les deux ruses
   const montrables = trajets(a110, coupe), la = court ? null : new Set(enLice(montrables.map(r => ({ min: r.min, eur: lignes.get(r).c.eur }))));
   const rows = montrables.filter((r, i) => !la || la.has(i) || r.id === choixMain || (r.src || r) === lanceR).map(r => lignes.get(r));
-  const seuilVu = mois ? SEUIL_QUOTIDIEN : seuil, g = regles({ mois, petit, seuil, pres });   // quotidien : 4 €/mois pour 3 min de plus par trajet ; Max, 1,60 €
+  const seuilVu = mois ? SEUIL_QUOTIDIEN : seuil, rapide = rows.reduce((a, x) => (a && a.r.min <= x.r.min ? a : x), null), cents = auCentime(rapide?.c.eur, mois), g = regles({ mois, cents, seuil, pres });   // quotidien : 4 €/mois pour 3 min de plus par trajet ; Max, 1,60 €
   const points = l => l.map(x => ({ min: x.r.min, eur: x.c.eur * g.ech, get attente() { return mois ? 0 : attenteAire(x.r.src || x.r); }, petites: mois ? 0 : petitesKm(x.r.src || x.r) }));
   const ranges = l => (cran < 2 ? classerCrans(points(l), minRapide, g.n, g.nMax, g.pres)[cran] : classerCran(points(l), minRapide, cran, g.n, g.nMax, g.pres));   // Pressé et Équilibré dépendent des autres
-  return { minRapide, court, petit, mois, trajets, montrables, cout, lignes, rows, seuilVu, regle: g, points, ranges };
+  return { minRapide, court, petit, mois, cents, trajets, montrables, cout, lignes, rows, seuilVu, regle: g, points, ranges };
 }
 // Rien n'est refait sous un doigt ou une souris posés : l'élément visé disparaissait, et le clic avec lui (3.67.1 : 22 % des clics
 // de souris perdus pendant une recherche). Une seconde et demie au plus : un relâchement hors de la fenêtre ne se voit pas.
@@ -603,7 +603,7 @@ function render(dessin = true) {
   const s = settings();
   if (JSON.stringify(s) !== triVu) routes = ranger(trouves());
   const x = chiffrer(s, routes), { minRapide, trajets, cout, lignes, rows, regle, points, ranges } = x;
-  ({ court, petit, mois, seuilVu } = x); cents = petit && !mois;
+  ({ court, petit, mois, cents, seuilVu } = x);
   affiches = rows.map(x => x.r);
   // Le rangement (escalier, variantes, trajets écartés, choix) : cost.js classer, testé sous Node.
   // Détour accepté : selon le cran choisi et la durée du plus rapide. L'escalier est toujours celui de ce détour : choisir un trajet à la main (graphique, carte, liste) déplace le choix, jamais les marches (3.35.0).

@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Les centimes, seulement sous 10 € : **3.124.0 (29 décembre 2026)**
+
+- **Décision de l'auteur** : un trajet unique s'affiche au centime si le plus rapide coûte moins de 10 €, à l'euro au-dessus. Avant, c'était la durée (moins d'une heure, 3.92.0) : « 24,19 € » n'aidait pas. Le quotidien reste au mois, à l'euro ; les péages d'« Étapes » restent exacts.
+- **La marche suit l'affichage** : 50 centimes sous 10 €, 2 € au-dessus, sinon deux propositions montreraient le même prix. Un trajet de moins d'une heure à plus de 10 € propose donc parfois une étape de moins (à l'essai : Max à −3 € pour 11 min, au lieu de −4,34 € pour 19).
+- **Le plus rapide décide pour tous**, sinon le format changerait de Pressé à Max.
+
 ### Garage vide : le véhicule d'abord : **3.123.1 (29 décembre 2026)**
 
 - **« Comparer » n'apparaît qu'avec un véhicule** (choix de l'auteur) : à la première ouverture, il ne pouvait rien calculer et cachait à moitié « Créer un véhicule ». Pareil pour l'onglet Station.
