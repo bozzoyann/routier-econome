@@ -259,7 +259,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 
 /* Téléphone, pliant fermé : la carte garde le haut de l'écran, toujours visible (3.35.0 : avant, la liste montait
    par-dessus). La page défile ; la liste passe sous la carte et sous la poignée. Toucher la poignée, ou la glisser vers le
-   bas, range le panneau : la carte prend l'écran. */
+   bas, range le panneau : la carte prend l'écran. Ses deux flèches le montent ou le descendent d'une hauteur (3.121.0). */
 @media(max-width:719px){
   body:not(.resultats) .fig{display:none}
   body.resultats main{position:static;max-width:none;padding:0}
@@ -272,8 +272,13 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
   body.resultats .haut:has(#f:not(.replie)){min-height:100dvh;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
   .modif .icone{background:var(--surf)}
   body.resultats .feuille{margin-top:var(--haut-carte);min-height:calc(100dvh - var(--haut-carte));padding:0 16px 24px;background:var(--surf);transition:margin-top .25s ease}
-  body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;width:calc(100% + 32px);height:44px;margin:0 -16px;padding:0;border:0;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);cursor:pointer;touch-action:none;transition:top .25s ease}
-  body.resultats .poignee::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--pointille)}
+  body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;gap:28px;height:44px;margin:0 -16px;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);cursor:pointer;touch-action:none;transition:top .25s ease}
+  .poignee i{width:40px;height:5px;border-radius:3px;background:var(--pointille)}
+  /* Une flèche de chaque côté : monter, descendre (3.121.0) ; pâle quand le panneau est déjà au bout */
+  .poignee button{display:flex;justify-content:center;align-items:center;width:64px;height:44px;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);cursor:pointer;touch-action:none}
+  .poignee .pic{width:22px;height:22px}
+  .poignee button:active{background:var(--champ)}
+  .poignee [aria-disabled=true]{opacity:.3;cursor:default}
   body.carte-pleine{--haut-carte:calc(100dvh - var(--bande));overflow:hidden}
   /* Panneau monté : il passe sur la carte, qui garde sa taille et son cadrage */
   body.volet-haut:not(.carte-pleine){--haut-carte:calc(var(--plaque) + 8px)}

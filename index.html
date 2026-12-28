@@ -152,7 +152,11 @@ function manque() {
 <p id="st" role="status"></p>
 </div>
 <div class="feuille">
-<button type="button" class="poignee" id="poignee" aria-label="Agrandir la carte" aria-expanded="false" aria-controls="carte"></button>
+<div class="poignee" id="poignee">
+<button type="button" data-volet="1" aria-label="Monter le panneau"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15.5l7-7 7 7"/></svg></button>
+<i></i>
+<button type="button" data-volet="-1" aria-label="Descendre le panneau"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.5l7 7 7-7"/></svg></button>
+</div>
 <section id="sta" aria-live="polite" hidden></section>
 <section id="res" hidden>
 <ul id="list"></ul>

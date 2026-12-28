@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.120.2';
+export const VERSION = '3.121.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -448,7 +448,8 @@ function lancer(x) {
   const r = x.r.src || x.r, m = etapesMaps(x, enTete && enTete.ref), plus = etapesPlus.get(x.r.pts);
   if (depart || mois || !ends) return;
   const etapes = plus && plus.passages && plus.cle === cleEtapes(m) ? plus.passages : m.sansPlein;
-  store.set(LKEY, lance.noter({ r: x.r, etapes, vers: ends.b, cran, refus: r === lanceR && lancee ? lancee.refus : [], lien: { sansPeage: m.sansPeage, sansBac: m.sansBac, station: m.station ? m.station.p : null }, feuille: donneesFeuille(x, Date.now()) }));
+  let feuille = null; try { feuille = donneesFeuille(x, Date.now()); } catch (e) { reportError(e); }   // sans ses étapes, le trajet lancé reste noté
+  store.set(LKEY, lance.noter({ r: x.r, etapes, vers: ends.b, cran, refus: r === lanceR && lancee ? lancee.refus : [], lien: { sansPeage: m.sansPeage, sansBac: m.sansBac, station: m.station ? m.station.p : null }, feuille }));
   lancee = lance.lire(store.get(LKEY)); lanceR = lancee && r;
   majReprise();
   if (lancee) rappeler(lancee);
@@ -1174,7 +1175,12 @@ function donneesFeuille({ r, c }, depart) {
   l.forEach((e, j) => { e.villes = villesEtape(pts, e, { i0: j || !tard ? e.i0 : tard.i1, bourgs: lesBourgs || [], sauf: [commune(ends.a.name), commune(ends.b.name)] }).map(v => ({ nom: v.nom, min: +a(v.i).toFixed(4) })); });
   return { l, tard, debuts, min: debuts.map((i, k) => (k < debuts.length - 1 ? +a(i).toFixed(4) : Math.round(r.min))), rythme: lance.rythme(cumul(pts), a), depart: depart === null ? null : aLaMinute(depart), jumeau: !!r.jumeau };
 }
+/** Une feuille de route qui plante ne coule plus la recherche (3.121.0, choix de l'auteur) : le volet le dit, le reste de l'écran s'affiche. L'erreur est comptée. */
 function feuille(x, mois) {
+  try { return feuilleDuTrajet(x, mois); }
+  catch (e) { reportError(e); if (etapeVue !== null) toutLeTrajet(); feuilleVue = null; zones = []; return '<p class="hint">Étapes indisponibles pour ce trajet.</p>'; }
+}
+function feuilleDuTrajet(x, mois) {
   const d = feuilleVue = donneesFeuille(x, departDe(x.r, mois));
   if (feuilleDe !== x.id) {   // un autre trajet : la carte le montre en entier
     if (etapeVue !== null) toutLeTrajet();
@@ -2862,7 +2868,7 @@ $('list').addEventListener('click', choisirDansNuage);
 $('list').addEventListener('keydown', choisirDansNuage);
 // Téléphone et pliant fermé : le panneau a trois hauteurs (3.39.0) : rangé (0 : la carte prend l'écran), à mi-hauteur (1),
 // monté sous la plaque (2 : la carte passe dessous, sans bouger). Glisser la poignée : une hauteur de plus ou de moins. La
-// toucher : ranger, ou revenir à mi-hauteur.
+// toucher : ranger, ou revenir à mi-hauteur. Ses deux flèches (3.121.0, demande de l'auteur) : une hauteur de plus ou de moins.
 const volet = () => (document.body.classList.contains('carte-pleine') ? 0 : document.body.classList.contains('volet-haut') ? 2 : 1);
 function poserVolet(n) {
   const avant = volet(), c = document.body.classList;
@@ -2870,27 +2876,33 @@ function poserVolet(n) {
   c.toggle('remonte', avant === 0);   // la carte rapetisse après le panneau (styles.css)
   c.toggle('carte-pleine', n === 0); c.toggle('volet-haut', n === 2);
   clearTimeout(poserVolet.t); poserVolet.t = setTimeout(() => c.remove('remonte'), 300);
-  $('poignee').setAttribute('aria-expanded', n === 0);
-  $('poignee').setAttribute('aria-label', ['Remonter le panneau', 'Agrandir la carte', 'Descendre le panneau'][n]);
+  boutsVolet(n);
   if (n === 0 || avant === 0) defilerDoux(behavior => scrollTo({ top: 0, behavior }));   // entre 1 et 2, ce qu'on lit reste en place
   setTimeout(retrouverTrajet, n === 0 ? 0 : 300);
 }
 const cartePleine = oui => poserVolet(oui ? 0 : 1);
+/** La flèche qui ne mène nulle part se grise ; pas `disabled` : un glissement qui part d'elle serait perdu. */
+const fleches = $('poignee').querySelectorAll('[data-volet]'), cranVolet = d => Math.min(2, Math.max(0, volet() + d));
+function boutsVolet(n) { for (const b of fleches) b.setAttribute('aria-disabled', n === (+b.dataset.volet > 0 ? 2 : 0)); }
 // Barre d'avancement épinglée en haut de l'écran dès que la plaque (départ, arrivée, barre) en sort (demande du
 // 11 décembre 2026 : suivre l'exploration en lisant l'escalier).
 new IntersectionObserver(([e]) => document.body.classList.toggle('plaque-cachee', !e.isIntersecting)).observe($('plaque'));
 // Le panneau part dès 24 px de glissement, sans attendre que le doigt se lève.
 let glisse = { y: null, fait: false };
-$('poignee').addEventListener('pointerdown', e => { glisse = { y: e.clientY, fait: false }; e.currentTarget.setPointerCapture(e.pointerId); });   // le doigt peut sortir de la poignée
+$('poignee').addEventListener('pointerdown', e => {
+  glisse = { y: e.clientY, fait: false };
+  if (!e.target.closest('button')) e.currentTarget.setPointerCapture(e.pointerId);   // le doigt peut sortir de la poignée ; sur une flèche, la capture volerait son clic
+});
 $('poignee').addEventListener('pointermove', e => {
   const dy = e.clientY - glisse.y;
   if (glisse.y === null || glisse.fait || Math.abs(dy) <= 24) return;
-  glisse.fait = true; poserVolet(Math.min(2, Math.max(0, volet() + (dy < 0 ? 1 : -1))));
+  glisse.fait = true; poserVolet(cranVolet(dy < 0 ? 1 : -1));
 });
 for (const fin of ['pointerup', 'pointercancel']) $('poignee').addEventListener(fin, () => { glisse.y = null; });
 $('poignee').addEventListener('click', e => {
   if (glisse.fait && e.detail) return;   // la fin d'un glissement n'est pas un toucher
-  poserVolet(volet() === 1 ? 0 : 1);
+  const b = e.target.closest('[data-volet]');
+  poserVolet(b ? cranVolet(+b.dataset.volet) : volet() === 1 ? 0 : 1);
 });
 $('v-graph').addEventListener('click', choisirDansNuage);
 $('v-graph').addEventListener('keydown', choisirDansNuage);

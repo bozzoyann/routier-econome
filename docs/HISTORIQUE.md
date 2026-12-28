@@ -5,12 +5,18 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Deux flèches pour le panneau : **3.121.0 (29 décembre 2026)**
+
+- **Une flèche de chaque côté de la poignée**, monter à gauche, descendre à droite (croquis de l'auteur) : la barre grise seule ne disait pas que le panneau bouge. Une hauteur par toucher ; pâle quand il est au bout. 64 × 44 px chacune.
+- Elles comblent un trou : toucher la barre rangeait le panneau ou le remettait à mi-hauteur, jamais tout en haut. Toucher la barre et la glisser marchent comme avant, même en partant d'une flèche.
+- **Une feuille de route qui plante n'arrête plus la recherche** (choix de l'auteur) : « Étapes indisponibles pour ce trajet » dans le volet, le reste s'affiche, l'erreur est comptée. Le trajet lancé dans Maps est noté quand même, sans ses étapes. Essayé en remettant le bug de la 3.120.1.
+
 ### « Échec du calcul » par l'A79 : **3.120.2 (29 décembre 2026)**
 
 - **La recherche s'arrêtait en route**, volet « Étapes » ouvert, dès que le trajet affiché prenait l'A79 vers l'est (capture de l'auteur) ; volet fermé, toucher « Étapes » ne faisait rien.
 - **Cause** : l'autoroute se paie à des portiques, et le prix « Transit » réunit deux portiques en un seul billet (3.23.0). Quand la carte coupe le péage entre les deux, le second tronçon reste avec un ticket sans aucun billet : la feuille de route lisait le premier billet sans vérifier.
 - **Prix justes avant comme après** : seul l'affichage plantait. Reproduit dans le navigateur, avant et après ; un test garde le cas.
-- Le volet reste ouvert d'une recherche à l'autre : une erreur de la feuille de route arrête alors tout le calcul. Pas changé.
+- Le volet reste ouvert d'une recherche à l'autre : une erreur de la feuille de route arrêtait alors tout le calcul (corrigé en 3.121.0).
 
 ### Relecture sur dix trajets : **3.120.1 (29 décembre 2026)**
 
