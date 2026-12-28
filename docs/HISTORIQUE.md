@@ -5,6 +5,113 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Relecture sur dix trajets : **3.120.1 (29 décembre 2026)**
+
+- **Une ville homonyme n'est plus une direction** : le panneau d'une sortie nommait un hameau, pris pour une ville à 137 km. Sur 25 km et plus, hors autoroute, une ville à plus de 100 km de la route est écartée, sauf les grandes villes annoncées de loin.
+- **Villes traversées** : plus sur le périphérique ni sur les voies de métropole (M6, M7), qui les contournent.
+
+### Les villes traversées et leur heure : **3.120.0 (29 décembre 2026)**
+
+- **Sous une départementale, les villes traversées et leur heure** à la place des numéros (choix de l'auteur parmi trois maquettes). Aucune ville : les numéros reviennent. Une nationale ou une sortie prise en fin d'étape garde son « puis ».
+- Quatre au plus par étape, les plus peuplées, espacées d'au moins 8 km. Une ville à moins de 3 km (un bourg à 2,5) compte comme traversée. Pas sur nationale ni autoroute : elles passent à côté.
+- En route, ces heures se décalent du retard, et les villes passées se grisent, comme les étapes.
+- **Pas dans la notification** (demande de l'auteur) : seulement les grandes bifurcations.
+
+### Les étapes en notification : **3.119.0 (29 décembre 2026)**
+
+- **Maps cache l'appli** : à l'appui sur « Maps », les étapes et leurs heures se posent dans une notification muette, à lire sans quitter Maps. Elle ne suit pas la position : une page cachée ne la reçoit pas.
+- **Éteinte d'office** (réglage « Étapes en notification »), et toujours désactivable (demande de l'auteur). La décocher retire celle qui est affichée. L'autorisation n'est demandée qu'en cochant, jamais au moment de partir.
+
+### Une ligne par direction : **3.118.0 (29 décembre 2026)**
+
+- **Des départementales qui se suivent vers la même ville ne font plus qu'une ligne** (demande de l'auteur) : « Prendre D1, direction Rodez », et dessous, en gris, « puis D2, D3, D4 ». En roulant, on suit la ville, pas le numéro. Sur un long trajet par des départementales : sept lignes deviennent deux.
+- **Le panneau 110 et les ciseaux passent sur le trait** (demande de l'auteur) : on voit la portion concernée.
+- **« Maps devrait suivre cette route »**, ou « Maps : écart possible vers Mende, 12 km », sous le bouton : le contrôle fait avec TomTom depuis la 3.72.0 se dit enfin. C'est une prévision ; sans clé, rien ne s'affiche.
+- **Un trajet choisi à la main part enfin avec un lien complet** : seul le recommandé avait ses étapes contrôlées et complétées, les autres partaient avec trois.
+- **Stations** : la plus rapide, ouverte à l'arrivée (et plus seulement 24 h/24), écarte les plus chères et plus loin ; une seule ouverte 24 h/24 reste si aucune autre ne l'est.
+- Gardent leur ligne : autoroutes, nationales, bacs, tout changement de direction, et une route quittée par une sortie numérotée. Remplace en partie « chaque vrai changement de route a son point » (27 décembre).
+
+### Le temps compte aussi pour l'essence : **3.117.0 (28 décembre 2026)**
+
+- **« Durée d'un plein »**, réglable de 5 à 20 min, 10 par défaut (choix de l'auteur ; 16 était trop long). Banc à 28 L, 20 trajets : toujours 8 qui demandent un plein et 1 qui change de plus rapide, mais 2 conseils changés au lieu de 3 (Rennes → Paris, Bordeaux → Clermont-Ferrand).
+- **« La plus rentable » compte le temps**, au seuil d'économie des trajets : une seule règle dans l'appli.
+- **Plus chère et plus loin que la plus rapide ouverte 24 h/24 : pas montrée** (demande de l'auteur), onglet Station et plein à faire en route. Le prix comparé est celui du plein, détour compris.
+- **Les deux modes en onglets de la carte**, comme les pastilles des trajets (demande de l'auteur) : bleu clair pour la plus rapide, bleu foncé pour la plus rentable ; la même station n'en fait qu'un.
+
+### Le plein en route se compte tout seul : **3.116.0 (28 décembre 2026)**
+
+- **Litres du trajet, plus 20 %**, face à « Un plein » du véhicule : au-delà, 16 min par arrêt (trois voitures devant, quatre minutes chacune, et la sienne ; supposé). La durée, l'heure d'arrivée, l'escalier, le graphique et le classement en tiennent compte. Aucun plein nécessaire : aucune mention.
+- **La pompe dit « 1 plein »**, et s'ouvre sur le réservoir au départ (¼, ½, ¾, Plein), la route avec la limite à ne pas dépasser, et les stations à portée, ouvertes à l'heure du passage ; la mieux placée est cochée et part dans Maps. La feuille de route montre l'arrêt.
+- **Le détour jusqu'à la station reste à part** (« +2 min ») : seul le trajet affiché a ses stations mesurées, le compter chez lui seul fausserait la comparaison.
+- **Banc, 28 L, 20 trajets rejoués** : 8 demandent un plein sur le plus rapide, 1 change de plus rapide (352 km, 4 min de route en plus, 12 de gagnées en évitant l'arrêt), 3 changent de conseil :
+
+| Trajet | Avant | Avec les pleins |
+|---|---|---|
+| Rennes → Paris | 105,6 € | 107,3 €, sans arrêt |
+| Bordeaux → Clermont-Ferrand | 98,3 € | 93,8 €, 9 min de route en plus, même arrêt |
+| Pau → Perpignan | 79,5 € | 72,1 €, sans arrêt |
+
+- À 40 L, la valeur par défaut, l'arrêt arrive dès que le trajet demande plus de 33 L.
+
+### Trouver une station autour de soi : **3.115.0 (28 décembre 2026)**
+
+- **Deux onglets à l'accueil** : Trajet, Station (demande de l'auteur). « Autour de » : la position, ou une adresse. Chaque onglet garde sa saisie.
+- **La plus rentable** : un plein au prix de la station, plus le carburant et l'usure de l'aller et du retour. **La plus rapide** : aller et retour les plus courts. Sous la fiche, les autres stations et leur écart, détour compris ; en toucher une la met dans la fiche.
+- **« Un plein »**, en litres, dans la fiche du véhicule (40 L par défaut), avec les km qu'il permet, 20 % de marge ôtés.
+- **Ouverte à l'arrivée** : automate 24 h/24, puis horaires du jour de l'État, puis recherche de lieux TomTom (une requête pour toutes). Sans réponse : « horaires à vérifier », jamais en premier. Un jour férié, les horaires de l'État ne comptent pas.
+- **Appels** : État 1 ; Valhalla 2 (aller, retour : le serveur refuse plus de 100 couples par tableau, l'essai d'avant le code tenait en un) ; TomTom 1 par station bien placée, 6 au plus. Réponses déjà gardées : 1 s jusqu'à la première fiche. Sans clé : « Temps sans trafic ».
+- Essayé en vrai, de nuit : deux grandes villes, une campagne, un point en mer (aucune station).
+
+### Des heures dans l'escalier : **3.114.0 (28 décembre 2026)**
+
+- **L'heure d'arrivée remplace la durée** sur chaque ligne (demande de l'auteur) ; l'heure de départ quand c'est l'arrivée qu'on a choisie (« Arriver à »). « Chaque jour », sans heure : la durée reste. L'écart avec la ligne du dessus reste en minutes.
+- **À la minute** : départ et durée s'arrondissent avant de s'ajouter, pour que les écarts tombent juste.
+- **Réparé** : depuis la 3.109.0, le style des cartes « Garder ou Changer » donnait un fond gris aux écarts de la liste.
+
+### Étapes gardées, heures décalées : **3.113.0 (28 décembre 2026)**
+
+- **Le téléphone ferme l'appli derrière Maps** : la feuille de route est écrite à l'appui sur « Maps », en données (environ 2,5 Ko), et se rouvre à l'accueil avec le point. Rien n'est recalculé.
+- **Heures décalées du retard** (demandes de l'auteur) : heure vraie moins minute prévue à ce km. Le temps prévu est gardé tous les 2 km : une étape de 75 km ne se roule pas à vitesse constante. Étapes faites : heure prévue, en gris.
+- **Pas une nouvelle estimation du trafic** : seulement le retard déjà pris. Les bouchons à venir demandent « Recalculer d'ici ».
+- **Sans position**, pas de bouton « Maps » à l'accueil : le lien ferait repasser par les étapes déjà faites.
+
+### Au retour de Maps, les étapes : **3.112.0 (28 décembre 2026)**
+
+- **La feuille de route s'ouvre** et vient à l'écran, le point bleu au milieu (choix de l'auteur). « Recalculer d'ici » est à côté de « Maps », juste dessous.
+- **Le bloc « Sur le trajet » est retiré** (prochaine étape en gros, arrivée ; 3.110.0) : il répétait le point. « Hors du trajet » reste, et « Recalculer d'ici » aussi.
+
+### La position sur le trajet : **3.111.0 (28 décembre 2026)**
+
+- **Un même point bleu** sur la carte et sur le trait de la feuille de route, à la part de l'étape déjà faite (en km). Hors du trajet : sur la carte seulement.
+- **Pas de navigation** (décision de l'auteur, qui écarte le mode route maquetté la veille : étape en gros, sons, écran à part). Maps guide.
+
+### Maps suit-il le trajet ? **3.110.0 (27 décembre 2026)**
+
+- **Le besoin** : en route, rien ne dit si Maps suit le trajet choisi, d'où l'aller-retour entre deux applis.
+- **Au retour dans l'appli** (en tête des résultats, ou à l'accueil si le téléphone l'a fermée) : « Sur le trajet », la prochaine étape en gros et l'heure d'arrivée ; ou « Hors du trajet », puis « Recalculer d'ici » (un seul geste) ou « Reprendre dans Maps ».
+- **Hors du trajet = plus de 300 m** : une aire ou un parking compte encore comme le trajet ; une route parallèle toute proche aussi.
+- **Limite** : une page cachée ne reçoit plus la position. Pas d'alerte derrière Maps ; l'écran partagé est écarté comme solution (tout le monde ne l'a pas).
+- **L'arrivée** est le temps prévu qui reste, à partir de maintenant : pas de nouveau trafic sans recalcul.
+
+### Le trajet lancé dans Maps reste : **3.109.0 (27 décembre 2026)**
+- **Pourquoi** : en route, un nouveau calcul proposait une autre sortie que celle suivie par Maps, pour 2 min de moins et 2,50 € de plus, puis revenait à la première sept minutes plus tard. La recherche trouvait bien les deux : presque à égalité, Pressé passait de l'une à l'autre au gré du trafic.
+- **Règle de l'auteur** : le trajet lancé reste le conseil ; un autre n'est proposé qu'à partir de 5 min ou 5 € gagnés. Deux cartes, « Garder » et « Changer ». Gardé, le même trajet se tait tant que son gain ne grandit pas encore d'autant.
+- **Maps met l'appli à l'arrière-plan**, et le téléphone peut la fermer : tout est écrit sur l'appareil au moment de l'appui (`lance.js`, tracé compris, environ 25 Ko pour 500 km), oublié à l'arrivée, hors de la route ou après 24 h.
+- **Le trajet lancé est redemandé** avant tout le reste (`refaire`) : ses étapes, puis une de plus là où la réponse quitte la route. Il entre dans la recherche sans en changer la suite (`imposer`).
+- **« Ma position », en route** : relue si elle a plus de 30 s (5 min avant, soit 10 km sur autoroute), et posée sur la chaussée suivie : le calcul pouvait partir de l'autre sens.
+- **Ce qui les distingue** est écrit : la ville que l'un traverse et pas l'autre, sinon la sortie. La carte ne montre alors que ces deux trajets. La même route sans une sortie-rentrée ou à une autre allure n'est pas « un autre trajet » (vu à l'essai).
+- **Les deux cartes attendent la fin** de la recherche et du trafic : un prix provisoire ferait changer de route pour rien. Le lien « Changer » reçoit les mêmes étapes complètes que « Maps ».
+
+### La feuille de route à l'heure : **3.108.0 (27 décembre 2026)**
+- **Demande de l'auteur**, après un long trajet fait avec la feuille en main : pas assez claire. Six maquettes. Retenu : un point = quelque chose à faire, à cette heure (« Prendre A11 direction Paris ») ; le trait jusqu'au suivant = la route où l'on roule, dans sa couleur, km et péage à gauche.
+- **La sortie passe au point où l'on sort.** Elle était écrite sur la ligne de la route d'avant, parfois une heure trop tôt.
+- **Heures** (`minutesA`) : les temps de l'appli portion par portion, le reste de la durée en ville, à l'échelle de la durée affichée. Le trafic s'étale donc sur tout le trajet : une étape peut être décalée de quelques minutes, l'arrivée non. Le départ est l'heure de la recherche, ou celle choisie ; au quotidien, celle donnée par le trafic, sinon aucune heure.
+- **Arrivée affichée à côté de la durée**, à la minute partout : arrondie à 5 min pour un départ choisi, elle contredisait la feuille.
+- **Douze étapes au plus**, au lieu de sept : un vrai changement de panneau ne se tait plus. La feuille se fait donc défiler sur un long trajet, choix assumé.
+- **Point « Départ »** quand les petites routes du début durent 3 min ou plus : la première grande route était annoncée trop tôt.
+- **« direction » disparaît sur un écran étroit** ; le nom du péage aussi, partout : le prix est contre le trait de sa route.
+- **Essayés, écartés** : le nom de la route répété sur le trait ; des lignes plus serrées ; les routes de moins de 10 km réunies à la précédente.
+
 ### Annuler ou Garder : **3.107.0 (27 décembre 2026)**
 - **Choix de l'auteur** : les essais faits dans la méthode ne tiennent que si l'on touche « Garder ». « Annuler », la croix, Échap ou la page rechargée ramènent les réglages d'avant : rien ne s'écrit pendant un essai (`save`, `enEssai`). La pastille choisie, elle, se retient.
 - **« Seuil d'économie » et « Favoriser l'autoroute »** quittent les réglages : un seul endroit, la méthode.

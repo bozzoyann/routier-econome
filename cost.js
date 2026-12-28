@@ -6,7 +6,7 @@ import { prixFixes } from './ouvrages.js';
 import { VILLES } from './villes-data.js';
 
 /** Valeurs par défaut du profil et des critères (voir docs/BRIEF.md). */
-export const DEF = {prix: 1.95, usure: 0.085, cville: 7.5, croute: 5.5, cauto: 6.5, peage: 0.09, ik: 0.665};
+export const DEF = {prix: 1.95, usure: 0.085, cville: 7.5, croute: 5.5, cauto: 6.5, peage: 0.09, ik: 0.665, litres: 40};
 
 /** Unités affichées (v1.58.0, décision du 9 décembre 2026) : usure et péage en €/100 km, comme la conso ; les IK restent
  *  en €/km (barème officiel). Le calcul garde tout en €/km : seuls les champs convertissent, à l'écriture et à la lecture. */
@@ -909,7 +909,7 @@ export const PETIT_MAX = 60, PAS_PETIT = 0.5;
 export const estPetit = minRapide => minRapide < PETIT_MAX;
 /** La durée qui dit si un trajet est petit, ou quotidien : la plus courte entre l'estimation de l'appli (`min0`), celle affichée et celle de TomTom sans bouchons.
  *  L'estimation seule comptait 40 min pour 27 sur des petites routes ; la durée affichée seule changerait de mode dans les bouchons. */
-export const dureeRef = r => Math.min(r.min0 ?? r.min, r.min, r.trafic?.sansTrafic || Infinity);
+export const dureeRef = r => { const min = r.min - (r.pause || 0); return Math.min(r.min0 ?? min, min, r.trafic?.sansTrafic || Infinity); };   // sans le plein en route (3.116.0)
 /** Ce que le classement doit recevoir : euros multipliés par `ech`, seuil `n`, seuil du cran Max `nMax`, prix de l'aire `pres`. Un petit trajet
  *  se classe en quarts d'euro : toutes les règles en euros (2 € par marche, 1 € « même prix ») y valent quatre fois moins, le prix de la minute reste. */
 export function regles({ mois = false, petit = false, seuil = MIN_PAR_EURO, pres = PRES_DEF } = {}) {

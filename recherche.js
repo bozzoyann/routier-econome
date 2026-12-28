@@ -108,6 +108,8 @@ export function recherche(a, b, demander, { reglages, pause, lire = () => null }
       if (!perdu) { trouves.push(r); m.maj++; }
     }
   }
+  /** Un trajet venu d'ailleurs (lance.js : celui que suit Maps), en lice sans changer la suite de la recherche. */
+  m.imposer = trip => { const r = analyse(trip); r.brut = { ...r }; trouves.push(r); m.maj++; return r; };
   /** Déroule des combinaisons l'une après l'autre : {gen, morceaux : [de, vers, réglage], …}. Une ratée n'empêche pas les autres. */
   async function* derouler(combs) {
     for (const [k, comb] of combs.entries()) {

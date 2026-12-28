@@ -19,6 +19,7 @@ import { petitesKm, cost, DEF, classer, detourAuto, sansJumeaux } from '../cost.
 import { lireAires, attenteDe } from '../aires.js';
 import * as AIRES from '../aires-data.js';
 import { ouvragesTraverses } from '../ouvrages.js';
+import { nbPleins, PLEIN_MIN } from '../stations.js';
 import { reseau, ticketsTrajet } from '../tickets.js';
 import { GARES, TICKETS, BARRIERES, RAMPES, TRANSITS } from '../gares-data.js';
 import { VILLES } from '../villes-data.js';
@@ -56,6 +57,7 @@ async function demander(url) {
 // La carte des autoroutes, lue par la recherche comme dans l'appli (app.js lirePeages, 3.98.0).
 const carte = lireAutoroutes(AUTOROUTES), indices = l => (l || []).flatMap(h => Array.from({ length: h.i1 - h.i0 }, (_, k) => h.i0 + k));
 const lire = r => (r.peages && r.peages.length ? attributs(r, [...indices(r.hw), ...indices(r.peages)], carte).at : []);
+const PLEIN = +opt('--plein', 0), pause_ = r => (PLEIN ? PLEIN_MIN * nbPleins(cost(r, s).litres, { plein: PLEIN }) : 0);   // --plein 28 : compter 16 min par plein (3.116.0)
 const lesAires = lireAires(AIRES), s = { ...DEF, carbu: 'SP95-E10', gabarit: 'compacte' };
 const prix = r => {
   r.ouvrages ??= ouvragesTraverses(r, new Date());
@@ -64,9 +66,9 @@ const prix = r => {
 };
 /** État après une étape : pistes, trajet recommandé au détour par défaut, meilleur prix à chaque détour. */
 function photo(trouves) {
-  const l = sansJumeaux(trouves, prix), items = l.map(r => ({ min: r.min, eur: prix(r), attente: attenteDe(r, lesAires), petites: petitesKm(r) })), t0 = Math.min(...items.map(x => x.min));
+  const l = sansJumeaux(trouves, prix), items = l.map(r => ({ r, eur: prix(r), min: r.min + pause_(r), attente: attenteDe(r, lesAires), petites: petitesKm(r) })), t0 = Math.min(...items.map(x => x.min));
   const k = classer(items, detourAuto(t0)), c = items[k.choix];
-  return { pistes: l.length, choix: { eur: c.eur, plus: c.min - t0 }, prix: DETOURS.map(d => Math.min(...items.filter(x => x.min - t0 <= d).map(x => x.eur))) };
+  return { pistes: l.length, choix: { eur: c.eur, plus: c.min - t0, min: c.min, pause: pause_(c.r) }, rapide: (x => ({ min: x.min, brut: x.min - pause_(x.r), pause: pause_(x.r), km: x.r.km }))(items.reduce((m, x) => (x.min < m.min ? x : m))), prix: DETOURS.map(d => Math.min(...items.filter(x => x.min - t0 <= d).map(x => x.eur))) };
 }
 
 const bilans = [];

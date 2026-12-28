@@ -18,7 +18,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Un seul seuil pour Pressé, Équilibré et Économe** (1 € toutes les 4 min, réglable) : seul le détour accepté les sépare, et ses limites ne bougent pas, même sur un très long trajet (23 décembre 2026).
 - **Pressé prend le plus rentable**, la bonne affaire évidente ; Équilibré, Économe et Max disent jusqu'où gratter (24 décembre 2026). Équilibré tombe au même endroit qu'Économe, ou à moins de 2 € : il prend le meilleur palier entre Pressé et lui (25 décembre 2026).
 - **Une très bonne affaire vaut un dépassement** : Pressé et Équilibré vont jusqu'à une fois et demie leur limite, à 1 € la minute au moins. Économe et le quotidien gardent la leur (24 décembre 2026).
-- **Lire le trajet avant de partir** : la feuille de route à côté de Maps, en sept étapes, avec la vraie couleur des panneaux (24 décembre 2026).
+- **Lire le trajet avant de partir** : la feuille de route à côté de Maps, avec la vraie couleur des panneaux (24 décembre 2026). **Un point = quelque chose à faire, à cette heure ; le trait = la route où l'on roule**, dans sa couleur, avec ses km et son péage à gauche. Chaque changement de direction a son point ; des départementales qui se suivent vers la même ville n'en font qu'un (29 décembre 2026) ; pas de lignes serrées (27 décembre 2026).
 - **Un toucher pour un trajet connu** : favoris et récents à l'accueil (demande de l'auteur, 25 décembre 2026).
 - **Rien de personnel ne quitte le navigateur** : véhicules et favoris y restent (25 décembre 2026).
 - **Mesurer l'usage, sans suivre personne** : un compteur anonyme et « Signaler un problème » (choix de l'auteur, 25 décembre 2026). Jamais un lieu ni un trajet ; allumé d'office, toujours refusable, et muet si le navigateur refuse le suivi. Un bloqueur n'est pas contourné.
@@ -39,6 +39,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Piste | Ce qui manque |
 |---|---|
+| **Maps, fiabilité** : l'auteur ne sait pas si Maps suit. Fait : la prévision avant de partir, un lien complet pour tout trajet choisi (3.118.0), les étapes en notification, au choix (3.119.0) | Comparer la prévision à de vraies traces ; iPhone ; sans clé TomTom |
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard (26 décembre 2026) |
 | **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |
@@ -58,6 +59,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Marge d'erreur affichée | Pas urgent |
 | **Réponse de Valhalla** à l'annonce de l'appli ([discussion 6639](https://github.com/valhalla/valhalla/discussions/6639), postée le 22 décembre 2026) | La charge leur convient-elle ? L'en-tête `Origin` suffit-il pour reconnaître l'appli ? Suivre la limite qu'ils donneraient |
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) | Quelques longs trajets, pour voir si la liste sert |
+| **Plein compté dans la durée** (3.116.0) : 10 min par arrêt (réglable) et 20 % de marge, supposés ; détour jusqu'à la station montré, pas compté | Chronométrer quelques vrais pleins |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
 | Étapes intermédiaires | Pas demandé pour l'instant |
@@ -66,15 +68,15 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Idée | Raison |
 |---|---|
+| Guidage dans l'appli, mode route (étape en gros, sons) | « On ne refait pas un GPS » (28 décembre 2026) : Maps guide, l'appli montre la position sur la carte et la feuille de route (3.111.0) |
 | Le plus régulier (quotidien) : même arrivée du lundi au vendredi | Quatre trajets, trafic habituel de TomTom : la route la plus rapide en moyenne est aussi la meilleure le pire jour, partout. Aucun conseil ne changerait. Écart entre jours : moins d'une minute à la campagne, jusqu'à 9 min à l'entrée d'une grande ville (26 décembre 2026) |
 | Plus de routes cherchées sur un trajet quotidien (passages de côté) | Neuf trajets, six requêtes chacun, 42 routes nouvelles : un seul gain, 1,40 €/mois. Les réglages de l'appli trouvent déjà le moins cher (26 décembre 2026) |
 | Pressé un cran sous le seuil réglé | Essayé à 1 € toutes les 2 min (3.55.0), retiré (3.58.1) : 13 trajets sur 40 sans aucun détour, contre 5 ; la règle du plus rentable gagne autant (26 décembre 2026) |
 | Régler le seuil du trajet quotidien | 4 € par mois pour 3 min, fixe (26 décembre 2026) |
-| Guidage dans l'appli | On force les applis GPS avec des points de passage |
 | Ouvrir le trajet dans Waze | Son lien n'accepte que la destination : il prendrait sa propre route (25 décembre 2026) |
 | Numéro de sortie de l'IGN quand le serveur se tait | Souvent celui de la route d'à côté, 3.80.0 : un faux numéro est pire que pas de numéro |
+| Villes traversées sur nationale ou autoroute | Non : sur départementale seulement (3.120.0) |
 | Bouton aller-retour | Non (les favoris, écartés eux aussi au début, sont faits en 3.67.0 à la demande de l'auteur) |
-| Heure d'arrivée affichée | Inutile (hors trajet quotidien) |
 | Thème « luxe » | Doublait le coût de chaque nouveauté |
 | Détour en pourcentage, valeur de l'heure en €/h | Pas parlants |
 | Détour accepté en pente à toutes les durées | Deux trajets de 1 à 2 h plus chers (5 et 9 €) ; la pente ne sert qu'entre 3 h et 4 h (3.45.0) |
@@ -137,7 +139,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Seuil du quotidien à 2 € par mois, pour compenser le passage à 20 trajets | L'auteur garde 4 € par mois pour 3 min de plus par trajet (26 décembre 2026) |
 | Heure du relevé du trafic dans le détail (retirée en 3.86.0) | Ne sert à rien : « dont 9 min de bouchons » suffit (26 décembre 2026) |
 | « Même durée » à la place de « +0 min » | L'auteur garde « +0 min » (26 décembre 2026) |
-| Demander la taille du réservoir | Mauvais critère : certains ne descendent jamais sous la moitié du plein (26 décembre 2026) |
+| Demander la taille du réservoir | Mauvais critère : certains ne descendent jamais sous la moitié du plein (26 décembre 2026). Remplacé par les litres d'un plein, au choix de chacun (3.115.0) |
 | Remettre « Leaflet » et son drapeau sur la carte | Ni la licence ni l'outil ne l'exigent (option prévue pour l'ôter) ; Leaflet reste cité dans « Méthode de calcul » (26 décembre 2026) |
 | Le mot « radin » dans l'appli (retiré en 3.84.0) | Il vexe des utilisateurs : « économe » et sa famille (26 décembre 2026) |
 | Coche devant le prix, anneau qui tourne pendant la recherche (3.37.0, retirés en 3.82.2) | N'apportent rien : la barre, les tirets et les reflets disent déjà que ça cherche (26 décembre 2026) |

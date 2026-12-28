@@ -19,3 +19,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(lire().then(r => (r.status < 500 ? r : Promise.reject(r))).catch(() => new Promise(r => setTimeout(r, 400)).then(lire)));
   }
 });
+// La notification des étapes (3.119.0) : la toucher rouvre l'appli.
+self.addEventListener('notificationclick', e => {
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => (l[0] ? l[0].focus() : self.clients.openWindow('./'))));
+});

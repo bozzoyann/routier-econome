@@ -4,7 +4,7 @@
 export const COMPTEUR = 'radin-routier';
 
 /** Tout ce qui peut être compté. Un nom hors de cette liste ne part pas : ni lieu, ni trajet, ni prix, ni véhicule. */
-export const COMPTES = ['ouverture', 'recherche', 'recherche ratée', 'maps', 'feuille de route', 'signalement', 'erreur'];
+export const COMPTES = ['ouverture', 'recherche', 'recherche ratée', 'station', 'maps', 'feuille de route', 'signalement', 'erreur'];
 
 /** L'adresse d'un compte : l'événement, un détail court (la pastille choisie, l'endroit du code), la version. null si rien ne doit partir. */
 export function adresseCompte(site, nom, { detail = '', version = '', hasard = '' } = {}) {

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
-import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, numSortie, routesLues } from '../etapes.js';
+import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap, villesEtape } from '../etapes.js';
 import { joindre } from '../mixtes.js';
 
 // Manœuvre fictive : longueur en km, noms, indices dans le tracé, panneau éventuel.
@@ -159,8 +159,8 @@ test('feuilleRoute : les grandes lignes, dans l\'ordre, sans perdre de km', () =
 
 test('feuilleRoute : au plus `max` étapes ; même direction réunie d\'abord', () => {
   const l = [['D1', 50], ['A2', 50], ['N3', 60, { vers: 'Cap' }], ['N4', 40, { vers: 'Cap' }], ['A5', 50], ['D6', 30], ['A7', 50]];
-  assert.equal(feuilleRoute(trajet(l), { villes: [] }).length, 7);   // sept par défaut (3.62.2)
-  assert.equal(feuilleRoute(trajet([...l, ['N8', 50], ['A9', 50]]), { villes: [] }).length, 7);
+  assert.equal(feuilleRoute(trajet(l), { villes: [], max: 7 }).length, 7);
+  assert.equal(feuilleRoute(trajet([...l, ['N8', 50], ['A9', 50]]), { villes: [] }).length, 9);   // douze par défaut : chaque vrai changement se dit (3.108.0)
   const f = feuilleRoute(trajet(l), { max: 6, villes: [] });
   assert.deepEqual(f.map(e => e.ref), ['D1', 'A2', 'N3', 'A5', 'D6', 'A7']); assert.deepEqual(f[2].puis, ['N4']);
   for (const max of [1, 3, 5]) { const g = feuilleRoute(trajet(l), { max, villes: [] }); assert.equal(g.length, max); assert.equal(g.reduce((s, e) => s + e.km, 0), 330); }
@@ -417,10 +417,65 @@ test('feuilleRoute : un quartier ou un hameau d\'aucune liste ne dit rien sur 25
   lireBourgs([['Petit-Bourg', 47, 0.4]]);
   assert.notEqual(vers(30, 'Le Quartier').split(',')[0], 'Le Quartier'); assert.equal(vers(20, 'Le Quartier'), 'Le Quartier');
   assert.equal(vers(30, 'Petit Bourg'), 'Petit-Bourg', 'un bourg, si, sous son vrai nom');
+  // Une ville du même nom, à 300 km de la route : un hameau (3.120.1). Une grande ville annoncée de loin reste.
+  const loin = (km, poles) => feuilleRoute(trajet([['D1', km, { vers: 'Muret' }], ['N2', 100 - km]]), { villes: [...villes, villeA('Muret', 400, 20000)], arrivee: 'Cité', panneaux: { poles: new Set(poles) } })[0].vers;
+  assert.notEqual(loin(60, []), 'Muret'); assert.equal(loin(20, []), 'Muret'); assert.equal(loin(60, ['muret']), 'Muret');
 });
 
 test('nomPeage : une gare de bourg prend ses accents, sans abîmer les autres (3.101.1)', async () => {
   lireBourgs((await import('../bourgs-data.js')).BOURGS);
   const cas = { GACE: 'Gacé', 'LA FERTE BERNARD': 'La Ferté-Bernard', 'MAZERES SAVERDUN': 'Mazères Saverdun', 'VILLE SOUS LAFERTE': 'Ville-sous-la-Ferté', PEROUGES: 'Pérouges', 'MACON SUD': 'Mâcon Sud', ORBEC: 'Orbec' };
   for (const [a, b] of Object.entries(cas)) assert.equal(nomPeage(a), b, a);
+});
+
+test('minutesA : les heures de passage suivent les temps de chaque portion et finissent à la durée affichée (3.108.0)', () => {
+  const pts = Array.from({ length: 101 }, (_, i) => [47, 1 + i / 100]), km = 75.8 / 100;
+  const r = { pts, min: 90, air: [{ i0: 0, i1: 50, L: 50 * km, tc: 1800 }], bacs: [] }, t = minutesA(r);   // 30 min, puis la ville : 60 min
+  assert.equal(t(0), 0); assert.ok(Math.abs(t(100) - 90) < 1e-6); assert.ok(Math.abs(t(50) - 30) < 0.5);
+  for (let i = 1; i <= 100; i++) assert.ok(t(i) > t(i - 1));
+  const bouche = minutesA({ ...r, min: 180 });   // plus de trafic : tout s'étire, l'arrivée reste juste
+  assert.ok(Math.abs(bouche(100) - 180) < 1e-6);
+  assert.ok(Math.abs(minutesA({ pts, min: 60 })(50) - 30) < 0.5);   // aucun temps par portion : au prorata
+  const lent = minutesA({ ...r, min: 100, jumeau: true, src: r, a110: { s: 600 }, air: [{ ...r.air[0], auto: true }] });   // à 110 : dix minutes de plus, toutes sur l'autoroute
+  assert.ok(Math.abs(lent(50) - 40) < 0.5 && Math.abs(lent(100) - 100) < 1e-6);
+  const bac = minutesA({ pts, min: 120, bacs: [{ i0: 0, i1: 10, km: 10 * km, min: 40 }] });
+  assert.ok(Math.abs(bac(10) - 40) < 0.5 && Math.abs(bac(100) - 120) < 1e-6);
+});
+
+test('feuilleRoute : la direction suivante sans changer de route a sa couleur (3.108.0)', () => {
+  const villes = [villeA('Bourg', 60, 90000), villeA('Grande', 195, 220000)];
+  const [e] = feuilleRoute(trajet([['A1', 200, { vers: 'Bourg' }]]), { villes, arrivee: 'Ici' });
+  assert.equal(e.suite, e.ensuite?.vers || ''); if (e.ensuite) assert.equal(e.ensuite.panneau, 'bleu');
+});
+
+test('feuilleRoute : les petites routes du départ se comptent à part (3.108.0)', () => {
+  const f = feuilleRoute(trajet([['D1', 2], ['D2', 2], ['N3', 200], ['A4', 100]]), { villes: [] });
+  assert.equal(f[0].ref, 'N3'); assert.deepEqual(f[0].rues.refs, ['D1', 'D2']); assert.ok(Math.abs(f[0].rues.km - 4) < 0.1); assert.equal(f[1].rues, null);
+  assert.equal(feuilleRoute(trajet([['N3', 200], ['A4', 100]]), { villes: [] })[0].rues, null);
+});
+
+test('même direction : des départementales qui se suivent ne font qu\'une ligne (3.118.0)', () => {
+  const e = (ref, vers, o = {}) => ({ ref, vers, auto: ref?.[0] === 'A', km: 10, i0: 0, i1: 1, lu: false, puis: [], suite: '', tourne: false, sortie: null, peages: [], coupes: [], ...o });
+  const vu = l => memeCap(l).map(x => [x.ref, x.vers, x.km, x.suite]);
+  assert.deepEqual(vu([e('D1', 'Rodez'), e('D2', 'Rodez', { puis: ['D3'], suite: 'D3' }), e(null, 'Rodez'), e('D1', 'Rodez'), e('A77', 'Rodez'), e('N7', 'Mende')]),
+    [['D1', 'Rodez', 40, 'D2, D3'], ['A77', 'Rodez', 10, ''], ['N7', 'Mende', 10, '']]);
+  assert.equal(memeCap([e('D1', 'Rodez'), e('D2', 'Mende')]).length, 2);                                   // la direction change
+  assert.equal(memeCap([e('N7', 'Rodez'), e('D2', 'Rodez')]).length, 2);                                    // une nationale garde sa ligne
+  assert.equal(memeCap([e('D1', 'Rodez', { sortie: { n: '4', ref: null } }), e('D2', 'Rodez')]).length, 2);  // une sortie à guetter
+  const m = memeCap([e('D1', 'Rodez'), e('D2', 'Rodez', { tourne: true, suite: 'Mende', ensuite: { vers: 'Mende', panneau: 'vert' } }), e('D3', 'Mende')]);   // la ville suivante se garde
+  assert.deepEqual(m.map(x => [x.suite, x.ensuite?.vers]), [['D2', 'Mende'], ['', undefined]]);
+  assert.equal(memeCap([e('D1', 'Rodez', { tourne: true }), e('D2', 'Rodez')]).length, 2);
+  assert.equal(memeCap([e('D1', null, { bac: 'x' }), e('D2', null)]).length, 2);
+});
+
+test('villesEtape : les plus peuplées, dans l\'ordre, sur départementale seulement (3.120.0)', () => {
+  const pts = Array.from({ length: 101 }, (_, i) => [45, 2 + i * 0.0127]), v = (nom, km, pop, d = 0) => [nom, 45 + d / 111, 2 + km * 0.0127, pop];   // 1 km par point
+  const villes = [v('Un', 20, 50), v('Collée', 24, 10), v('Loin', 50, 900, 6), v('Deux', 60, 80), v('Bout', 99, 99), v('Arrivée', 80, 70)], bourgs = [v('Bourg', 40, 0)], e = { ref: 'D1', i0: 0, i1: 100 };
+  const noms = (e, o = {}) => villesEtape(pts, e, { villes, bourgs, sauf: ['Arrivée', null], ...o }).map(x => x.nom);
+  assert.deepEqual(noms(e), ['Un', 'Bourg', 'Deux']);
+  assert.ok(Math.abs(villesEtape(pts, e, { villes, bourgs })[0].i - 20) <= 1);
+  assert.deepEqual(noms(e, { i0: 30 }), ['Bourg', 'Deux']);
+  for (const ref of ['N1', 'M6', 'Périph']) assert.deepEqual(noms({ ...e, ref }), []);
+  assert.deepEqual(noms({ ...e, auto: true }), []);
+  assert.equal(noms(e, { villes: [10, 20, 30, 40, 50, 60].map(k => v(`V${k}`, k, k)), bourgs: [] }).join(), 'V30,V40,V50,V60');
 });

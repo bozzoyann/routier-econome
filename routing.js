@@ -13,7 +13,7 @@ const DELAI_ADRESSE = 6000;   // au-delà, on passe au secours
  *  la fin de la réponse : un tiers plus lent, sans raison. */
 export const DELAI_VALHALLA = 1000;
 export const VALHALLA_TRACE = 'https://valhalla1.openstreetmap.de/trace_attributes';
-const VALHALLA_TEMPS = 'https://valhalla1.openstreetmap.de/sources_to_targets?json=';
+export const VALHALLA_TEMPS = 'https://valhalla1.openstreetmap.de/sources_to_targets?json=';
 
 /**
  * fetch avec un délai maximal (ms), corps de la réponse compris. Sans lui, une requête restée sans réponse (réseau du
@@ -210,12 +210,14 @@ export async function route(a, b, prof, fetchFn = fetchValhalla) {
 
 /** Un calcul Valhalla entre des lieux donnés tels quels (cap, type de passage, filtre de recherche) : le trajet
  *  principal. Sert à vérifier un ticket coupé (tickets.js lireBoucle). */
-export function lieuxUrl(locations, prof = RAPIDE) {
-  return VALHALLA + encodeURIComponent(JSON.stringify({ locations, costing: 'auto', costing_options: { auto: prof.auto }, units: 'kilometers', directions_type: 'maneuvers' }));
+export function lieuxUrl(locations, prof = RAPIDE, plus = {}) {
+  return VALHALLA + encodeURIComponent(JSON.stringify({ locations, costing: 'auto', costing_options: { auto: prof.auto }, units: 'kilometers', directions_type: 'maneuvers', ...plus }));
 }
-export async function routeLieux(locations, prof = RAPIDE, fetchFn = fetchValhalla) {
-  return (await lireTrip(await fetchFn(lieuxUrl(locations, prof)))).trip;
+export async function routeLieux(locations, prof = RAPIDE, fetchFn = fetchValhalla, plus = {}) {
+  return (await lireTrip(await fetchFn(lieuxUrl(locations, prof, plus)))).trip;
 }
+/** Un trajet complet par des points donnés, avec le relief : comparable à ceux de `route` (lance.js). */
+export const routePar = (locations, fetchFn = fetchValhalla) => routeLieux(locations, RAPIDE, fetchFn, { language: 'fr-FR', elevation_interval: 100 });
 
 /** Entre `a` et `b`, points du trajet [lat, lon], passer par `s` : ce que ça ajoute, {km, min}, ou null. Une seule requête (tableau des temps). La
  *  station se rejoint par une vraie rue : visée sur son parking, le calcul y roulait à 8 km/h (jusqu'à 7 min de trop, 3.67.5). */

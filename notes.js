@@ -12,6 +12,20 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.120.1', '2026-12-29', 'Directions : plus de ville homonyme'],
+  ['3.120.0', '2026-12-29', 'Étapes : les villes traversées et leur heure'],
+  ['3.119.0', '2026-12-29', 'Étapes en notification, au choix'],
+  ['3.118.0', '2026-12-29', 'Étapes : une ligne par direction'],
+  ['3.117.0', '2026-12-28', 'Durée d\'un plein réglable, 10 min'],
+  ['3.116.0', '2026-12-28', 'Pleins en route comptés dans la durée'],
+  ['3.115.0', '2026-12-28', 'Station la moins chère autour de soi'],
+  ['3.114.0', '2026-12-28', 'Heures d\'arrivée dans la liste des trajets'],
+  ['3.113.0', '2026-12-28', 'Étapes gardées, heures décalées du retard'],
+  ['3.112.0', '2026-12-28', 'Au retour de Maps, les étapes s\'ouvrent'],
+  ['3.111.0', '2026-12-28', 'La position, sur la carte et sur les étapes'],
+  ['3.110.0', '2026-12-27', 'Au retour de Maps : sur le trajet, ou non'],
+  ['3.109.0', '2026-12-27', 'En route, le trajet lancé dans Maps reste'],
+  ['3.108.0', '2026-12-27', "Étapes : l'heure de chaque changement"],
   ['3.107.0', '2026-12-27', 'Essais des réglages : Annuler ou Garder'],
   ['3.106.0', '2026-12-27', "Les réglages s'essaient dans la méthode"],
   ['3.105.1', '2026-12-27', '« Trajets rentables » au lieu de « Marches »'],
