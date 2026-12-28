@@ -1,6 +1,6 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
-import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2 } from './cost.js';
-import { fetchDelai, traceSegments, geocode, route, routeLieux, routePar, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES } from './routing.js';
+import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2, decode } from './cost.js';
+import { fetchDelai, traceSegments, geocode, route, routeLieux, routePar, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES, LIBRE, DELAI_VALHALLA, VALHALLA_TEMPS } from './routing.js';
 import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
 import { lireAutoroutes, attributs } from './autoroutes.js';
@@ -16,6 +16,7 @@ import { prixDuJour, prixSaisis } from './carburant.js';
 import { TYPES, vehiculeMoyen, estMoyen, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, passagesAvec, autour, PLEIN_L } from './stations.js';
+import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre } from './autour.js';
 import { ICI, lireTrajets, noterTrajet, basculerFavori, trouver, aProposer, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
 import { ventPrevu, lireVent } from './meteo.js';
 import { garde, viderGarde, compterGarde } from './garde.js';
@@ -25,7 +26,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.114.0';
+export const VERSION = '3.115.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -57,7 +58,7 @@ const PKEY = 'rr-profils', CKEY = 'rr-reglages';
 // Champs du formulaire. Le tarif de péage de repli (9 €/100 km) n'est plus un réglage (3.23.0 : 99 % des km payants
 // au prix officiel, il ne sert qu'aux restes) : sa valeur, DEF.peage, est donnée dans « Méthode de calcul ».
 const KEYS = Object.keys(DEF).filter(k => k !== 'peage' && k !== 'prix');
-const PROF_KEYS = ['usure', 'cville', 'croute', 'cauto'];   // propres à chaque voiture
+const PROF_KEYS = ['usure', 'cville', 'croute', 'cauto', 'litres'];   // propres à chaque voiture
 const CRIT_KEYS = ['ik'];                                 // propres à l'utilisateur
 let prices = {};               // prix saisis à la main, par carburant ; les autres suivent le prix du jour (3.67.7)
 let profils = null, provisoire = null;   // {list: [{id, nom, carbu, usure, cville, croute, cauto, wiz}], actif} ; garage encore vide : une compacte essence, le temps de choisir
@@ -206,6 +207,7 @@ const VKEY = 'rr-vignette', vignetteAJour = () => +(depart || Date.now()) < vign
 let vignetteFin = +store.get(VKEY) || 0, sansBac = false;
 const actif = () => profils.list.find(p => p.id === profils.actif) || profils.list[0] || provisoire;
 
+const MARGE_L = 1.2;   // 20 % de carburant de plus que le calcul : ce qu'un plein permet sans risque (3.115.0)
 /** Recopie les champs dans le profil actif et les critères, puis mémorise. */
 function save() {
   const s = settings(), p = actif();
@@ -217,6 +219,7 @@ function save() {
   $('pro').hidden = !s.rembourse;
   $('proChk').checked = s.rembourse;
   if (!essaye) store.set(CKEY, { ik: s.ik, ikDef: DEF.ik, rembourse: s.rembourse, seuil, pres, cran, arrivee, jours, prix: prices, a110: $('a110').checked, coupe: $('coupe').checked });
+  $('litres-l').hidden = s.carbu === ELEC; $('litres-u').textContent = `L, ${Math.round(s.litres / consoMoyenne(s) / MARGE_L * 10) * 10} km`;
   if (document.activeElement !== $('cmoy')) $('cmoy').value = nb1(consoMoyenne(s)).replace(',', '.');
   majPrix();
 }
@@ -481,6 +484,7 @@ let retard = null;   // {pts, j, ms} : le dernier retard lu, pour quel trajet ; 
 function montrerIci() {
   const accueil = !routes.length, p = suiviVu?.p, r = accueil ? null : affiches.find(x => x.id === choixId), pts = accueil ? lancee?.trace : r?.pts;
   iciCarte?.remove(); iciCarte = null;
+  if (sta) return;
   if (accueil && carte && $('res').hidden) {   // le trajet gardé, sur la carte de l'accueil
     const cadrer = zone => { dernierCadrage = { zone }; carte.fitBounds(zone, marges()); };
     if (!pts) { if (calque.getLayers().length) { calque.clearLayers(); cadrer(L.latLngBounds(FRANCE)); } }
@@ -2030,7 +2034,8 @@ async function run(e) {
     return;
   }
   fiche = ajoute = tousVus = false; majGarage();
-  if (!$('fermer').hidden && !$('f').classList.contains('replie') && routes.length && rech.etat === 'fini' && +departChoisi($('jour').value, $('heure').value) !== +depart
+  if (onglet === 'station') return trouverStation();
+  if (!sta && !$('fermer').hidden && !$('f').classList.contains('replie') && routes.length && rech.etat === 'fini' && +departChoisi($('jour').value, $('heure').value) !== +depart
     && $('from').value === avantModif.from && $('to').value === avantModif.to && !datee(ends.a) && !datee(ends.b)) { autreHeure(); avantModif = lireModif(); fermerModif(); return; }
   const st = $('st'), go = $('go'); st.className = ''; go.disabled = true; $('fermer').hidden = true;
   majEveil();   // tout de suite, dans le geste du clic
@@ -2064,6 +2069,7 @@ async function run(e) {
     compter('recherche'); demanderCarte();
     lieux = ends = { a, b }; grandAngle = false; routes = []; seq = 0; segs = new Map(); detours = new Map(); morceaux = avances; avances = new Map(); tt = nouveauTT(); dernierClassement = null; if (cleTT) etatCle(); vignetteOuverte = true; cartePleine(false);
     if (expl.etat === 'encours') expl.stop = true;   // une nouvelle recherche arrête l'exploration en cours
+    fermerStation();
     expl = { etat: 'aucun' }; course = null;   // la barre repart de zéro
     pleinOuvert = false; pleinPris = null;
     const moi = rech = { etat: 'encours', fait: 0, total: 20,   // total affiné en route
@@ -2131,7 +2137,7 @@ async function run(e) {
     if (lieux && ends !== lieux) return;
     // Adresse introuvable, hors ligne : les résultats d'avant sont toujours là, avec leur bilan et leur trafic (3.46.1).
     if (lieux) rech = { etat: 'aucune' };
-    majAvancement(); $('fermer').hidden = !routes.length;
+    majAvancement(); $('fermer').hidden = !routes.length && !sta;
     if (err && err.message === SANS_POSITION) return;   // le message y est déjà (localiser)
     if (err && err.message === ARRET) { st.className = ''; st.textContent = 'Recherche arrêtée.'; return; }
     st.className = 'err';
@@ -2142,6 +2148,130 @@ async function run(e) {
       : err && (err.name === 'TimeoutError' || err.name === 'AbortError') ? 'Serveur sans réponse. Réessayer dans une minute.'
       : 'Échec du calcul : ' + (err && err.message ? err.message : 'erreur réseau') + '.';
   } finally { if (!lieux || ends === lieux) go.disabled = false; majEveil(); }
+}
+
+// ---------- Trouver une station autour d'un lieu (3.115.0, autour.js) ----------
+let onglet = 'trajet', autreDe = null;   // l'onglet de la saisie ; le départ de l'autre onglet : chacun garde le sien
+let sta = null;   // recherche de station affichée : {de, l: stations, vues, mode, pris: id ou null, t, litres, kmCout, etat, trafic}
+const fetchEtat = garde(fetchDelai(), { vie: 3600e3 }), fetchTemps = garde(fetchDelai(), { delai: DELAI_VALHALLA });
+function poserOnglet(o) {
+  if (o === onglet) return;
+  onglet = o; const st = o === 'station', la = { v: $('from').value, l: choix.from };
+  $('from').value = autreDe ? autreDe.v : ''; choix.from = autreDe ? autreDe.l : null; autreDe = la;
+  for (const b of document.querySelectorAll('[data-onglet]')) b.setAttribute('aria-pressed', b.dataset.onglet === o);
+  $('f').classList.toggle('station', st);
+  $('from').required = $('to').required = !st;   // champ vide : autour de sa position
+  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'Départ'; $('go').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires';
+  $('modif-t').textContent = st ? 'Modifier la recherche' : 'Modifier le trajet';
+  $('st').className = ''; $('st').textContent = ''; majTrajets();
+}
+document.querySelector('.onglets').addEventListener('click', e => { const b = e.target.closest('[data-onglet]'); if (b) poserOnglet(b.dataset.onglet); });
+function fermerStation() { sta = null; $('sta').hidden = true; }
+/** L'écran des trajets s'efface : la recherche en cours s'arrête, rien de lui ne reste sur la carte. */
+function quitterTrajet() {
+  if (expl.etat === 'encours') expl.stop = true;
+  ends = {}; routes = []; affiches = []; proposes = []; choixId = -1; etapeVue = null; moteur = null; rech = { etat: 'aucune' }; expl = { etat: 'aucun' }; tt = nouveauTT(); autreMieux = null;
+  $('res').hidden = true; $('list').innerHTML = ''; majAvancement(); render();
+}
+async function trouverStation() {
+  const st = $('st'), go = $('go'), s = settings(), rate = t => { st.className = 'err'; st.textContent = t; };
+  st.className = '';
+  if (s.carbu === ELEC) return rate('Stations de carburant seulement : ce véhicule est électrique.');
+  if (!navigator.onLine) return rate('Hors connexion : les prix nécessitent internet.');
+  go.disabled = true; clearTimeout(suggTimer.from); $('from-l').hidden = true; document.activeElement?.blur();
+  try {
+    const de = $('from').value.trim() ? await lieuDe('from') : await localiser();
+    if (!de) return;
+    st.textContent = 'Prix des stations…';
+    let l = [];
+    for (const r of RAYONS) if (l.length < ASSEZ) { const rep = await fetchEtat(urlAutour(s.carbu, de, r)); if (!rep.ok) throw new Error('prix'); l = lireAutour(await rep.json()); }
+    const o = { litres: Math.max(1, s.litres), kmCout: s.usure + consoMoyenne(s) * s.prix / 100, t: Date.now() };
+    l = aMesurer(l, de, o);
+    if (!l.length) return rate(`Aucune station ouverte avec un prix récent à moins de ${RAYONS.at(-1)} km.`);
+    st.textContent = 'Calcul des détours…';
+    const [va, vient] = await Promise.all(corpsTemps(de, l).map(async body => { const r = await fetchTemps(VALHALLA_TEMPS, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }); return r.ok ? r.json() : null; })), temps = lireTemps(va, vient, l.length);
+    if (!temps) throw new Error('temps');
+    l.forEach((x, i) => { x.temps = temps[i]; });
+    if (!chiffrerStations(l, o).length) return rate('Aucune station ouverte et accessible autour de ce lieu.');
+    st.textContent = ''; quitterTrajet();
+    const moi = sta = { ...o, de, l, vues: new Set(), mode: 'rentable', pris: null, encours: true, trafic: !!cleTT };
+    $('pDep').textContent = 'Stations autour de'; $('pArr').textContent = de.name;
+    $('f').classList.add('replie'); $('regl').open = false; $('fond').hidden = false; $('sta').hidden = false; document.body.classList.add('resultats');
+    cadrageLibre = false; cadrage = ''; cartePleine(false); montrerSta(); scrollTo(0, 0); compter('station');
+    await affiner(moi);
+  } catch (e) {
+    if (e?.message !== SANS_POSITION) rate(navigator.onLine ? 'Service sans réponse. Réessayer dans une minute.' : 'Hors connexion : les prix nécessitent internet.');
+  } finally { go.disabled = false; }
+}
+/** Après le premier affichage : les horaires qui manquent, puis le trafic des mieux placées, une requête chacune. Sans clé, seulement leur route. */
+async function affiner(moi) {
+  const la = () => sta === moi, entetes = { headers: { 'TomTom-Api-Key': cleTT } };
+  if (moi.trafic) try {   // clé sans la recherche de lieux : les horaires restent à vérifier
+    const doute = chiffrerStations(moi.l, moi).filter(x => x.ouv.etat === 'inconnu');
+    if (doute.length) { const r = await fetchTT(urlHoraires(moi.de, Math.max(1, ...doute.map(x => dkm(x.s.p, [moi.de.lat, moi.de.lon]) + 0.3))), entetes); if (r.ok) poserHoraires(moi.l, lireLieux(await r.json())); }
+  } catch (e) { /* sans réponse : à vérifier */ }
+  for (let n = 0; n < 6 && la(); n++) {
+    const s = aSuivre(chiffrerStations(moi.l, moi), moi.vues);
+    if (!s || (!moi.trafic && n >= 2)) break;
+    await mesurerSta(moi, s);
+  }
+  if (la()) { moi.encours = false; montrerSta(); }
+}
+async function mesurerSta(moi, s) {
+  moi.vues.add(s.id);
+  const ici = [moi.de.lat, moi.de.lon];
+  if (moi.trafic) try {
+    const r = await fetchTT(urlGps([ici, s.p, ici], { sansPeage: true }), { headers: { 'TomTom-Api-Key': cleTT } });
+    if (r.ok) { s.vrai = lireAllerRetour(await r.json()); s.trace = s.vrai?.trace; } else if (!moi.l.some(x => x.vrai)) moi.trafic = false;
+  } catch (e) { /* sans réponse : temps sans trafic */ }
+  if (!s.trace) try { s.trace = decode((await routeLieux([{ lat: ici[0], lon: ici[1] }, { lat: s.p[0], lon: s.p[1], search_filter: { min_road_class: 'residential' } }], LIBRE)).legs[0].shape); } catch (e) { /* pas de tracé */ }
+  if (sta === moi) montrerSta();
+}
+const jourPrix = ms => { const n = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) / 864e5); return !ms ? '' : n <= 0 ? 'prix du jour' : n === 1 ? 'prix d\'hier' : `prix d'il y a ${n} jours`; };
+const ouvTxt = o => (o.etat === 'inconnu' ? 'Horaires à vérifier' : o.fin === null ? 'Ouvert 24 h/24' : `Ouvert jusqu'à ${heureTxt(o.fin)}`);
+/** Celle de la carte, puis les autres, comparées à elle. */
+function vueSta() {
+  const t = classerStations(chiffrerStations(sta.l, sta), sta.mode), x = t.find(o => o.s.id === sta.pris) || t[0];
+  return { t, x, autres: t.filter(o => o !== x).slice(0, MONTREES) };
+}
+function montrerSta() {
+  const { t, x, autres } = vueSta();
+  if (!x) { fermerStation(); return; }
+  const nom = s => esc(s.rue && [x, ...autres].filter(o => o.s.ville === s.ville).length > 1 ? `${s.ville}, ${s.rue}` : s.ville), min = v => Math.max(1, Math.round(v));
+  const autre = sta.mode === 'rapide' ? 'rentable' : 'rapide', deux = t[0] === x && classerStations(t, autre)[0] === x;
+  const eur = v => { const c = Math.round(v * 100) / 100; return `${c < 0 ? '−' : '+'}${Math.abs(c).toFixed(2).replace('.', ',')} €`; }, dt = v => { const m = Math.round(v); return m ? `${m < 0 ? '−' : '+'}${Math.abs(m)} min` : 'même temps'; };
+  const vers = lienMaps({ de: sta.de.name === ICI ? null : [sta.de.lat, sta.de.lon], a: x.s.p, sansPeage: true });
+  refaire($('sta'), `<div class="duo" role="group" aria-label="Choix de la station">${Object.entries(MODES).map(([k, n]) => `<button type="button" data-mode="${k}" aria-pressed="${k === sta.mode}">${n}</button>`).join('')}</div>`
+    + `<div class="cadre lie"><div class="sta-n">${nom(x.s)}</div><div class="ligne"><span class="prix">${prixLitre(x.s.prix)}</span><span class="sta-t">aller ${min(x.aller)} min, retour ${min(x.retour)} min</span></div>`
+    + `<div class="trafic-h">${[ouvTxt(x.ouv), jourPrix(x.s.maj)].filter(Boolean).join(', ')}</div>${deux ? `<div class="trafic-h">C'est aussi ${MODES[autre].toLowerCase()}</div>` : ''}${sta.trafic && !sta.encours ? '' : `<div class="trafic-h">${sta.trafic ? 'Lecture du trafic…' : 'Temps sans trafic'}</div>`}`
+    + `<div class="actions"><a class="maps" href="${esc(vers)}" target="_blank" rel="noopener">Maps</a></div></div>`
+    + (autres.length ? `<div class="sta-tit"><span>Autres stations</span><span>Écart, détour compris</span></div><ul class="sta-l">${autres.map(o => `<li><button type="button" data-sta="${esc(String(o.s.id))}"><span class="sta-g"><b>${nom(o.s)}</b><small>${prixLitre(o.s.prix)} le litre${o.ouv.etat === 'inconnu' ? ', horaires à vérifier' : ''}</small></span><span class="sta-d"><b>${eur(o.eur - x.eur)}</b><small>${dt(o.min - x.min)}</small></span></button></li>`).join('')}</ul>` : ''));
+  dessinerSta(x, [classerStations(t, autre)[0], ...autres]);
+}
+$('sta').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode], [data-sta]'); if (!b || !sta) return;
+  if (b.dataset.mode) { sta.mode = b.dataset.mode; sta.pris = null; } else prendreSta(b.dataset.sta);
+  montrerSta(); defilerDoux(behavior => scrollTo({ top: 0, behavior }));
+});
+function prendreSta(id) {
+  const s = sta.l.find(x => String(x.id) === String(id)); sta.pris = s.id;
+  if (!sta.encours && !s.trace && !sta.vues.has(s.id)) mesurerSta(sta, s);
+}
+/** La carte : le lieu, la route vers la station choisie et vers la première de l'autre mode, et le prix de chacune. */
+function dessinerSta(x, l) {
+  if (typeof L === 'undefined') return;
+  if (!carte) creerCarte();
+  calque.clearLayers();
+  const ici = [sta.de.lat, sta.de.lon], autres = [...new Set(l)].filter(o => o !== x);
+  const zone = L.latLngBounds([ici, x.s.p, ...(x.s.trace || []), ...(autres[0] ? [autres[0].s.p, ...(autres[0].s.trace || [])] : [])]).pad(0.12), cle = zone.toBBoxString();
+  dernierCadrage = { zone };
+  // Cadrée d'abord, sans animation : Leaflet allège les tracés pour le zoom où il les dessine.
+  if (cle !== cadrage) { cadrage = cle; if (!cadrageLibre) carte.fitBounds(zone, { ...marges(), animate: false }); }
+  for (const [o, gros] of [[autres[0], false], [x, true]]) if (o?.s.trace) for (const [color, weight] of gros ? [['--carte-terre', 14], ['--bord-0', 9.5], ['--cran-0', 6.5]] : [['--carte-terre', 8], ['--bord-1', 4.5], ['--cran-1', 3]]) L.polyline(allege(o.s.trace), { color: couleurCSS(color), weight, interactive: false, lineJoin: 'round', smoothFactor: 0.4 }).addTo(calque);
+  L.circleMarker(ici, { radius: 7, color: couleurCSS('--lisere'), weight: 3, fillColor: couleurCSS('--ink'), fillOpacity: 1, interactive: false, className: 'bout' }).addTo(calque);
+  reperes = [x, ...autres].map(o => ({ ps: [o.s.p], m: L.marker(o.s.p, { keyboard: false, icon: L.divIcon({ className: `etape pompe${o === x ? ' pris' : ''}`, iconSize: [10, 10], html: `<span class="etape-p"></span><span class="etape-t">${POMPE}${prixLitre(o.s.prix)}</span>` }) })
+    .on('click', () => { prendreSta(o.s.id); montrerSta(); }).addTo(calque) }));
+  requestAnimationFrame(placerEtapes);
 }
 
 // ---------- Trafic (TomTom, v2.0.0 ; trafic.js) ----------
@@ -2929,13 +3059,14 @@ $('ici').addEventListener('click', async () => {
 // « Modifier le trajet » : le formulaire revient, plein écran sur téléphone. La croix (ou Échap) ramène aux résultats, avec le
 // départ et l'arrivée de la recherche affichée (3.45.0) ; elle disparaît quand une nouvelle recherche part.
 let avantModif = null;
-const lireModif = () => ({ from: $('from').value, to: $('to').value, choix: { ...choix }, jour: $('jour').value, heure: $('heure').value });
+const lireModif = () => ({ onglet, autreDe, from: $('from').value, to: $('to').value, choix: { ...choix }, jour: $('jour').value, heure: $('heure').value });
 $('edit').addEventListener('click', () => {
   avantModif = lireModif();
   $('fermer').hidden = false; $('f').classList.remove('replie'); $('regl').open = false; $('from').focus();
 });
 function fermerModif() {
   if (!avantModif || $('fermer').hidden || $('f').classList.contains('replie')) return;   // rien à retrouver : Échap à l'accueil
+  poserOnglet(avantModif.onglet); autreDe = avantModif.autreDe;
   $('from').value = avantModif.from; $('to').value = avantModif.to; choix = avantModif.choix; $('jour').value = avantModif.jour; $('heure').value = avantModif.heure; majQuand(); majTrajets();
   if ($('st').classList.contains('err')) { $('st').className = ''; $('st').textContent = ''; }   // l'erreur parlait de la saisie abandonnée
   $('f').classList.add('replie'); $('regl').open = false; $('edit').focus();

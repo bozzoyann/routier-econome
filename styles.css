@@ -79,6 +79,17 @@ body.resultats form:not(.replie) .modif{display:flex}
 form.replie .regl>summary{display:none}   /* le bouton de la plaque ouvre et referme déjà */
 form.replie :is(.od,.suivi,.go),form.replie .regl:not([open]),form.replie:not(:has(.regl[open])) .vite{display:none}
 .od{padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:8px 10px;align-items:end}
+/* Trajet ou Station (3.115.0) */
+.duo{display:grid;grid-template-columns:1fr 1fr;background:var(--surf);box-shadow:inset 0 0 0 1.5px var(--bord);border-radius:var(--r-m)}
+.duo button{min-height:46px;border:0;border-radius:var(--r-m);background:none;color:var(--ink);font:600 var(--t-m) var(--police);cursor:pointer}
+.duo button[aria-pressed=true]{background:var(--bleu);color:#fff}
+form.replie .onglets,form.station :is(.swap,.od>.ac+.swap+.ac,.quand,.trajets,.vite:not(#garage),.suivi){display:none}
+form.station .od{grid-template-columns:minmax(0,1fr)}
+#sta[hidden]{display:none}.sta-n{font:600 var(--t-l)/1.3 var(--police)}.sta-t{font:500 var(--t-m)/1.2 var(--police);color:var(--mut)}#sta .cadre{padding-top:12px}
+.sta-tit{display:flex;justify-content:space-between;gap:12px;padding:0 4px;font-size:var(--t-s);color:var(--mut)}
+.sta-l{list-style:none;margin:0;padding:0}.sta-l li+li{border-top:1px solid var(--line)}
+.sta-l button{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.3 var(--police);text-align:left;cursor:pointer}
+.sta-l small{display:block;font-size:var(--t-s);color:var(--mut)}.sta-l b{font-weight:600}.sta-d{flex:none;text-align:right;white-space:nowrap}.sta-d b{font:600 var(--t-l)/1.2 var(--chiffres);font-variant-numeric:tabular-nums}
 .quand{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
 .ac{position:relative;display:grid;gap:4px}
 .champ{position:relative}.champ input{padding-right:48px}

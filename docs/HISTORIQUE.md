@@ -5,6 +5,15 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Trouver une station autour de soi : **3.115.0 (28 décembre 2026)**
+
+- **Deux onglets à l'accueil** : Trajet, Station (demande de l'auteur). « Autour de » : la position, ou une adresse. Chaque onglet garde sa saisie.
+- **La plus rentable** : un plein au prix de la station, plus le carburant et l'usure de l'aller et du retour. **La plus rapide** : aller et retour les plus courts. Sous la fiche, les autres stations et leur écart, détour compris ; en toucher une la met dans la fiche.
+- **« Un plein »**, en litres, dans la fiche du véhicule (40 L par défaut), avec les km qu'il permet, 20 % de marge ôtés.
+- **Ouverte à l'arrivée** : automate 24 h/24, puis horaires du jour de l'État, puis recherche de lieux TomTom (une requête pour toutes). Sans réponse : « horaires à vérifier », jamais en premier. Un jour férié, les horaires de l'État ne comptent pas.
+- **Appels** : État 1 ; Valhalla 2 (aller, retour : le serveur refuse plus de 100 couples par tableau, l'essai d'avant le code tenait en un) ; TomTom 1 par station bien placée, 6 au plus. Réponses déjà gardées : 1 s jusqu'à la première fiche. Sans clé : « Temps sans trafic ».
+- Essayé en vrai, de nuit : deux grandes villes, une campagne, un point en mer (aucune station).
+
 ### Des heures dans l'escalier : **3.114.0 (28 décembre 2026)**
 
 - **L'heure d'arrivée remplace la durée** sur chaque ligne (demande de l'auteur) ; l'heure de départ quand c'est l'arrivée qu'on a choisie (« Arriver à »). « Chaque jour », sans heure : la durée reste. L'écart avec la ligne du dessus reste en minutes.

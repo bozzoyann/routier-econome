@@ -13,7 +13,7 @@ const DELAI_ADRESSE = 6000;   // au-delà, on passe au secours
  *  la fin de la réponse : un tiers plus lent, sans raison. */
 export const DELAI_VALHALLA = 1000;
 export const VALHALLA_TRACE = 'https://valhalla1.openstreetmap.de/trace_attributes';
-const VALHALLA_TEMPS = 'https://valhalla1.openstreetmap.de/sources_to_targets?json=';
+export const VALHALLA_TEMPS = 'https://valhalla1.openstreetmap.de/sources_to_targets?json=';
 
 /**
  * fetch avec un délai maximal (ms), corps de la réponse compris. Sans lui, une requête restée sans réponse (réseau du
