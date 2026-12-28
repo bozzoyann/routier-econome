@@ -209,6 +209,7 @@ function onSenApproche(cap, pts, t, villes) {
 }
 
 const PANNEAU_KM = 80, INCONNU_KM = 25, PANNEAU_LOIN = 30, PANNEAU_AUTO = 250;   // une étape de 80 km et plus (250 sur autoroute) ne garde que le panneau d'une ville connue, à moins de 30 km du trajet hors autoroute ; un quartier ou un hameau d'aucune liste, moins de 25 km (3.82.1)
+const HOMONYME_KM = 100;
 const APPROCHE_KM = 60;   // direction reprise de l'étape suivante : la route passe au moins à cette distance de la ville
 const PASSEE_KM = 10, RESTE_KM = 40, RESTE = 0.25;   // ville passée à moins de 10 km ; « bien avant la fin » : 40 km et le quart de l'étape
 // L'indice du tracé où les villes de la direction `vers` sont toutes passées, entre i0 et i1 ; -1 si l'une est encore devant,
@@ -434,7 +435,9 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
     // Sur une longue route ordinaire, un hameau ou une ville à l'écart : le panneau d'un carrefour, pas la direction (3.65.1).
     // Une autoroute annonce loin : là, seulement une petite commune pour 250 km et plus. À la dernière étape,
     // l'arrivée dit mieux qu'un lieu inconnu : un panneau de sortie nomme les deux sens, et rien ne dit que c'est le bon (3.67.0).
-    const sert = c => (fin && arrivee ? c.split(', ').some(n => simple(n) === simple(arrivee)) : x.km < (x.auto ? PANNEAU_AUTO : x.km < INCONNU_KM || !bourgs || c.split(', ').some(connu) || !enFrance(r.pts[i0], villes) || !enFrance(r.pts[i1], villes) ? PANNEAU_KM : 0)) || x.auto && panneaux?.poles.has(simple(c)) || c.split(', ').map(simple).some(n => parNom(villes, n).some(v => (x.auto || r.pts.some((p, i) => i >= i0 && dkm(p, [v[1], v[2]]) < PANNEAU_LOIN))));
+    // Le hameau d'une sortie peut porter le nom d'une ville lointaine : à plus de 100 km de la route, et pas une grande ville annoncée de loin, c'est lui (3.120.1).
+    const homonyme = c => !x.auto && x.km >= INCONNU_KM && !!bourgs && !!panneaux && !pole(c) && c.split(', ').every(n => { const l = parNom(villes, simple(n)); return l.length > 0 && !bourgs.has(simple(n)) && l.every(v => r.pts.every((p, i) => i < i0 || dkm(p, [v[1], v[2]]) > HOMONYME_KM)); });
+    const sert = c => !homonyme(c) && ((fin && arrivee ? c.split(', ').some(n => simple(n) === simple(arrivee)) : x.km < (x.auto ? PANNEAU_AUTO : x.km < INCONNU_KM || !bourgs || c.split(', ').some(connu) || !enFrance(r.pts[i0], villes) || !enFrance(r.pts[i1], villes) ? PANNEAU_KM : 0)) || x.auto && panneaux?.poles.has(simple(c)) || c.split(', ').map(simple).some(n => parNom(villes, n).some(v => (x.auto || r.pts.some((p, i) => i >= i0 && dkm(p, [v[1], v[2]]) < PANNEAU_LOIN)))));
     const lire = l => l.flatMap(y => nomsPanneau(y, r.pts, { arrivee, villes, i1, km: x.km })).filter(sert);
     const bac = !!g[j + 1]?.morceaux[0].bac;   // le bac ensuite : sans panneau, « Jusqu'au bac »
     const cap = lire(m.filter(y => y.ref === t.ref && tot(y)))[0] || !bac && lire(ailleurs(t, der.i1, x.km)).find(c => suisse(r.pts, i0, i1) || c.split(', ').map(simple).some(n => n === simple(arrivee || '') || parNom(villes, n).length)) || null;   // d'un autre trajet, seulement un lieu connu
@@ -495,7 +498,7 @@ export const VILLES_ETAPE = 4, VILLES_PAS = 8;   // par étape, et les km entre 
 /** Les villes et bourgs traversés pendant l'étape `e`, d'un point du tracé à l'autre : [{nom, i}], les plus peuplés, dans l'ordre (3.120.0, choix de l'auteur).
  *  Sur départementale seulement : ailleurs, la route passe à côté. Ni au ras des deux bouts, ni `sauf` (le départ, l'arrivée). */
 export function villesEtape(pts, e, { i0 = e.i0, bourgs = [], villes = VILLES, sauf = [] } = {}) {
-  if (!petite(e) || e.i1 - i0 < 1) return [];
+  if (!petite(e) || e.ref && e.ref[0] !== 'D' || e.i1 - i0 < 1) return [];   // ni périphérique, ni M6 : la ville se contourne
   const T = pts.slice(i0, e.i1 + 1), lire = (l, rayon) => villesTraversees(T, { rayon, marge: 3, max: l.length, ecart: 0, detail: true, villes: l }).sort((a, b) => b.pop - a.pop), out = [];
   for (const v of [...lire(villes, 3), ...lire(bourgs.map(([nom, la, lo], i) => [nom, la, lo, -i]), 2.5)])
     if (out.length < VILLES_ETAPE && !enSuisse(v.p) && !sauf.some(n => n && simple(n) === simple(v.nom)) && out.every(x => x.nom !== v.nom && Math.abs(x.at - v.at) >= VILLES_PAS)) out.push(v);

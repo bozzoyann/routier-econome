@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Relecture sur dix trajets : **3.120.1 (29 décembre 2026)**
+
+- **Une ville homonyme n'est plus une direction** : le panneau d'une sortie nommait un hameau, pris pour une ville à 137 km. Sur 25 km et plus, hors autoroute, une ville à plus de 100 km de la route est écartée, sauf les grandes villes annoncées de loin.
+- **Villes traversées** : plus sur le périphérique ni sur les voies de métropole (M6, M7), qui les contournent.
+
 ### Les villes traversées et leur heure : **3.120.0 (29 décembre 2026)**
 
 - **Sous une départementale, les villes traversées et leur heure** à la place des numéros (choix de l'auteur parmi trois maquettes). Aucune ville : les numéros reviennent. Une nationale ou une sortie prise en fin d'étape garde son « puis ».

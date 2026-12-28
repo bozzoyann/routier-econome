@@ -417,6 +417,9 @@ test('feuilleRoute : un quartier ou un hameau d\'aucune liste ne dit rien sur 25
   lireBourgs([['Petit-Bourg', 47, 0.4]]);
   assert.notEqual(vers(30, 'Le Quartier').split(',')[0], 'Le Quartier'); assert.equal(vers(20, 'Le Quartier'), 'Le Quartier');
   assert.equal(vers(30, 'Petit Bourg'), 'Petit-Bourg', 'un bourg, si, sous son vrai nom');
+  // Une ville du même nom, à 300 km de la route : un hameau (3.120.1). Une grande ville annoncée de loin reste.
+  const loin = (km, poles) => feuilleRoute(trajet([['D1', km, { vers: 'Muret' }], ['N2', 100 - km]]), { villes: [...villes, villeA('Muret', 400, 20000)], arrivee: 'Cité', panneaux: { poles: new Set(poles) } })[0].vers;
+  assert.notEqual(loin(60, []), 'Muret'); assert.equal(loin(20, []), 'Muret'); assert.equal(loin(60, ['muret']), 'Muret');
 });
 
 test('nomPeage : une gare de bourg prend ses accents, sans abîmer les autres (3.101.1)', async () => {
@@ -472,7 +475,7 @@ test('villesEtape : les plus peuplées, dans l\'ordre, sur départementale seule
   assert.deepEqual(noms(e), ['Un', 'Bourg', 'Deux']);
   assert.ok(Math.abs(villesEtape(pts, e, { villes, bourgs })[0].i - 20) <= 1);
   assert.deepEqual(noms(e, { i0: 30 }), ['Bourg', 'Deux']);
-  assert.deepEqual(noms({ ...e, ref: 'N1' }), []);
+  for (const ref of ['N1', 'M6', 'Périph']) assert.deepEqual(noms({ ...e, ref }), []);
   assert.deepEqual(noms({ ...e, auto: true }), []);
   assert.equal(noms(e, { villes: [10, 20, 30, 40, 50, 60].map(k => v(`V${k}`, k, k)), bourgs: [] }).join(), 'V30,V40,V50,V60');
 });

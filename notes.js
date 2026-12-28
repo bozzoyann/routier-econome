@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.120.1', '2026-12-29', 'Directions : plus de ville homonyme'],
   ['3.120.0', '2026-12-29', 'Étapes : les villes traversées et leur heure'],
   ['3.119.0', '2026-12-29', 'Étapes en notification, au choix'],
   ['3.118.0', '2026-12-29', 'Étapes : une ligne par direction'],
