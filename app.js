@@ -25,7 +25,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.110.0';
+export const VERSION = '3.111.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -472,10 +472,25 @@ async function situer() {
     if (p.coords.accuracy > 500) return;   // trop vague pour trancher
     const v = lance.suivre(lancee, { lat: p.coords.latitude, lon: p.coords.longitude });
     if (v.etat === 'arrive') { finSuivi(); oublierLance(); majReprise(); if (routes.length && !enCours()) render(); return; }
-    suiviVu = v; majReprise();
+    suiviVu = { ...v, p: [p.coords.latitude, p.coords.longitude] }; majReprise(); montrerIci();
   }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
 }
-function finSuivi() { if (veille) navigator.geolocation.clearWatch(veille); veille = null; suiviVu = null; }
+function finSuivi() { if (veille) navigator.geolocation.clearWatch(veille); veille = null; suiviVu = null; montrerIci(); }
+/** La position, un même point sur la carte et sur le trait de la feuille de route (demande de l'auteur : pas de navigation, juste « où en est-on ? »). */
+let iciCarte = null;
+function montrerIci() {
+  const p = suiviVu?.p, r = routes.length ? traceDe(choixId) : null;
+  iciCarte?.remove(); iciCarte = null;
+  if (p && carte && r) iciCarte = L.marker(p, { interactive: false, keyboard: false, zIndexOffset: 2000, icon: L.divIcon({ className: 'ici-pt', iconSize: [22, 22] }) }).addTo(carte);
+  $('list').querySelector('.fr .ici-pt')?.remove();
+  const li = p && r && feuilleOuverte ? [...$('list').querySelectorAll('.fr > li')] : [];
+  if (!li.length || li.length !== debuts.length) return;
+  const [ecart, i] = plusProche(r.pts, 0, r.pts.length - 1, p);
+  if (ecart > lance.A_COTE_KM) return;   // hors de ce trajet : seulement sur la carte
+  const cum = cumul(r.pts), km = Math.min(cum[i + 1], cum[i] + dkm(r.pts[i], p)), j = Math.max(0, debuts.findLastIndex((d, k) => k < debuts.length - 1 && cum[d] <= km));
+  const a = cum[debuts[j]], b = cum[debuts[j + 1]];
+  li[j].insertAdjacentHTML('beforeend', `<i class="ici-pt" role="img" aria-label="Position actuelle" style="--f:${(Math.min(1, (km - a) / Math.max(0.01, b - a)) * 100).toFixed(1)}%"></i>`);
+}
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return finSuivi();   // au retour, l'ancienne réponse ne doit pas se lire
   if (!lancee) return;
@@ -732,7 +747,8 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const reprise = revenu && lancee && !enCours() ? `<li class="suivi">${repriseHtml(false)}</li>` : '';
   // Les pastilles, au-dessus et hors de la carte du trajet : on choisit, puis on lit le résultat (3.40.1, demande de l'auteur).
   const reprendre = garderVise();
-  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide, Math.min(...rows.map(x => x.c.eur)))}</li><li class="synth">${synth}</li>` + html + pli + `<li class="bilan-li">${blocBilan()}</li>`;
+  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide, Math.min(...rows.map(x => x.c.eur)))}</li><li class="synth">${synth}</li>` + html;
+  montrerIci() + pli + `<li class="bilan-li">${blocBilan()}</li>`;
   // Écran étroit : dès qu'une étape passe à la ligne, le mot « direction » disparaît partout, le panneau suffit (choix de l'auteur, 3.108.0).
   $('list').querySelector('.fr')?.classList.toggle('court', [...$('list').querySelectorAll('.fr-p')].some(p => p.lastElementChild.offsetTop > p.firstElementChild.offsetTop + 12));
   if (!enCours()) couleurs();   // les couleurs des panneaux, prêtes avant l'appui sur « Maps » (aFaire)
@@ -1044,7 +1060,7 @@ const redessinerNuage = () => { if (nuageArgs) nuage(...nuageArgs); majMethode()
 // Les grandes lignes du trajet choisi : à chaque changement, l'heure, la route à prendre et le panneau à suivre dans sa couleur.
 // Toucher une étape la montre sur la carte ; la toucher encore remontre tout le trajet.
 const SORTIE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21V3M7 15c0-5 4-7 11-7M14 4l4 4-4 4"/></svg>';   // la bretelle qui quitte la route
-let feuilleOuverte = false, detailOuvert = false, etapeVue = null, zones = [], feuilleDe = -1, lues = [];   // `zones` : les bouts du tracé, dans l'ordre des lignes ; `lues` : ce que tous les trajets savent des routes
+let feuilleOuverte = false, detailOuvert = false, etapeVue = null, zones = [], feuilleDe = -1, debuts = [], lues = [];   // `zones` : les bouts du tracé, dans l'ordre des lignes ; `lues` : ce que tous les trajets savent des routes
 const commune = nom => (nom === ICI || parseLatLon(nom) ? null : surDeuxLignes(nom).at(-1).replace(/\s*\([^)]*\)$/, ''));
 /** Les étapes d'un trajet, et ses sorties-rentrées ([{i, nom}]). */
 function etapesDe({ r, c }) {
@@ -1073,6 +1089,7 @@ function feuille({ id, r, c }, mois) {
   const ligne = (h, quoi) => `<span class="fr-l">${h}<i class="fr-pt"></i><span class="fr-p">${quoi}</span></span>`;
   // Les petites routes du départ : un point « Départ », et la première grande route à son heure à elle, si c'est au moins 3 min plus tard.
   const rues = l[0]?.rues, tard = rues && minutesA(r)(rues.i1) >= 3 ? rues : null;
+  debuts = [0, ...(tard ? [tard.i1] : []), ...l.slice(1).map(e => e.i0), pts.length - 1];   // où commence chaque ligne, l'arrivée comprise (montrerIci)
   const etape = (e, j) => {
     const km = e.km - (j || !tard ? 0 : tard.km), total = e.peages.reduce((s, x) => s + x.prix, 0), environ = e.peages.some(x => x.prix >= 1 && x.environ);
     const gestes = geste(e, l[j - 1])
@@ -1419,6 +1436,7 @@ function draw() {
   }
   reperes = [...pompes, ...villes];
   requestAnimationFrame(placerEtapes);
+  montrerIci();
   const A = routes[0].pts[0], B = routes[0].pts.at(-1);
   const [nomA, nomB] = [ends.a.name, ends.b.name].map(surDeuxLignes);
   // On recadre quand de nouveaux trajets élargissent la zone, pas à chaque sélection (pour garder ton zoom).

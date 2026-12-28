@@ -5,12 +5,17 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La position sur le trajet : **3.111.0 (28 décembre 2026)**
+
+- **Un même point bleu** sur la carte et sur le trait de la feuille de route, à la part de l'étape déjà faite (en km). Hors du trajet : sur la carte seulement.
+- **Pas de navigation** (décision de l'auteur, qui écarte le mode route maquetté la veille : étape en gros, sons, écran à part). Maps guide.
+
 ### Maps suit-il le trajet ? **3.110.0 (27 décembre 2026)**
 
 - **Le besoin** : en route, rien ne dit si Maps suit le trajet choisi, d'où l'aller-retour entre deux applis.
 - **Au retour dans l'appli** (en tête des résultats, ou à l'accueil si le téléphone l'a fermée) : « Sur le trajet », la prochaine étape en gros et l'heure d'arrivée ; ou « Hors du trajet », puis « Recalculer d'ici » (un seul geste) ou « Reprendre dans Maps ».
 - **Hors du trajet = plus de 300 m** : une aire ou un parking compte encore comme le trajet ; une route parallèle toute proche aussi.
-- **Limite** : une page cachée ne reçoit plus la position. Pas d'alerte derrière Maps ; l'écran partagé est écarté comme solution (tout le monde ne l'a pas). Suite prévue : un mode route dans l'appli, à l'essai, avec un son court.
+- **Limite** : une page cachée ne reçoit plus la position. Pas d'alerte derrière Maps ; l'écran partagé est écarté comme solution (tout le monde ne l'a pas).
 - **L'arrivée** est le temps prévu qui reste, à partir de maintenant : pas de nouveau trafic sans recalcul.
 
 ### Le trajet lancé dans Maps reste : **3.109.0 (27 décembre 2026)**

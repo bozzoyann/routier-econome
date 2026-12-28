@@ -60,13 +60,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) | Quelques longs trajets, pour voir si la liste sert |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
-| **Mode route dans l'appli, à l'essai** (décision de l'auteur, 27 décembre 2026) : l'appli à l'écran à la place de Maps, la prochaine étape en gros, un point qui avance, les étapes passées repliées, un son court hors du trajet ; stations et pauses ensuite | Première étape faite : « Maps suit-il ? » (3.110.0). Maps reste le guide par défaut |
 | Étapes intermédiaires | Pas demandé pour l'instant |
 
 ## Écarté, ne pas reproposer
 
 | Idée | Raison |
 |---|---|
+| Guidage dans l'appli, mode route (étape en gros, sons) | « On ne refait pas un GPS » (28 décembre 2026) : Maps guide, l'appli montre la position sur la carte et la feuille de route (3.111.0) |
 | Le plus régulier (quotidien) : même arrivée du lundi au vendredi | Quatre trajets, trafic habituel de TomTom : la route la plus rapide en moyenne est aussi la meilleure le pire jour, partout. Aucun conseil ne changerait. Écart entre jours : moins d'une minute à la campagne, jusqu'à 9 min à l'entrée d'une grande ville (26 décembre 2026) |
 | Plus de routes cherchées sur un trajet quotidien (passages de côté) | Neuf trajets, six requêtes chacun, 42 routes nouvelles : un seul gain, 1,40 €/mois. Les réglages de l'appli trouvent déjà le moins cher (26 décembre 2026) |
 | Pressé un cran sous le seuil réglé | Essayé à 1 € toutes les 2 min (3.55.0), retiré (3.58.1) : 13 trajets sur 40 sans aucun détour, contre 5 ; la règle du plus rentable gagne autant (26 décembre 2026) |
