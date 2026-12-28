@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.122.0';
+export const VERSION = '3.123.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2717,11 +2717,11 @@ function refaire(el, h) {
 }
 let ajoute = false, fiche = false, tousVus = false;   // le choix d'un véhicule type, la fiche d'un véhicule, la liste entière
 refaire($('vehtypes'), TYPES.map((t, i) => { const [n, ...c] = t.nom.split(' '); return `<button type="button" class="tuile-v" data-v="${i}">${dessin(t)}<b>${n}</b><small>${c.join(' ').replace(/[()]/g, '')}</small></button>`; }).join('')
-  + `<button type="button" class="tuile-v" data-v="autre"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Autre</b><small>à régler</small></button>`);
+  + `<button type="button" class="tuile-v" data-v="autre"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Créer un véhicule</b><small>sur mesure</small></button>`);
 function majGarage() {
   const vide = !profils.list.length, choisir = vide || ajoute, l = fiche ? [actif()] : tousVus ? profils.list : raccourcis(profils.list, actif().id, profils.recents), reste = profils.list.length - l.length;
   $('garage').classList.toggle('choisir', choisir);
-  $('veh-t').textContent = choisir ? 'Quel véhicule ?' : 'Mon garage';
+  $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche;
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
   if (choisir) return;
@@ -2742,16 +2742,18 @@ $('vehs').addEventListener('click', e => {
   if (e.target.closest('#vehtous')) { tousVus = true; majGarage(); }
 });
 $('vehplus').addEventListener('click', () => { ajoute = !ajoute; majGarage(); });
-// Un véhicule type entre au garage, avec ses chiffres moyens ; « Autre » ouvre tout de suite la fiche.
+// Un modèle entre au garage avec ses chiffres moyens, et sa fiche s'ouvre pour l'ajuster (3.123.0, choix de l'auteur). « Créer un véhicule » part d'une compacte essence ; lui seul demande un nom, donc le clavier.
 $('vehtypes').addEventListener('click', e => {
   const b = e.target.closest('[data-v]'); if (!b) return;
   const autre = b.dataset.v === 'autre', { nom, ...t } = TYPES[autre ? 1 : +b.dataset.v];
   const p = nouveauProfil(nomLibre(autre ? 'Mon véhicule' : nom.replace(/ \(.*/, ''), profils.list.map(x => x.nom)), { ...t, wiz: assistantPour(nom) });
   profils.list.push(p);
-  ajoute = false; fiche = autre;
+  ajoute = false; fiche = true;
   if ($('st').textContent === SANS_VEHICULE) $('st').textContent = '';
   prendreVehicule(p.id);
-  if (autre) $('pnom').select(); else $('vehs').querySelector(`[data-v="${CSS.escape(p.id)}"]`)?.focus({ preventScroll: true });
+  if (autre) return $('pnom').select();
+  $('vehs').querySelector(`[data-v="${CSS.escape(p.id)}"]`)?.focus({ preventScroll: true });
+  defilerDoux(behavior => $('garage').scrollIntoView({ block: 'nearest', behavior }));   // toute la fiche, au-dessus de « Comparer »
 });
 
 // « Voyage pro » : changer de mode recalcule tout de suite les trajets déjà trouvés (sans nouvelle recherche).

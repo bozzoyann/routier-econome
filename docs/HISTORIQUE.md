@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Garage : un modèle, puis sa fiche : **3.123.0 (29 décembre 2026)**
+
+- **« Choisir un modèle, puis l'ajuster »** à la place de « Quel véhicule ? », à la première ouverture comme à l'ajout, et **« Créer un véhicule, sur mesure »** à la place d'« Autre, à régler » (choix de l'auteur parmi trois formulations). Écartés : « de zéro », faux, la fiche part d'une compacte essence ; une phrase entière, deux lignes sur téléphone.
+- **Toucher un modèle ouvre sa fiche** (choix de l'auteur) : avant, il fallait deviner le crayon. Rien d'obligatoire : elle est remplie, « Comparer » reste à portée et la referme.
+- La page défile pour montrer la fiche entière au-dessus de « Comparer », qui cachait la consommation. Le clavier ne s'ouvre pas, sauf pour nommer un véhicule créé.
+
 ### « Étapes » monte le panneau : **3.122.0 (29 décembre 2026)**
 
 - **Toucher « Étapes » monte le panneau sous la plaque** (choix de l'auteur, contre mon conseil : la carte se cache) ; replier les étapes la rend, sauf si le panneau a bougé entre-temps. Téléphone seulement. Toucher une étape redescend le panneau, comme avant, pour la montrer sur la carte.
