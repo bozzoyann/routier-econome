@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
-import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap } from '../etapes.js';
+import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap, villesEtape } from '../etapes.js';
 import { joindre } from '../mixtes.js';
 
 // Manœuvre fictive : longueur en km, noms, indices dans le tracé, panneau éventuel.
@@ -463,4 +463,16 @@ test('même direction : des départementales qui se suivent ne font qu\'une lign
   assert.deepEqual(m.map(x => [x.suite, x.ensuite?.vers]), [['D2', 'Mende'], ['', undefined]]);
   assert.equal(memeCap([e('D1', 'Rodez', { tourne: true }), e('D2', 'Rodez')]).length, 2);
   assert.equal(memeCap([e('D1', null, { bac: 'x' }), e('D2', null)]).length, 2);
+});
+
+test('villesEtape : les plus peuplées, dans l\'ordre, sur départementale seulement (3.120.0)', () => {
+  const pts = Array.from({ length: 101 }, (_, i) => [45, 2 + i * 0.0127]), v = (nom, km, pop, d = 0) => [nom, 45 + d / 111, 2 + km * 0.0127, pop];   // 1 km par point
+  const villes = [v('Un', 20, 50), v('Collée', 24, 10), v('Loin', 50, 900, 6), v('Deux', 60, 80), v('Bout', 99, 99), v('Arrivée', 80, 70)], bourgs = [v('Bourg', 40, 0)], e = { ref: 'D1', i0: 0, i1: 100 };
+  const noms = (e, o = {}) => villesEtape(pts, e, { villes, bourgs, sauf: ['Arrivée', null], ...o }).map(x => x.nom);
+  assert.deepEqual(noms(e), ['Un', 'Bourg', 'Deux']);
+  assert.ok(Math.abs(villesEtape(pts, e, { villes, bourgs })[0].i - 20) <= 1);
+  assert.deepEqual(noms(e, { i0: 30 }), ['Bourg', 'Deux']);
+  assert.deepEqual(noms({ ...e, ref: 'N1' }), []);
+  assert.deepEqual(noms({ ...e, auto: true }), []);
+  assert.equal(noms(e, { villes: [10, 20, 30, 40, 50, 60].map(k => v(`V${k}`, k, k)), bourgs: [] }).join(), 'V30,V40,V50,V60');
 });

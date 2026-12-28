@@ -475,12 +475,13 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
   }).reverse();
 }
 
+const petite = e => !e.auto && !e.bac && !/^[NAE]/.test(e.ref || '');
 /**
  * Une ligne par changement de direction, plus par départementale (3.118.0, demande de l'auteur) : des petites routes qui se suivent vers la même ville
  * n'en font qu'une, « Prendre D1 direction Rodez », puis les autres numéros en gris. Autoroutes et nationales gardent la leur ; une sortie numérotée à guetter aussi.
  */
 export function memeCap(l) {
-  const petite = e => !e.auto && !e.bac && !/^[NAE]/.test(e.ref || ''), out = [];
+  const out = [];
   for (const e of l) {
     const a = out.at(-1);
     if (!a || !petite(a) || !petite(e) || !a.vers || a.tourne || e.tourne && !e.ensuite || a.sortie || simple(a.vers) !== simple(e.vers || '')) { out.push(e); continue; }
@@ -488,4 +489,15 @@ export function memeCap(l) {
     out[out.length - 1] = { ...a, km: a.km + e.km, i1: e.i1, puis, suite: puis.join(', '), ensuite: e.ensuite, tourne: e.tourne, sortie: e.sortie, colle: !e.puis.length, payeAvant: false, peages: [...a.peages, ...e.peages], coupes: [...a.coupes, ...e.coupes] };
   }
   return out;
+}
+
+export const VILLES_ETAPE = 4, VILLES_PAS = 8;   // par étape, et les km entre deux
+/** Les villes et bourgs traversés pendant l'étape `e`, d'un point du tracé à l'autre : [{nom, i}], les plus peuplés, dans l'ordre (3.120.0, choix de l'auteur).
+ *  Sur départementale seulement : ailleurs, la route passe à côté. Ni au ras des deux bouts, ni `sauf` (le départ, l'arrivée). */
+export function villesEtape(pts, e, { i0 = e.i0, bourgs = [], villes = VILLES, sauf = [] } = {}) {
+  if (!petite(e) || e.i1 - i0 < 1) return [];
+  const T = pts.slice(i0, e.i1 + 1), lire = (l, rayon) => villesTraversees(T, { rayon, marge: 3, max: l.length, ecart: 0, detail: true, villes: l }).sort((a, b) => b.pop - a.pop), out = [];
+  for (const v of [...lire(villes, 3), ...lire(bourgs.map(([nom, la, lo], i) => [nom, la, lo, -i]), 2.5)])
+    if (out.length < VILLES_ETAPE && !enSuisse(v.p) && !sauf.some(n => n && simple(n) === simple(v.nom)) && out.every(x => x.nom !== v.nom && Math.abs(x.at - v.at) >= VILLES_PAS)) out.push(v);
+  return out.sort((a, b) => a.at - b.at).map(v => ({ nom: v.nom, i: i0 + plusProche(T, 0, T.length - 1, v.p)[1] }));
 }

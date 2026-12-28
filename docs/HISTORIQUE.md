@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Les villes traversées et leur heure : **3.120.0 (29 décembre 2026)**
+
+- **Sous une départementale, les villes traversées et leur heure** à la place des numéros (choix de l'auteur parmi trois maquettes). Aucune ville : les numéros reviennent. Une nationale ou une sortie prise en fin d'étape garde son « puis ».
+- Quatre au plus par étape, les plus peuplées, espacées d'au moins 8 km. Une ville à moins de 3 km (un bourg à 2,5) compte comme traversée. Pas sur nationale ni autoroute : elles passent à côté.
+- En route, ces heures se décalent du retard, et les villes passées se grisent, comme les étapes.
+- **Pas dans la notification** (demande de l'auteur) : seulement les grandes bifurcations.
+
 ### Les étapes en notification : **3.119.0 (29 décembre 2026)**
 
 - **Maps cache l'appli** : à l'appui sur « Maps », les étapes et leurs heures se posent dans une notification muette, à lire sans quitter Maps. Elle ne suit pas la position : une page cachée ne la reçoit pas.

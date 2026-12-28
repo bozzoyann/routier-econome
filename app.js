@@ -8,7 +8,7 @@ import { villesProches, villesDistinctives, routesDistinctives, nomsTrajets } fr
 import { VILLES } from './villes-data.js';
 import { placerPrix } from './etiquettes.js';
 import { table, repeindre, composantes } from './fond.js';
-import { villesCarte, feuilleRoute, memeCap, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
+import { villesCarte, feuilleRoute, memeCap, villesEtape, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
 import { cleMorceau } from './explore.js';
 import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.119.0';
+export const VERSION = '3.120.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -518,7 +518,7 @@ async function situer() {
 function finSuivi() { if (veille) navigator.geolocation.clearWatch(veille); veille = null; suiviVu = null; montrerIci(); }
 /** La position, un même point sur la carte et sur le trait de la feuille de route (demande de l'auteur : pas de navigation, juste « où en est-on ? »). */
 let iciCarte = null, aMontrer = false;   // `aMontrer` : au retour de Maps, une seule fois, le point vient à l'écran
-let retard = null;   // {pts, j, ms} : le dernier retard lu, pour quel trajet ; gardé quand la position se tait
+let retard = null;   // {pts, j, ms, min : la minute prévue là où l'on est} : le dernier retard lu, pour quel trajet ; gardé quand la position se tait
 function montrerIci() {
   const accueil = !routes.length, p = suiviVu?.p, r = accueil ? null : affiches.find(x => x.id === choixId), pts = accueil ? lancee?.trace : r?.pts;
   iciCarte?.remove(); iciCarte = null;
@@ -550,14 +550,16 @@ function montrerIci() {
     if (ecart > lance.A_COTE_KM) montrer(accueil ? racine : racine.querySelector('.suivi:not([hidden])'), 0);   // hors de ce trajet : le point seulement sur la carte
     else {
       const s = lance.surFeuille(d, cum, Math.min(cum[i + 1], cum[i] + dkm(pts[i], p)));
-      if (s.retard !== null && (accueil || !depart && !mois)) retard = { pts, j: s.j, ms: s.retard };
+      if (s.retard !== null && (accueil || !depart && !mois)) retard = { pts, j: s.j, ms: s.retard, min: (Date.now() - d.depart - s.retard) / 6e4 };
       li[s.j].insertAdjacentHTML('beforeend', `<i class="ici-pt" role="img" aria-label="Position actuelle" style="--f:${(s.f * 100).toFixed(1)}%"></i>`);
       montrer(li[s.j].querySelector('.ici-pt'), 0.45);
     }
   }
   // Les étapes à venir, à l'heure vraie : décalées du retard (ou de l'avance) ; celles déjà faites gardent l'heure prévue, en gris (demande de l'auteur).
   if (retard?.pts !== pts) return;
-  li.forEach((x, k) => { const h = x.querySelector('.fr-h'), faite = k <= retard.j; h.classList.toggle('faite', faite); h.textContent = heureTxt(d.depart + d.min[k] * 6e4 + (faite ? 0 : retard.ms)); });
+  li.forEach((x, k) => { const h = x.querySelector('.fr-h'), faite = k <= retard.j; h.classList.toggle('faite', faite); h.textContent = heureTxt(d.depart + d.min[k] * 6e4 + (faite ? 0 : retard.ms));
+    for (const v of x.querySelectorAll('.fr-vi b')) { const vue = +v.dataset.min <= retard.min; v.parentElement.classList.toggle('faite', vue); v.textContent = heureTxt(d.depart + v.dataset.min * 6e4 + (vue ? 0 : retard.ms)); }
+  });
   if (!accueil) for (const x of racine.querySelectorAll('.tr .duree[data-t]')) x.textContent = `arrivée ${heureTxt(+x.dataset.t + retard.ms)}`;
   const arr = accueil ? null : racine.querySelector('.synth .arr');
   if (arr) arr.textContent = `arrivée ${heureTxt(arriveeDe(r) + retard.ms)}`;
@@ -1168,6 +1170,8 @@ function donneesFeuille({ r, c }, depart) {
   // L'arrêt au plein se lit dans l'étape où il tombe : ses minutes sont dans les heures qui suivent.
   if (r.pause) { const cum = cumul(pts), f = r.km / cum.at(-1), nom = stationPrise(r)?.ville; for (const km of arretsDe(r, c)) { const e = l.findLast(e => cum[e.i0] * f <= km) || l[0]; e.plein = nom && !l.some(x => x.plein) ? `plein à ${nom}` : 'plein'; } }
   const a = minutesPlein(r, c), rues = l[0]?.rues, tard = rues && a(rues.i1) >= 3 ? rues : null, debuts = [0, ...(tard ? [tard.i1] : []), ...l.slice(1).map(e => e.i0), pts.length - 1];
+  // Les villes traversées, à leur heure (3.120.0) ; gardées avec la feuille du trajet lancé.
+  l.forEach((e, j) => { e.villes = villesEtape(pts, e, { i0: j || !tard ? e.i0 : tard.i1, bourgs: lesBourgs || [], sauf: [commune(ends.a.name), commune(ends.b.name)] }).map(v => ({ nom: v.nom, min: +a(v.i).toFixed(4) })); });
   return { l, tard, debuts, min: debuts.map((i, k) => (k < debuts.length - 1 ? +a(i).toFixed(4) : Math.round(r.min))), rythme: lance.rythme(cumul(pts), a), depart: depart === null ? null : aLaMinute(depart), jumeau: !!r.jumeau };
 }
 function feuille(x, mois) {
@@ -1189,15 +1193,18 @@ function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
     const surTrait = `<i class="fr-ic">${jumeau && e.auto ? `<span role="img" aria-label="Limiteur à 110">${PANNEAU(24)}</span>` : ''}${e.coupes.length ? `<span class="fr-ci">${CISEAUX(16)}</span>` : ''}</i>`;
     const km = e.km - (j || !tard ? 0 : tard.km), total = e.peages.reduce((s, x) => s + x.prix, 0), environ = e.peages.some(x => x.prix >= 1 && x.environ);
     const gestes = geste(e, l[j - 1]);
+    // Les villes traversées remplacent les numéros des routes ; sans ville, les numéros (demande de l'auteur).
+    const villes = (e.villes || []).map(v => `<span><b data-min="${v.min}">${depart === null ? '' : heureTxt(depart + v.min * 6e4)}</b>${esc(v.nom)}</span>`).join('');
+    const suite = villes ? (e.suite || '').split(', ').filter(x => /^[NAE]\d|sortie/.test(x)).join(', ') : e.suite;   // une nationale reste une bifurcation
     const enRoute = e.bac ? ['Horaires à vérifier'] : [
       e.entree ? `entrée ${esc(e.entree)}` : '', e.sortie && e.puis.length && !e.colle ? `<b>sortie ${e.sortie.n}</b>` : '',
-      e.suite && !(e.ensuite && !e.puis.length) ? `puis ${esc(e.suite).replace(/sortie \d[\w.]*/g, '<b>$&</b>')}` : '',
+      suite && !(e.ensuite && !e.puis.length) ? `puis ${esc(suite).replace(/sortie \d[\w.]*/g, '<b>$&</b>')}` : '',
       e.ensuite ? `puis ${pan(e.ensuite.vers, e.ensuite.panneau)}` : '',
       e.plein ? `${POMPE} ${esc(e.plein)}, ${pleinMin} min` : '',
       ...e.coupes.map(n => `sortie-rentrée ${esc(n)}`)].filter(Boolean);
     return `<li class="${e.bac ? 'bac' : e.auto ? 'auto' : e.ref ? `r${e.ref[0]}` : ''}">${fige ? '<div class="fr-b">' : `<button type="button" data-etape="${j}" aria-pressed="${etapeVue === j}">`}${ligne(heure(j + decale), gestes)}`
       + `<span class="fr-l fr-r"><span class="fr-km">${total >= 1 || e.bac && total ? `<span class="fr-pe">${environ ? `≈ ${Math.round(total)} €` : fmtEur(total)}</span>` : ''}<span>${Math.max(1, Math.round(km))} km</span></span>${surTrait}`
-      + `<span class="fr-d">${enRoute.map((x, i) => `<span>${x}${i < enRoute.length - 1 ? ',' : ''}</span>`).join(' ')}</span></span>${fige ? '</div>' : '</button>'}</li>`;
+      + `<span class="fr-d">${villes ? `<span class="fr-vi">${villes}</span>` : ''}${enRoute.map((x, i) => `<span>${x}${i < enRoute.length - 1 ? ',' : ''}</span>`).join(' ')}</span></span>${fige ? '</div>' : '</button>'}</li>`;
   };
   return `<ol class="fr" aria-label="Feuille de route">${tard ? `<li class="${tard.refs.length ? `r${tard.refs.at(-1)[0]}` : ''}">${ligne(heure(0), '<b>Départ</b>')}<span class="fr-l fr-r"><span class="fr-km"><span>${Math.max(1, Math.round(tard.km))} km</span></span><i></i><span class="fr-d">${tard.refs.length ? `par ${tard.refs.slice(-3).join(', ')}` : ''}</span></span></li>` : ''}${l.map(etape).join('')}<li class="fin">${ligne(heure(min.length - 1), `${quitte(l.at(-1))}<b>Arrivée</b>`)}</li></ol>${l.some(e => e.panneau && !e.lu) ? '<p class="fr-note"><i class="fr-pan blanc deduit" aria-hidden="true"></i>Direction déduite, le panneau peut différer</p>' : ''}`;
 }
