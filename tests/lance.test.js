@@ -1,7 +1,7 @@
 // Le trajet lancé dans Maps (lance.js) : retenu, repris en route, et remplacé seulement si ça vaut le coup.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { noter, lire, ou, suivre, rythme, surFeuille, horsDe, refaire, aProposer as proposer, refuser, gain, VIE_MS } from '../lance.js';
+import { reperes, noter, lire, ou, suivre, rythme, surFeuille, horsDe, refaire, aProposer as proposer, refuser, gain, VIE_MS } from '../lance.js';
 import { encode } from '../cost.js';
 import { lieuxUrl, routePar } from '../routing.js';
 import { recherche } from '../recherche.js';
@@ -87,4 +87,13 @@ test('la feuille gardée : relue entière, abîmée elle s\'oublie seule ; la li
   assert.equal(surFeuille(d, cum, 60, 0).j, 1); assert.equal(surFeuille(d, cum, 100, 0).j, 1); assert.equal(surFeuille({ ...d, depart: null }, cum, 40).retard, null);
   const x = noter({ r: { pts }, vers, cran: 0, feuille: d }, 0);
   assert.deepEqual(lire(x, 1).feuille, d); assert.equal(lire({ ...x, feuille: { l: 3 } }, 1).feuille, null); assert.equal(lire({ ...x, feuille: undefined }, 1).feuille, null);
+});
+
+test('reperes : une ligne par étape, sans le départ, sept au plus (3.119.0)', () => {
+  const e = (ref, vers, sortie = null) => ({ ref, vers, sortie }), heure = t => `${t / 6e4}`;
+  const d = { l: [e('A1', 'Lyon', { n: '4' }), e('D2', 'Mende')], tard: {}, min: [0, 5, 60, 90], depart: 0 };
+  assert.deepEqual(reperes(d, heure), { corps: '5  A1, Lyon\n60  sortie 4, D2, Mende', arrivee: '90' });
+  assert.equal(reperes({ ...d, tard: null, min: [0, 60, 90] }, heure).corps, '60  sortie 4, D2, Mende');
+  const long = { l: Array.from({ length: 10 }, () => e('D1', 'X')), tard: {}, min: Array(12).fill(1), depart: 0 };
+  assert.equal(reperes(long, heure).corps.split('\n').length, 7);
 });

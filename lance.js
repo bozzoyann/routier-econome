@@ -113,3 +113,11 @@ export function aProposer(lance, autre, refus = [], ecartE = undefined) {
 }
 /** « Garder » : l'autre trajet et son gain, à ne plus proposer. */
 export const refuser = (refus, lance, autre, ecartE = undefined) => [{ ...gain(lance, autre, ecartE), pts: encode(autre.r.pts, 5) }, ...refus].slice(0, REFUS_MAX);
+
+export const REPERES_MAX = 7;   // lignes : au-delà, le téléphone coupe la notification
+/** Les étapes en quelques lignes, pour la notification (3.119.0) : `d` la feuille de route, `heure(ms)` l'heure écrite. Le départ est déjà passé : pas de ligne. */
+export function reperes(d, heure) {
+  const h = k => heure(d.depart + d.min[k] * 6e4), dec = d.tard ? 1 : 0;
+  const l = d.l.map((e, j) => { const s = d.l[j - 1]?.sortie; return j + dec === 0 && d.l.length > 1 ? '' : `${h(j + dec)}  ${[s ? `sortie ${s.n}` : '', e.bac ? 'bac' : e.ref, e.vers].filter(Boolean).join(', ')}`; }).filter(Boolean);
+  return { corps: (l.length > REPERES_MAX ? [...l.slice(0, REPERES_MAX - 1), '…'] : l).join('\n'), arrivee: h(d.min.length - 1) };
+}

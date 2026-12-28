@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.118.0';
+export const VERSION = '3.119.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -451,8 +451,29 @@ function lancer(x) {
   store.set(LKEY, lance.noter({ r: x.r, etapes, vers: ends.b, cran, refus: r === lanceR && lancee ? lancee.refus : [], lien: { sansPeage: m.sansPeage, sansBac: m.sansBac, station: m.station ? m.station.p : null }, feuille: donneesFeuille(x, Date.now()) }));
   lancee = lance.lire(store.get(LKEY)); lanceR = lancee && r;
   majReprise();
+  if (lancee) rappeler(lancee);
   setTimeout(render, 300);   // après l'ouverture du lien : la carte du résultat dit que ce trajet est lancé
 }
+// Maps cache l'appli : les étapes se lisent dans une notification, muette, posée à l'appui (3.119.0). Éteinte d'office, et toujours désactivable (demande de l'auteur).
+const NKEY = 'rr-rappel', NTAG = 'trajet', peutNotifier = 'Notification' in window && 'serviceWorker' in navigator;
+const rappelle = () => peutNotifier && store.get(NKEY) === true && Notification.permission === 'granted';
+async function rappeler(l) {
+  if (!rappelle() || !l.feuille) return;
+  const { corps, arrivee } = lance.reperes(l.feuille, heureTxt);
+  try { (await navigator.serviceWorker.ready).showNotification(`Vers ${nomCourt(l.vers.name)}, arrivée ${arrivee}`, { body: corps, tag: NTAG, silent: true, icon: 'icones/icone-192.png' }); } catch (e) { /* refusée par le téléphone */ }
+}
+async function taireRappel() { if (peutNotifier) try { for (const n of await (await navigator.serviceWorker.getRegistration())?.getNotifications({ tag: NTAG }) || []) n.close(); } catch (e) { /* rien à retirer */ } }
+function majRappel() {
+  $('rappel-l').hidden = !peutNotifier; if (!peutNotifier) return;
+  $('rappel').checked = rappelle();
+  $('rappel-t').textContent = Notification.permission === 'denied' ? 'Bloquées par le navigateur, dans ses réglages du site.' : "À l'appui sur Maps. Sans son.";
+}
+$('rappel').addEventListener('change', async () => {
+  const oui = $('rappel').checked;
+  if (!oui) taireRappel(); else if (Notification.permission === 'default') try { await Notification.requestPermission(); } catch (e) { /* refusée */ }
+  store.set(NKEY, oui && Notification.permission === 'granted');   // refusée : elle ne s'allume pas plus tard toute seule
+  majRappel();
+});
 /** « Recalculer d'ici » (demande de l'auteur : un seul geste) : à l'accueil si le téléphone a fermé l'appli, en tête des résultats au retour de Maps. */
 let revenu = false;
 const CIBLE = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/></svg>';
@@ -2560,6 +2581,7 @@ for (const t of ['error', 'unhandledrejection']) addEventListener(t, e => {
   if (erreurs.includes(ou)) return;   // une fois chacune : une erreur en boucle ne compte pas mille fois
   erreurs.push(ou); compter('erreur', ou);
 });
+majRappel();
 $('stats-l').hidden = !COMPTEUR; $('stats').checked = compteurOuvert(); $('stats').disabled = refusNavigateur;
 $('stats').addEventListener('change', () => store.set(SKEY, $('stats').checked));
 /** Un message prêt à envoyer, par l'appli de son choix : ni compte à créer, ni adresse publiée. */
@@ -3002,7 +3024,7 @@ $('f').addEventListener('input', e => { if (e.target.id === 'from' || e.target.i
 const lieuSu = id => (choix[id] && choix[id].name === $(id).value ? choix[id] : null);
 /** Le trajet lancé, relu au démarrage : le téléphone a pu fermer l'appli pendant que Maps guidait. */
 lancee = lance.lire(store.get(LKEY));
-function oublierLance() { lancee = null; try { localStorage.removeItem(LKEY); } catch (e) { /* stockage indisponible */ } store.ecrit.delete(LKEY); }
+function oublierLance() { lancee = null; taireRappel(); try { localStorage.removeItem(LKEY); } catch (e) { /* stockage indisponible */ } store.ecrit.delete(LKEY); }
 if (!lancee) oublierLance();   // trop vieux
 aMontrer = !!lancee; majReprise(); montrerIci(); situer();
 /** « Ma position » lue il y a plus de cinq minutes : on a pu bouger. */
@@ -3064,13 +3086,13 @@ async function etatCache() {
 $('regl').addEventListener('toggle', () => { if ($('regl').open) etatCache(); });
 $('vidercache').addEventListener('click', async () => {
   const n = await compterGarde();
-  await viderGarde();
+  await viderGarde(); await taireRappel();
   $('cache-etat').textContent = `Cache vidé${n ? ` (${reponses(n)})` : ''}`;
 });
 // Repartir comme à la première visite (3.70.1). Seulement ce qui est à l'appli : d'autres pages partagent l'adresse du site.
 $('toutsuppr').addEventListener('click', async () => {
   if (!confirm('Supprimer véhicules, favoris, réglages et clé TomTom de cet appareil ?')) return;
-  await viderGarde();
+  await viderGarde(); await taireRappel();
   try { for (const k of Object.keys(localStorage)) if (/^(rr|vpt)-/.test(k)) localStorage.removeItem(k); } catch (e) { /* stockage indisponible */ }
   $('f').reset();   // Firefox remettrait les champs à l'identique
   location.replace(location.pathname);

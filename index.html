@@ -137,6 +137,8 @@ function manque() {
 </div>
 </details>
 <label class="ligne-champ">Jours de travail par mois<span class="u court"><input id="jours" type="number" step="any" min="1" max="31" inputmode="numeric" value="20"><span>j</span></span></label>
+<!-- Les étapes dans le volet du téléphone, pendant que Maps guide (3.119.0) : éteint d'office -->
+<label class="chk ligne" id="rappel-l" hidden><input type="checkbox" id="rappel"><span>Étapes en notification<small id="rappel-t"></small></span></label>
 <!-- Mesurer l'usage (3.70.0, mesure.js) : refusable ici -->
 <label class="chk ligne" id="stats-l" hidden><input type="checkbox" id="stats"><span>Statistiques anonymes<small>Ouvertures, recherches, erreurs. Aucun trajet.</small></span></label>
 <button type="button" class="ligne-champ ligne-b" id="signaler"><span>Signaler un problème</span><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 7.5L12 3.5l4 4M6 11H5v9h14v-9h-1"/></svg></button>

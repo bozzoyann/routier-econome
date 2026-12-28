@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Les étapes en notification : **3.119.0 (29 décembre 2026)**
+
+- **Maps cache l'appli** : à l'appui sur « Maps », les étapes et leurs heures se posent dans une notification muette, à lire sans quitter Maps. Elle ne suit pas la position : une page cachée ne la reçoit pas.
+- **Éteinte d'office** (réglage « Étapes en notification »), et toujours désactivable (demande de l'auteur). La décocher retire celle qui est affichée. L'autorisation n'est demandée qu'en cochant, jamais au moment de partir.
+
 ### Une ligne par direction : **3.118.0 (29 décembre 2026)**
 
 - **Des départementales qui se suivent vers la même ville ne font plus qu'une ligne** (demande de l'auteur) : « Prendre D1, direction Rodez », et dessous, en gris, « puis D2, D3, D4 ». En roulant, on suit la ville, pas le numéro. Sur un long trajet par des départementales : sept lignes deviennent deux.
