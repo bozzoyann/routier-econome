@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Des heures dans l'escalier : **3.114.0 (28 décembre 2026)**
+
+- **L'heure d'arrivée remplace la durée** sur chaque ligne (demande de l'auteur) ; l'heure de départ quand c'est l'arrivée qu'on a choisie (« Arriver à »). « Chaque jour », sans heure : la durée reste. L'écart avec la ligne du dessus reste en minutes.
+- **À la minute** : départ et durée s'arrondissent avant de s'ajouter, pour que les écarts tombent juste.
+- **Réparé** : depuis la 3.109.0, le style des cartes « Garder ou Changer » donnait un fond gris aux écarts de la liste.
+
 ### Étapes gardées, heures décalées : **3.113.0 (28 décembre 2026)**
 
 - **Le téléphone ferme l'appli derrière Maps** : la feuille de route est écrite à l'appui sur « Maps », en données (environ 2,5 Ko), et se rouvre à l'accueil avec le point. Rien n'est recalculé.

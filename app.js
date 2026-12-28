@@ -25,7 +25,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.113.0';
+export const VERSION = '3.114.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -516,8 +516,9 @@ function montrerIci() {
   // Les étapes à venir, à l'heure vraie : décalées du retard (ou de l'avance) ; celles déjà faites gardent l'heure prévue, en gris (demande de l'auteur).
   if (retard?.pts !== pts) return;
   li.forEach((x, k) => { const h = x.querySelector('.fr-h'), faite = k <= retard.j; h.classList.toggle('faite', faite); h.textContent = heureTxt(d.depart + d.min[k] * 6e4 + (faite ? 0 : retard.ms)); });
+  if (!accueil) for (const x of racine.querySelectorAll('.tr .duree[data-t]')) x.textContent = `arrivée ${heureTxt(+x.dataset.t + retard.ms)}`;
   const arr = accueil ? null : racine.querySelector('.synth .arr');
-  if (arr) arr.textContent = `arrivée ${heureTxt(departDe(r) + r.min * 6e4 + retard.ms)}`;
+  if (arr) arr.textContent = `arrivée ${heureTxt(arriveeDe(r) + retard.ms)}`;
 }
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return finSuivi();   // au retour, l'ancienne réponse ne doit pas se lire
@@ -665,7 +666,7 @@ function render(dessin = true) {
     const cls = ['tr', best.id === id && !attente ? 'choisi' : '', estDomine ? 'variante' : ''].filter(Boolean).join(' ');
     return `<li class="${cls}" data-i="${id}">
 <div class="corps">
-${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class="point"></span><span class="prix">${prixE(c.eur)}${unMois}</span><span class="duree">${fmtT(r.min)}</span>${face}</div>
+${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class="point"></span><span class="prix">${prixE(c.eur)}${unMois}</span>${heureLigne(r)}${face}</div>
 <div class="refs${r.coupe ? ' coupe' : ''}" aria-label="${esc(nom(x))}">${PICTOS(r, 18)}${r.coupe ? `<span class="coupe-nom">${esc(r.coupe.gares.map(nomCoupe).join(', '))}</span>` : ''}${refs}${via}</div>
 </div>
 </li>`;
@@ -747,7 +748,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <div class="ligne"><span class="prix vide">&nbsp;</span><span class="duree vide">&nbsp;</span></div><div class="vide v-barre"></div>
 <div class="actions">${boutonEtapes(' disabled')}${boutonPlein(null, pleinAttendu(best.r, s))}<button type="button" class="maps" disabled>Maps</button></div>`;
   else synth += `<div class="dist">${estLance ? '<span class="pil pil-rec">Trajet lancé dans Maps</span>' : roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
-<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(best.r.min)}</span>${mois || depart ? '' : `<span class="arr">arrivée ${heureTxt(parti + best.r.min * 6e4)}</span>`}${bouchonsTxt(best.r)}${ecart}</div>${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée ${heureTxt(+depart + best.r.min * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
+<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(best.r.min)}</span>${mois || depart ? '' : `<span class="arr">arrivée ${heureTxt(arriveeDe(best.r))}</span>`}${bouchonsTxt(best.r)}${ecart}</div>${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée ${heureTxt(+depart + best.r.min * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detail(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s))}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${deRetour && feuilleOuverte ? repriseHtml(false, true) : ''}${boutonMaps(best)}</div>` : ''}`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
@@ -1108,7 +1109,7 @@ function donneesFeuille({ r, c }, depart) {
   const l = feuilleRoute({ pts, troncons: o.troncons || r.troncons }, { arrivee: commune(ends.b.name), peages, entrees, coupes, panneaux: couleurs(), lues: lues[1] });
   // Les petites routes du départ : un point « Départ », et la première grande route à son heure à elle, si c'est au moins 3 min plus tard.
   const a = minutesA(r), rues = l[0]?.rues, tard = rues && a(rues.i1) >= 3 ? rues : null, debuts = [0, ...(tard ? [tard.i1] : []), ...l.slice(1).map(e => e.i0), pts.length - 1];
-  return { l, tard, debuts, min: debuts.map(i => +a(i).toFixed(4)), rythme: lance.rythme(cumul(pts), a), depart, jumeau: !!r.jumeau };
+  return { l, tard, debuts, min: debuts.map((i, k) => (k < debuts.length - 1 ? +a(i).toFixed(4) : Math.round(r.min))), rythme: lance.rythme(cumul(pts), a), depart: depart === null ? null : aLaMinute(depart), jumeau: !!r.jumeau };
 }
 function feuille(x, mois) {
   const d = feuilleVue = donneesFeuille(x, departDe(x.r, mois));
@@ -1137,6 +1138,13 @@ function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
       + `<span class="fr-d">${enRoute.map((x, i) => `<span>${x}${i < enRoute.length - 1 ? ',' : ''}</span>`).join(' ')}</span></span>${fige ? '</div>' : '</button>'}</li>`;
   };
   return `<ol class="fr" aria-label="Feuille de route">${tard ? `<li class="${tard.refs.length ? `r${tard.refs.at(-1)[0]}` : ''}">${ligne(heure(0), '<b>Départ</b>')}<span class="fr-l fr-r"><span class="fr-km"><span>${Math.max(1, Math.round(tard.km))} km</span></span><i></i><span class="fr-d">${tard.refs.length ? `par ${tard.refs.slice(-3).join(', ')}` : ''}</span></span></li>` : ''}${l.map(etape).join('')}<li class="fin">${ligne(heure(min.length - 1), `${quitte(l.at(-1))}<b>Arrivée</b>`)}</li></ol>${l.some(e => e.panneau && !e.lu) ? '<p class="fr-note"><i class="fr-pan blanc deduit" aria-hidden="true"></i>Direction déduite, le panneau peut différer</p>' : ''}`;
+}
+/** L'arrivée (ms), à la minute : départ et durée arrondis avant de s'ajouter, pour que les écarts affichés tombent juste. */
+const aLaMinute = t => Math.floor(t / 6e4) * 6e4, arriveeDe = r => aLaMinute(+(depart || parti)) + Math.round(r.min) * 6e4;
+/** Sur une ligne de l'escalier : l'heure d'arrivée, ou celle du départ quand on a choisi l'heure d'arrivée (3.114.0, demande de l'auteur). Trajet quotidien sans heure : la durée. */
+function heureLigne(r) {
+  if (!mois) { const t = arriveeDe(r); return `<span class="duree" data-t="${t}">arrivée ${heureTxt(t)}</span>`; }
+  return `<span class="duree">${arrivee != null && cleTT ? `départ ${hTxt((arrivee - Math.round(r.min) + 1440) % 1440)}` : fmtT(r.min)}</span>`;
 }
 /** Le départ (ms) des heures de passage : l'heure choisie, celle de la recherche, ou au quotidien celle qui fait arriver à l'heure ; null si elle n'est pas connue. */
 function departDe(r, mois) {
