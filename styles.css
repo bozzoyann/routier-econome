@@ -98,6 +98,9 @@ input:focus,select:focus{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(-
 .reprise{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 14px;border:0;border-radius:var(--r-m);background:var(--bleu);color:#fff;font:600 var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .suivi{display:flex;flex-direction:column;gap:10px}.suivi[hidden]{display:none}.suivi:has(.sv-etat){padding:12px;border-radius:var(--r-l);background:var(--surf);box-shadow:var(--ombre)}
 .sv-etat{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:var(--r-m);background:var(--ink);color:var(--surf)}
+.sv-vers{display:flex;align-items:center;justify-content:space-between;padding-left:4px;font-size:var(--t-l)}.sv-vers b{font-weight:600}.sv-vers button{display:grid;place-items:center;width:44px;height:44px;margin:-6px -4px -6px 0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);cursor:pointer}.sv-vers svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+form:has(#reprise .fr) .go{position:static}   /* sinon « Comparer » couvre les boutons de la feuille gardée */
+.sv-b>:only-child{grid-column:1/-1}.suivi:has(.fr){padding:12px;border-radius:var(--r-l);background:var(--surf);box-shadow:var(--ombre)}
 .sv-etat span{display:grid}.sv-etat b{font-weight:600;font-size:var(--t-l);line-height:1.25}.sv-etat small{font-size:var(--t-s)}
 .sv-etat i{flex:none;width:14px;height:14px;border-radius:50%;border:4px solid}
 .sv-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sv-b>*{min-height:52px;padding:6px 8px;border-radius:var(--r-m);text-align:center}.pale:is(.reprise,.maps){background:var(--bleu-pale);color:var(--bleu-txt)}
@@ -344,10 +347,11 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .fr li.bac::before{background:none;border-left:4px dotted var(--mut);width:0;margin-left:4px}
 .ici-pt{width:22px;height:22px;border:4px solid #fff;border-radius:50%;background:var(--bleu);box-shadow:0 0 0 1px var(--bleu),0 0 0 8px color-mix(in srgb,var(--bleu) 28%,transparent)}
 .fr .ici-pt{position:absolute;z-index:3;left:calc(var(--g) + 9px);top:calc(7px + var(--f));pointer-events:none}   /* sur le trait, à la part de l'étape déjà faite */
-.fr button{display:block;width:100%;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
+.fr :is(button,.fr-b){display:block;width:100%;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .fr button[aria-pressed=true]{background:var(--bleu-pale)}
 .fr-l{display:grid;grid-template-columns:var(--g) 22px minmax(0,1fr);gap:0 9px;align-items:center;min-height:36px}.fr-r{min-height:34px}
 .fr-h{font:700 var(--t-l)/1 var(--chiffres);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.fr-h.faite{font-weight:500;color:var(--mut)}
 .fr-pt{position:relative;z-index:2;width:22px;height:22px;border-radius:50%;background:var(--surf);border:6px solid var(--ink)}
 .fr-p{display:flex;flex-wrap:wrap;align-items:center;gap:2px 7px}.fr-p b{font-weight:600}.fr-p svg{display:block}.fr-dir{font-size:var(--t-s);color:var(--mut)}
 .fr-p .c{min-width:50px;padding:5px;font-size:var(--t-s);line-height:1.2;text-align:center;border-radius:var(--r-s)}

@@ -15,17 +15,18 @@ const MEME_KM = 0.5, PRES_KM = 0.1, SUIVI_KM = 1, ESSAIS = 6, REFUS_MAX = 5;
 const fin = pts => pts.at(-1), lieu = p => ({ lat: p[0], lon: p[1] });
 
 /** Ce qu'on écrit à l'appui sur « Maps » : `r` le trajet, `etapes` celles du lien, `vers` la destination, `refus` ceux déjà refusés. */
-// `lien` : le reste du lien Maps (sans péage, sans bac, station du plein).
-export const noter = ({ r, etapes = [], vers, cran, refus = [], lien = {} }, t = Date.now()) => ({
+// `lien` : le reste du lien Maps (sans péage, sans bac, station du plein) ; `feuille` : sa feuille de route (app.js donneesFeuille), à rouvrir sans rien recalculer.
+export const noter = ({ r, etapes = [], vers, cran, refus = [], lien = {}, feuille = null }, t = Date.now()) => ({
   t, vers: { name: vers.name, lat: vers.lat, lon: vers.lon }, cran, pts: encode(r.pts, 5), etapes: etapes.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]),
-  jumeau: !!r.jumeau, coupe: r.coupe ? r.coupe.gares.map(g => g.nom) : [], refus, lien
+  jumeau: !!r.jumeau, coupe: r.coupe ? r.coupe.gares.map(g => g.nom) : [], refus, lien, feuille
 });
+const feuilleLue = (d, n) => (d && Array.isArray(d.l) && Array.isArray(d.debuts) && d.debuts.length > 1 && d.debuts.every(i => i >= 0 && i < n) && Array.isArray(d.min) && d.min.length === d.debuts.length && Array.isArray(d.rythme) ? d : null);
 /** Le trajet lu dans le navigateur, ou null : abîmé, ou trop vieux. */
 export function lire(x, t = Date.now()) {
   try {
     if (!x || !(t - x.t < VIE_MS) || typeof x.vers.name !== 'string' || !isFinite(x.vers.lat) || !isFinite(x.vers.lon)) return null;
     const pts = decode(x.pts, 5);
-    return pts.length > 1 && Array.isArray(x.etapes) && Array.isArray(x.refus) && !!x.lien && Array.isArray(x.coupe) ? { ...x, trace: pts } : null;
+    return pts.length > 1 && Array.isArray(x.etapes) && Array.isArray(x.refus) && !!x.lien && Array.isArray(x.coupe) ? { ...x, trace: pts, feuille: feuilleLue(x.feuille, pts.length) } : null;
   } catch (e) { return null; }
 }
 
@@ -53,6 +54,21 @@ export function suivre(l, ici) {
   if (dkm(p, fin(T)) < A_COTE_KM || (ecart <= A_COTE_KM && total - fait < A_COTE_KM)) return { etat: 'arrive', ecart };
   const passages = [...l.etapes, ...(l.lien.station ? [l.lien.station] : [])].map(q => [au(q), q]).filter(x => x[0] > fait + 1).sort((x, y) => x[0] - y[0]).map(x => x[1]);
   return { etat: ecart > A_COTE_KM ? 'hors' : 'route', ecart, passages };
+}
+
+export const RYTHME_KM = 2;
+/** Les minutes prévues tous les 2 km, et à l'arrivée : `cum` les km du tracé, `min` la minute à chaque point. Une étape de 75 km ne se roule pas à une vitesse constante. */
+export function rythme(cum, min) {
+  const out = []; let i = 0;
+  for (let km = 0; km < cum.at(-1); km += RYTHME_KM) { while (i < cum.length - 1 && cum[i + 1] <= km) i++; const f = i < cum.length - 1 ? (km - cum[i]) / Math.max(1e-6, cum[i + 1] - cum[i]) : 0; out.push(+(min(i) + ((min(i + 1) ?? min(i)) - min(i)) * f).toFixed(2)); }
+  return [...out, +min(cum.length - 1).toFixed(2)];
+}
+/** Où l'on en est sur la feuille `d` ({debuts, min, rythme, depart}), à `km` du départ : {j : la ligne, f : la part de l'étape faite, retard : ms sur le prévu, ou null sans heure de départ}. */
+export function surFeuille(d, cum, km, t = Date.now()) {
+  const n = d.debuts.length, j = Math.max(0, d.debuts.findLastIndex((i, k) => k < n - 1 && cum[i] <= km)), a = cum[d.debuts[j]], b = cum[d.debuts[j + 1]];
+  const k = Math.min(d.rythme.length - 2, Math.floor(km / RYTHME_KM)), pas = Math.max(1e-6, Math.min(RYTHME_KM, cum.at(-1) - k * RYTHME_KM));
+  const min = d.rythme[k] + (d.rythme[k + 1] - d.rythme[k]) * Math.min(1, (km - k * RYTHME_KM) / pas);
+  return { j, f: Math.min(1, Math.max(0, (km - a) / Math.max(0.01, b - a))), retard: d.depart === null ? null : t - d.depart - min * 6e4 };
 }
 
 /** Km de `pts` à plus de 100 m de `autre`, et le milieu du plus long morceau. Les deux bouts comptent : la prochaine sortie est parfois

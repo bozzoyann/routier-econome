@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Étapes gardées, heures décalées : **3.113.0 (28 décembre 2026)**
+
+- **Le téléphone ferme l'appli derrière Maps** : la feuille de route est écrite à l'appui sur « Maps », en données (environ 2,5 Ko), et se rouvre à l'accueil avec le point. Rien n'est recalculé.
+- **Heures décalées du retard** (demandes de l'auteur) : heure vraie moins minute prévue à ce km. Le temps prévu est gardé tous les 2 km : une étape de 75 km ne se roule pas à vitesse constante. Étapes faites : heure prévue, en gris.
+- **Pas une nouvelle estimation du trafic** : seulement le retard déjà pris. Les bouchons à venir demandent « Recalculer d'ici ».
+- **Sans position**, pas de bouton « Maps » à l'accueil : le lien ferait repasser par les étapes déjà faites.
+
 ### Au retour de Maps, les étapes : **3.112.0 (28 décembre 2026)**
 
 - **La feuille de route s'ouvre** et vient à l'écran, le point bleu au milieu (choix de l'auteur). « Recalculer d'ici » est à côté de « Maps », juste dessous.

@@ -1,7 +1,7 @@
 // Le trajet lancé dans Maps (lance.js) : retenu, repris en route, et remplacé seulement si ça vaut le coup.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { noter, lire, ou, suivre, horsDe, refaire, aProposer as proposer, refuser, gain, VIE_MS } from '../lance.js';
+import { noter, lire, ou, suivre, rythme, surFeuille, horsDe, refaire, aProposer as proposer, refuser, gain, VIE_MS } from '../lance.js';
 import { encode } from '../cost.js';
 import { lieuxUrl, routePar } from '../routing.js';
 import { recherche } from '../recherche.js';
@@ -75,4 +75,16 @@ test('Maps suit-il le trajet ? sur la route, à côté, arrivé', () => {
   const h = suivre(l, { lat: 45.02, lon: 1 });
   assert.equal(h.etat, 'hors'); assert.ok(Math.abs(h.ecart - 2.2) < 0.1); assert.equal(h.passages.length, 2);
   assert.equal(suivre(l, { lat: 45, lon: 2.999 }).etat, 'arrive');
+});
+
+test('la feuille gardée : relue entière, abîmée elle s\'oublie seule ; la ligne, la part faite et le retard', () => {
+  // 100 km : 50 km/h sur les 20 premiers, 120 km/h ensuite.
+  const cum = Array.from({ length: 101 }, (_, i) => i), min = i => (i <= 20 ? i * 1.2 : 24 + (i - 20) / 2), debuts = [0, 60, 100];
+  const d = { l: [{}, {}], debuts, min: debuts.map(min), rythme: rythme(cum, min), depart: 0 };
+  assert.equal(d.rythme.length, 51); assert.equal(d.rythme.at(-1), 64);
+  const s = surFeuille(d, cum, 40, 44 * 6e4);   // prévu à 34 min : 10 min de retard
+  assert.equal(s.j, 0); assert.ok(Math.abs(s.f - 2 / 3) < 1e-9); assert.ok(Math.abs(s.retard / 6e4 - 10) < 0.05);
+  assert.equal(surFeuille(d, cum, 60, 0).j, 1); assert.equal(surFeuille(d, cum, 100, 0).j, 1); assert.equal(surFeuille({ ...d, depart: null }, cum, 40).retard, null);
+  const x = noter({ r: { pts }, vers, cran: 0, feuille: d }, 0);
+  assert.deepEqual(lire(x, 1).feuille, d); assert.equal(lire({ ...x, feuille: { l: 3 } }, 1).feuille, null); assert.equal(lire({ ...x, feuille: undefined }, 1).feuille, null);
 });
