@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
 import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap, villesEtape } from '../etapes.js';
 import { joindre } from '../mixtes.js';
+import { reseau, transitsTrajet } from '../tickets.js';
 
 // Manœuvre fictive : longueur en km, noms, indices dans le tracé, panneau éventuel.
 const m = (length, names, b, e, extra = {}) => ({ length, street_names: names, begin_shape_index: b, end_shape_index: e, ...extra });
@@ -267,6 +268,15 @@ test('peagesPlaces : chaque péage à sa place, le total juste', () => {
   assert.equal(peagesPlaces(r, { classe: 2, toll: 42, facteur: 1.5 }).peages.reduce((s, p) => s + p.prix, 0), 42);
   const f = feuilleRoute(r, { peages, villes: [] });
   assert.deepEqual(f.map(e => e.peages.map(p => p.prix)), [[], [21], [], [6, 4]]);
+});
+
+test('peagesPlaces : un ticket sans billet, payé au portique d\'avant (A79, 3.120.2)', () => {
+  const G = [['O', 'A79', 46, 3, 'B'], ['E', 'A79', 46, 3.1, 'B']], res = reseau(G, [[], []], [[0, 4, 7], [1, 11, 17]], [], [['P A79', 0, 1, 12, 20]]);
+  const tickets = transitsTrajet([{ troncons: [0], billets: [['O', 'O', 0.4, 0.7]], p1: 0.4, p2: 0.7 }, { troncons: [1], billets: [['E', 'E', 1.1, 1.7]], p1: 1.1, p2: 1.7 }], res);
+  assert.deepEqual(tickets[1].billets, []);
+  const r = { ...trajet([['A79', 20], ['A79', 5]]), peages: [{ km: 20, i0: 0, i1: 4 }, { km: 5, i0: 4, i1: 5 }], tickets }, { peages, entrees } = peagesPlaces(r, { toll: 1.2, gares: res.gares });
+  assert.deepEqual(peages, [{ i: 4, texte: 'Péage à P', prix: 1.2, environ: false }], 'payé une fois, et rien au tarif moyen');
+  assert.deepEqual(entrees, []);
 });
 
 test('feuilleRoute : le péage avant les routes qui le suivent (3.75.1)', () => {

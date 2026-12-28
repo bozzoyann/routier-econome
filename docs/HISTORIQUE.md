@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### « Échec du calcul » par l'A79 : **3.120.2 (29 décembre 2026)**
+
+- **La recherche s'arrêtait en route**, volet « Étapes » ouvert, dès que le trajet affiché prenait l'A79 vers l'est (capture de l'auteur) ; volet fermé, toucher « Étapes » ne faisait rien.
+- **Cause** : l'autoroute se paie à des portiques, et le prix « Transit » réunit deux portiques en un seul billet (3.23.0). Quand la carte coupe le péage entre les deux, le second tronçon reste avec un ticket sans aucun billet : la feuille de route lisait le premier billet sans vérifier.
+- **Prix justes avant comme après** : seul l'affichage plantait. Reproduit dans le navigateur, avant et après ; un test garde le cas.
+- Le volet reste ouvert d'une recherche à l'autre : une erreur de la feuille de route arrête alors tout le calcul. Pas changé.
+
 ### Relecture sur dix trajets : **3.120.1 (29 décembre 2026)**
 
 - **Une ville homonyme n'est plus une direction** : le panneau d'une sortie nommait un hameau, pris pour une ville à 137 km. Sur 25 km et plus, hors autoroute, une ville à plus de 100 km de la route est écartée, sauf les grandes villes annoncées de loin.
