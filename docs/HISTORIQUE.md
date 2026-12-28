@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Garage vide : le véhicule d'abord : **3.123.1 (29 décembre 2026)**
+
+- **« Comparer » n'apparaît qu'avec un véhicule** (choix de l'auteur) : à la première ouverture, il ne pouvait rien calculer et cachait à moitié « Créer un véhicule ». Pareil pour l'onglet Station.
+- **« Électrique, en prototypage »** à la place d'« essai » (choix de l'auteur), sur la tuile seulement : le nom gardé dans les garages ne change pas.
+
 ### Garage : un modèle, puis sa fiche : **3.123.0 (29 décembre 2026)**
 
 - **« Choisir un modèle, puis l'ajuster »** à la place de « Quel véhicule ? », à la première ouverture comme à l'ajout, et **« Créer un véhicule, sur mesure »** à la place d'« Autre, à régler » (choix de l'auteur parmi trois formulations). Écartés : « de zéro », faux, la fiche part d'une compacte essence ; une phrase entière, deux lignes sur téléphone.

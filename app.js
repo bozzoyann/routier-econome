@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.123.0';
+export const VERSION = '3.123.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2716,13 +2716,15 @@ function refaire(el, h) {
   if (cle) el.querySelector(`[data-${d}="${CSS.escape(cle)}"]`)?.focus();
 }
 let ajoute = false, fiche = false, tousVus = false;   // le choix d'un véhicule type, la fiche d'un véhicule, la liste entière
-refaire($('vehtypes'), TYPES.map((t, i) => { const [n, ...c] = t.nom.split(' '); return `<button type="button" class="tuile-v" data-v="${i}">${dessin(t)}<b>${n}</b><small>${c.join(' ').replace(/[()]/g, '')}</small></button>`; }).join('')
+// « Électrique (essai) » reste le nom gardé dans les garages (cost.js majProfilsTypes) : seule la tuile dit « en prototypage » (3.123.1, choix de l'auteur).
+refaire($('vehtypes'), TYPES.map((t, i) => { const [n, ...c] = t.nom.split(' '); return `<button type="button" class="tuile-v" data-v="${i}">${dessin(t)}<b>${n}</b><small>${t.carbu === ELEC ? 'en prototypage' : c.join(' ')}</small></button>`; }).join('')
   + `<button type="button" class="tuile-v" data-v="autre"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Créer un véhicule</b><small>sur mesure</small></button>`);
 function majGarage() {
   const vide = !profils.list.length, choisir = vide || ajoute, l = fiche ? [actif()] : tousVus ? profils.list : raccourcis(profils.list, actif().id, profils.recents), reste = profils.list.length - l.length;
   $('garage').classList.toggle('choisir', choisir);
   $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche;
+  $('go').hidden = vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
   if (choisir) return;
   refaire($('vehs'), l.map(p => `<div class="rang"><button type="button" class="tuile-v" data-v="${esc(p.id)}" aria-pressed="${p === actif()}">${dessin(p)}<span><b>${esc(p.nom)}</b><small>${nb1(consoMoyenne(p))} ${unite(p.carbu)}/100 · usure ${String(versChamp('usure', p.usure ?? DEF.usure)).replace('.', ',')} €/100</small></span></button>`
