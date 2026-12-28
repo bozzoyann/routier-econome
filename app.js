@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.121.1';
+export const VERSION = '3.122.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -738,6 +738,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   // Le détail du coût, sous la barre des dépenses : un toucher sur elle l'ouvre (3.86.0 ; avant, sur chaque ligne de l'escalier). Un relevé, sans
   // phrase (3.88.0) : le nom à gauche, la valeur et son unité à droite. Seulement ce qui explique : les montants, le total et les couleurs sont dans la barre.
   // Au quotidien, tout y est pour un trajet : des litres du mois à côté des km d'un trajet ne se comparaient pas (3.89.1).
+  const detailSur = x => { try { return detail(x); } catch (e) { reportError(e); return '<p class="hint">Détail indisponible pour ce trajet.</p>'; } };   // comme la feuille de route : il ne coule pas la recherche (3.122.0)
   const detail = ({ r }) => {
     const c = cost(r, s);
     const km = v => `${Math.round(v)} km`, seg = r.peages || [], classe = c.classe;
@@ -795,7 +796,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <div class="actions">${boutonEtapes(' disabled')}${boutonPlein(null, pleinAttendu(best.r, s))}<button type="button" class="maps" disabled>Maps</button></div>`;
   else synth += `<div class="dist">${estLance ? '<span class="pil pil-rec">Trajet lancé dans Maps</span>' : roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
 <div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(best.r.min)}</span>${mois || depart ? '' : `<span class="arr">arrivée ${heureTxt(arriveeDe(best.r))}</span>`}${best.r.pause ? '' : bouchonsTxt(best.r)}${ecart}</div>${best.r.pause ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()} et` : 'dont'} ${best.r.pause} min de plein</div>` : ''}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée ${heureTxt(+depart + best.r.min * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
-<button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detail(best) : ''}${ticket}
+<button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detailSur(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s), best.r.pause / pleinMin)}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${deRetour && feuilleOuverte ? repriseHtml(false, true) : ''}${boutonMaps(best)}</div>` : ''}<div class="suit" data-suit="${best.r.id}" role="status">${suitHtml(best, rapide.r)}</div>`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
   if (!attente) synth += fixesTxt(best.r, rows);
@@ -2851,7 +2852,10 @@ $('list').addEventListener('click', e => {
   if (etapeVue !== null) voirEtape(etapeVue);   // repliée : tout le trajet
   if (feuilleOuverte) compter('feuille de route');
   render(); $(b.id).focus({ preventScroll: true });
-  montrerCadre(`#${b.id}`, ouvrir);
+  // Téléphone : « Étapes » monte le panneau pour lire la feuille, et rend la carte une fois repliée (3.122.0, choix de l'auteur), sauf si on l'a bougé entre-temps.
+  const avant = volet();
+  if (!cout && !ecranLarge()) { if (ouvrir && avant === 1) { poserVolet(2); monteEtapes = true; } else if (!ouvrir && monteEtapes) poserVolet(1); }
+  setTimeout(() => montrerCadre(`#${b.id}`, ouvrir), volet() === avant ? 0 : 280);   // une fois le panneau arrivé
 });
 /** Là où défiler pour voir le bas de la carte du résultat (Maps), sans jamais cacher `debut` : trop longue, elle se lit depuis là (3.88.0). */
 function versCadre(debut) {
@@ -2869,10 +2873,12 @@ $('list').addEventListener('keydown', choisirDansNuage);
 // Téléphone et pliant fermé : le panneau a trois hauteurs (3.39.0) : rangé (0 : la carte prend l'écran), à mi-hauteur (1),
 // monté sous la plaque (2 : la carte passe dessous, sans bouger). Une hauteur de plus ou de moins : par les deux
 // flèches de la poignée (3.121.0, demande de l'auteur), ou en la glissant. La toucher entre les flèches ne fait plus rien (3.121.1).
+let monteEtapes = false;   // monté par « Étapes », et pas bougé depuis
 const volet = () => (document.body.classList.contains('carte-pleine') ? 0 : document.body.classList.contains('volet-haut') ? 2 : 1);
 function poserVolet(n) {
   const avant = volet(), c = document.body.classList;
   if (n === avant) return;
+  monteEtapes = false;
   c.toggle('remonte', avant === 0);   // la carte rapetisse après le panneau (styles.css)
   c.toggle('carte-pleine', n === 0); c.toggle('volet-haut', n === 2);
   clearTimeout(poserVolet.t); poserVolet.t = setTimeout(() => c.remove('remonte'), 300);

@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### « Étapes » monte le panneau : **3.122.0 (29 décembre 2026)**
+
+- **Toucher « Étapes » monte le panneau sous la plaque** (choix de l'auteur, contre mon conseil : la carte se cache) ; replier les étapes la rend, sauf si le panneau a bougé entre-temps. Téléphone seulement. Toucher une étape redescend le panneau, comme avant, pour la montrer sur la carte.
+- **Mi-hauteur à chaque recherche** : gardé (choix de l'auteur), même avec les étapes restées ouvertes.
+- **Le détail du coût ne coule plus la recherche** non plus s'il plante : « Détail indisponible pour ce trajet » (oublié en 3.121.0, même règle que la feuille de route).
+- **Flèches** : un cran plus petites (31 px au lieu de 40), « un poil grosses ».
+
 ### Flèches plus grosses, prix dans sa case : **3.121.1 (29 décembre 2026)**
 
 - **Flèches du panneau** (choix de l'auteur) : plus grosses, même gris ; la barre entre elles est retirée. Glisser la poignée marche toujours ; la toucher entre les flèches ne fait plus rien, puisque rien ne s'y voit.

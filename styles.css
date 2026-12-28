@@ -275,7 +275,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
   body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;gap:56px;height:44px;margin:0 -16px;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);touch-action:none;transition:top .25s ease}
   /* Deux flèches : monter, descendre (3.121.0) ; pâle quand le panneau est déjà au bout. Sans barre entre elles (3.121.1, choix de l'auteur) */
   .poignee button{display:flex;justify-content:center;align-items:center;width:104px;height:44px;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);cursor:pointer;touch-action:none}
-  .poignee .pic{width:40px;height:40px;stroke-width:1.8}
+  .poignee .pic{width:31px;height:31px;stroke-width:1.9}
   .poignee button:active{background:var(--champ)}
   .poignee [aria-disabled=true]{opacity:.3;cursor:default}
   body.carte-pleine{--haut-carte:calc(100dvh - var(--bande));overflow:hidden}

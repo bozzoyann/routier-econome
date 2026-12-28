@@ -5,7 +5,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Principes tenus (décisions de l'auteur)
 
-- **Le trajet se voit toujours sur une carte** ; seul un geste sur la poignée fait passer le panneau par-dessus (22 décembre 2026).
+- **Le trajet se voit toujours sur une carte** ; seuls la poignée et « Étapes » font passer le panneau par-dessus (22 et 29 décembre 2026) ; il revient à mi-hauteur à chaque recherche.
 - **Un écart dans la liste se lit face à la ligne du dessus**, jamais face au plus rapide ; celui de la synthèse et des pastilles, face au plus rapide (22 décembre 2026).
 - **La carte ne montre que les trajets des quatre pastilles**, chacun dans sa couleur, sans prix, et le trajet choisi ; les autres sont sur le graphique (22 décembre 2026). Le trajet choisi y nomme ses villes, chacune avec sa route dans la couleur du panneau (25 décembre 2026).
 - **Chercher un maximum de pistes, ne proposer que celles en lice** : ce qui est battu de loin, en temps et en prix, sort du classement (23 décembre 2026), mais **reste en point gris sur le graphique**, pour montrer que l'appli a essayé. La carte, elle, n'en montre rien (26 décembre 2026).
