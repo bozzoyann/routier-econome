@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Au retour de Maps, les étapes : **3.112.0 (28 décembre 2026)**
+
+- **La feuille de route s'ouvre** et vient à l'écran, le point bleu au milieu (choix de l'auteur). « Recalculer d'ici » est à côté de « Maps », juste dessous.
+- **Le bloc « Sur le trajet » est retiré** (prochaine étape en gros, arrivée ; 3.110.0) : il répétait le point. « Hors du trajet » reste, et « Recalculer d'ici » aussi.
+
 ### La position sur le trajet : **3.111.0 (28 décembre 2026)**
 
 - **Un même point bleu** sur la carte et sur le trait de la feuille de route, à la part de l'étape déjà faite (en km). Hors du trajet : sur la carte seulement.

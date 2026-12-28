@@ -15,17 +15,17 @@ const MEME_KM = 0.5, PRES_KM = 0.1, SUIVI_KM = 1, ESSAIS = 6, REFUS_MAX = 5;
 const fin = pts => pts.at(-1), lieu = p => ({ lat: p[0], lon: p[1] });
 
 /** Ce qu'on écrit à l'appui sur « Maps » : `r` le trajet, `etapes` celles du lien, `vers` la destination, `refus` ceux déjà refusés. */
-// `pas` : ce qu'il y a à faire en route, l'arrivée comprise, [{km, min, …}] depuis le départ ; `lien` : le reste du lien Maps (sans péage, sans bac, station du plein).
-export const noter = ({ r, etapes = [], vers, cran, refus = [], pas = [], lien = {} }, t = Date.now()) => ({
+// `lien` : le reste du lien Maps (sans péage, sans bac, station du plein).
+export const noter = ({ r, etapes = [], vers, cran, refus = [], lien = {} }, t = Date.now()) => ({
   t, vers: { name: vers.name, lat: vers.lat, lon: vers.lon }, cran, pts: encode(r.pts, 5), etapes: etapes.map(p => [+p[0].toFixed(5), +p[1].toFixed(5)]),
-  jumeau: !!r.jumeau, coupe: r.coupe ? r.coupe.gares.map(g => g.nom) : [], refus, pas, lien
+  jumeau: !!r.jumeau, coupe: r.coupe ? r.coupe.gares.map(g => g.nom) : [], refus, lien
 });
 /** Le trajet lu dans le navigateur, ou null : abîmé, ou trop vieux. */
 export function lire(x, t = Date.now()) {
   try {
     if (!x || !(t - x.t < VIE_MS) || typeof x.vers.name !== 'string' || !isFinite(x.vers.lat) || !isFinite(x.vers.lon)) return null;
     const pts = decode(x.pts, 5);
-    return pts.length > 1 && Array.isArray(x.etapes) && Array.isArray(x.refus) && Array.isArray(x.pas) && !!x.lien && Array.isArray(x.coupe) ? { ...x, trace: pts } : null;
+    return pts.length > 1 && Array.isArray(x.etapes) && Array.isArray(x.refus) && !!x.lien && Array.isArray(x.coupe) ? { ...x, trace: pts } : null;
   } catch (e) { return null; }
 }
 
@@ -46,18 +46,13 @@ export function ou(l, ici, vers) {
 }
 
 export const A_COTE_KM = 0.3;      // une aire, un parking : encore sur le trajet
-/** Maps suit-il le trajet ? `ici` : {lat, lon}. {etat: 'route' | 'hors' | 'arrive', ecart : km jusqu'à la route, fait : km parcourus, prochain :
- *  l'étape suivante et `dans` combien de km, arrivee : ms, passages : les étapes du lien encore devant}. */
-export function suivre(l, ici, t = Date.now()) {
+/** Maps suit-il le trajet ? `ici` : {lat, lon}. {etat: 'route' | 'hors' | 'arrive', ecart : km jusqu'à la route, passages : les étapes du lien encore devant}. */
+export function suivre(l, ici) {
   const T = l.trace, cum = l.cum ||= cumul(T), p = [ici.lat, ici.lon], [ecart, i] = plusProche(T, 0, T.length - 1, p);
   const fait = Math.min(cum[i + 1], cum[i] + dkm(T[i], p)), total = cum.at(-1), au = q => cum[plusProche(T, 0, T.length - 1, q)[1]];
-  if (dkm(p, fin(T)) < A_COTE_KM || (ecart <= A_COTE_KM && total - fait < A_COTE_KM)) return { etat: 'arrive', ecart, fait };
+  if (dkm(p, fin(T)) < A_COTE_KM || (ecart <= A_COTE_KM && total - fait < A_COTE_KM)) return { etat: 'arrive', ecart };
   const passages = [...l.etapes, ...(l.lien.station ? [l.lien.station] : [])].map(q => [au(q), q]).filter(x => x[0] > fait + 1).sort((x, y) => x[0] - y[0]).map(x => x[1]);
-  if (ecart > A_COTE_KM) return { etat: 'hors', ecart, fait, passages };
-  const pas = l.pas, k = pas.findIndex(x => x.km > fait + 0.1), b = pas[k], a = pas[k - 1] || { km: 0, min: 0 };
-  // L'heure à ces km, entre les deux étapes qui l'entourent : le reste du temps prévu, à partir de maintenant.
-  const min = b ? a.min + (b.min - a.min) * Math.max(0, fait - a.km) / Math.max(0.001, b.km - a.km) : null;
-  return { etat: 'route', ecart, fait, passages, prochain: b ? { ...b, dans: b.km - fait } : null, arrivee: b ? t + (pas.at(-1).min - min) * 6e4 : null };
+  return { etat: ecart > A_COTE_KM ? 'hors' : 'route', ecart, passages };
 }
 
 /** Km de `pts` à plus de 100 m de `autre`, et le milieu du plus long morceau. Les deux bouts comptent : la prochaine sortie est parfois

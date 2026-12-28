@@ -97,11 +97,10 @@ input:focus,select:focus{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(-
 .trajets{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .reprise{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 14px;border:0;border-radius:var(--r-m);background:var(--bleu);color:#fff;font:600 var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .suivi{display:flex;flex-direction:column;gap:10px}.suivi[hidden]{display:none}.suivi:has(.sv-etat){padding:12px;border-radius:var(--r-l);background:var(--surf);box-shadow:var(--ombre)}
-.sv-etat{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt)}.sv-etat.hors{background:var(--ink);color:var(--surf)}
+.sv-etat{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:var(--r-m);background:var(--ink);color:var(--surf)}
 .sv-etat span{display:grid}.sv-etat b{font-weight:600;font-size:var(--t-l);line-height:1.25}.sv-etat small{font-size:var(--t-s)}
-.sv-etat i{flex:none;width:18px;height:18px;border-radius:50%;background:currentColor;box-shadow:0 0 0 5px color-mix(in srgb,currentColor 25%,transparent)}.sv-etat.hors i{background:none;border:4px solid;box-shadow:none;width:14px;height:14px}
-.sv-n{display:grid;gap:6px;padding:2px 4px}.sv-n>small{font-size:var(--t-s);color:var(--mut)}.sv-km{font:700 var(--t-xxl)/1 var(--chiffres);font-variant-numeric:tabular-nums}
-.sv-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sv-b>*{min-height:52px;padding:6px 8px;border-radius:var(--r-m);text-align:center}.suivi .pale{background:var(--bleu-pale);color:var(--bleu-txt)}
+.sv-etat i{flex:none;width:14px;height:14px;border-radius:50%;border:4px solid}
+.sv-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sv-b>*{min-height:52px;padding:6px 8px;border-radius:var(--r-m);text-align:center}.pale:is(.reprise,.maps){background:var(--bleu-pale);color:var(--bleu-txt)}
 .reprise span{display:grid}.reprise small{font-size:var(--t-xs);font-weight:500}.reprise .pic{color:inherit}
 .tuile-t{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 10px;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);font:500 var(--t-s)/1.25 var(--police);text-align:left;cursor:pointer}
 .tuile-t span{display:grid}.tuile-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-xs);color:var(--mut)}.tuile-t b{font-weight:600}
@@ -324,7 +323,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .b-conso{background:var(--conso)}.b-usure{background:var(--usure)}.b-peage{background:var(--peage)}.b-eco{background:var(--eco)}
 .actions{display:flex;gap:10px}
 /* Feuille de route (3.61.0) : une colonne pour la route, le panneau à suivre dans sa vraie couleur, les km */
-.synth .actions{gap:8px}.synth .actions .maps{flex:1;padding:0 8px}
+.synth .actions{gap:8px}.synth .actions .maps{flex:1;padding:0 8px}.synth .actions .reprise{flex:1;min-height:48px;padding:0 8px}
 .feuille-b{flex:1;min-width:max-content;min-height:48px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);font:600 var(--t-m) var(--police);white-space:nowrap;cursor:pointer}
 .feuille-b[aria-expanded=true] .pic{transform:rotate(180deg)}
 .vol{position:fixed;z-index:1200;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--bleu);color:#fff;box-shadow:0 2px 8px rgb(17 24 39/.3);pointer-events:none}.vol .pic{width:18px;height:18px}   /* la pompe qui rejoint Maps (3.87.0) */
