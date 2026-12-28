@@ -101,6 +101,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Numéro de route seul sur la carte | L'auteur ne le situe pas : la ville d'abord, la route avec (25 décembre 2026) |
 | Pressé moins strict (cassure à 3 au lieu de 2) | Deux trajets changent sur vingt, 3 à 6 € pour 10 min ; et il saute les marches du milieu au lieu de s'y arrêter (25 décembre 2026) |
 | Écart avec le plus rapide à côté du prix | En double avec la pastille ; il ne revient que pour un trajet choisi à la main |
+| Barre grise au milieu de la poignée du panneau | Les deux flèches suffisent (29 décembre 2026) |
 | Barre des dépenses avec sa légende dessous | Trop haut, trop de texte : les montants sont dans la barre |
 | Autoroute payée au kilomètre (un bonus par km) | À 10 € d'écart sur un long trajet, le moins cher l'emporte, même avec 224 km d'autoroute de moins et 14 min de plus : la règle des 3 % suffit (22 décembre 2026) |
 | Pressé plus exigeant, 1 € toutes les 2 min (3.55.0, retiré en 3.58.1) | Il ne proposait presque plus rien : le plus rapide sur 13 trajets sur 40 |

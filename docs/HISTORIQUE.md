@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Flèches plus grosses, prix dans sa case : **3.121.1 (29 décembre 2026)**
+
+- **Flèches du panneau** (choix de l'auteur) : plus grosses, même gris ; la barre entre elles est retirée. Glisser la poignée marche toujours ; la toucher entre les flèches ne fait plus rien, puisque rien ne s'y voit.
+- **« −2,03 € » débordait de sa case verte** : chaque bloc de la barre des dépenses gardait 44 px, assez pour « −28 € », pas pour les centimes d'un petit trajet. Le prix fixe maintenant la largeur minimale.
+
 ### Deux flèches pour le panneau : **3.121.0 (29 décembre 2026)**
 
 - **Une flèche de chaque côté de la poignée**, monter à gauche, descendre à droite (croquis de l'auteur) : la barre grise seule ne disait pas que le panneau bouge. Une hauteur par toucher ; pâle quand il est au bout. 64 × 44 px chacune.

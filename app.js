@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.121.0';
+export const VERSION = '3.121.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -876,7 +876,7 @@ const pastilles = (recos, rapide, vu, minRapide, bas) => {
 /** Où part l'argent : une seule barre, le poste et son montant dans chaque bloc (3.40.0). Sa longueur entière est le prix du plus
  *  rapide, le bloc vert ce qui est économisé. Chaque bloc garde la place de son texte (BLOC_MIN), même pour un péage de 4 € : écrit à
  *  côté, dans le vide, on croyait que le vide était le péage (3.41.0). */
-const BLOC_MIN = 44;   // px, comme .depenses span dans styles.css
+const BLOC_MIN = 44;   // px, comme .depenses b dans styles.css, où un prix plus large élargit son bloc (3.121.1 : « −2,03 € » débordait)
 /** Le mot du bloc jaune : « Bac » ou « Vignette » quand c'est l'essentiel de ce qu'on y paie (3.67.2). */
 function motPeage(r, c) {
   const f = r.ouvrages.filter(o => o.fixe).sort((a, b) => b.prix - a.prix)[0];
@@ -2867,8 +2867,8 @@ function montrerCadre(debut, ouvert = true) {
 $('list').addEventListener('click', choisirDansNuage);
 $('list').addEventListener('keydown', choisirDansNuage);
 // Téléphone et pliant fermé : le panneau a trois hauteurs (3.39.0) : rangé (0 : la carte prend l'écran), à mi-hauteur (1),
-// monté sous la plaque (2 : la carte passe dessous, sans bouger). Glisser la poignée : une hauteur de plus ou de moins. La
-// toucher : ranger, ou revenir à mi-hauteur. Ses deux flèches (3.121.0, demande de l'auteur) : une hauteur de plus ou de moins.
+// monté sous la plaque (2 : la carte passe dessous, sans bouger). Une hauteur de plus ou de moins : par les deux
+// flèches de la poignée (3.121.0, demande de l'auteur), ou en la glissant. La toucher entre les flèches ne fait plus rien (3.121.1).
 const volet = () => (document.body.classList.contains('carte-pleine') ? 0 : document.body.classList.contains('volet-haut') ? 2 : 1);
 function poserVolet(n) {
   const avant = volet(), c = document.body.classList;
@@ -2902,7 +2902,7 @@ for (const fin of ['pointerup', 'pointercancel']) $('poignee').addEventListener(
 $('poignee').addEventListener('click', e => {
   if (glisse.fait && e.detail) return;   // la fin d'un glissement n'est pas un toucher
   const b = e.target.closest('[data-volet]');
-  poserVolet(b ? cranVolet(+b.dataset.volet) : volet() === 1 ? 0 : 1);
+  if (b) poserVolet(cranVolet(+b.dataset.volet));
 });
 $('v-graph').addEventListener('click', choisirDansNuage);
 $('v-graph').addEventListener('keydown', choisirDansNuage);

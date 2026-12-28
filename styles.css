@@ -258,8 +258,8 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .poignee{display:none}
 
 /* Téléphone, pliant fermé : la carte garde le haut de l'écran, toujours visible (3.35.0 : avant, la liste montait
-   par-dessus). La page défile ; la liste passe sous la carte et sous la poignée. Toucher la poignée, ou la glisser vers le
-   bas, range le panneau : la carte prend l'écran. Ses deux flèches le montent ou le descendent d'une hauteur (3.121.0). */
+   par-dessus). La page défile ; la liste passe sous la carte et sous la poignée. Les deux flèches de la poignée montent
+   ou descendent le panneau d'une hauteur, la glisser aussi ; tout en bas, la carte prend l'écran. */
 @media(max-width:719px){
   body:not(.resultats) .fig{display:none}
   body.resultats main{position:static;max-width:none;padding:0}
@@ -272,11 +272,10 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
   body.resultats .haut:has(#f:not(.replie)){min-height:100dvh;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
   .modif .icone{background:var(--surf)}
   body.resultats .feuille{margin-top:var(--haut-carte);min-height:calc(100dvh - var(--haut-carte));padding:0 16px 24px;background:var(--surf);transition:margin-top .25s ease}
-  body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;gap:28px;height:44px;margin:0 -16px;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);cursor:pointer;touch-action:none;transition:top .25s ease}
-  .poignee i{width:40px;height:5px;border-radius:3px;background:var(--pointille)}
-  /* Une flèche de chaque côté : monter, descendre (3.121.0) ; pâle quand le panneau est déjà au bout */
-  .poignee button{display:flex;justify-content:center;align-items:center;width:64px;height:44px;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);cursor:pointer;touch-action:none}
-  .poignee .pic{width:22px;height:22px}
+  body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;gap:56px;height:44px;margin:0 -16px;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);touch-action:none;transition:top .25s ease}
+  /* Deux flèches : monter, descendre (3.121.0) ; pâle quand le panneau est déjà au bout. Sans barre entre elles (3.121.1, choix de l'auteur) */
+  .poignee button{display:flex;justify-content:center;align-items:center;width:104px;height:44px;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);cursor:pointer;touch-action:none}
+  .poignee .pic{width:40px;height:40px;stroke-width:1.8}
   .poignee button:active{background:var(--champ)}
   .poignee [aria-disabled=true]{opacity:.3;cursor:default}
   body.carte-pleine{--haut-carte:calc(100dvh - var(--bande));overflow:hidden}
@@ -332,9 +331,9 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .pt-conso{background:var(--conso)}.pt-usure{background:var(--usure)}.pt-peage{background:var(--peage)}
 /* Où part l'argent, dans la synthèse : montants dans la barre */
 .depenses{display:flex;gap:2px;height:38px;font-size:var(--t-s);line-height:1.2;white-space:nowrap}
-.depenses span{min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;color:var(--sur-clair)}
+.depenses span{min-width:max-content;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;color:var(--sur-clair)}
 .depenses span:first-child{border-radius:var(--r-s) 4px 4px var(--r-s)}.depenses span:last-child{border-radius:4px var(--r-s) var(--r-s) 4px}
-.depenses b{font-weight:600;font-variant-numeric:tabular-nums}.depenses i{font-style:normal;font-size:var(--t-xs)}
+.depenses b{min-width:44px;padding:0 3px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.depenses i{font-style:normal;font-size:var(--t-xs)}
 .depenses .b-conso{color:var(--sur-conso)}
 .depenses .b-eco{color:var(--ink)}
 .cherche .depenses{opacity:.55}
