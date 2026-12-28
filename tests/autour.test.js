@@ -66,9 +66,10 @@ test('rentable : le temps compte, au seuil d\'économie (3.117.0)', () => {
   assert.deepEqual(ids(Infinity), [3, 2, 1]); assert.deepEqual(ids(4), [3, 1, 2]); assert.deepEqual(ids(1), [1, 2, 3]);
 });
 
-test('plus chère et plus loin que la plus rapide ouverte 24 h/24 : pas montrée (3.117.0)', () => {
-  const x = (id, eur, min, ouv = { etat: 'ouvert', fin: null }) => ({ s: { id }, eur, min, ouv }), ids = l => utiles(l).map(o => o.s.id);
+test('plus chère et plus loin que la plus rapide ouverte à l\'arrivée : pas montrée, sauf une seule ouverte 24 h/24 (3.118.0)', () => {
+  const x = (id, eur, min, ouv = { etat: 'ouvert', fin: null }) => ({ s: { id }, eur, min, ouv }), tard = { etat: 'ouvert', fin: 9e12 }, ids = l => utiles(l, 4).map(o => o.s.id);
   assert.deepEqual(ids([x(1, 50, 5), x(2, 51, 9), x(3, 48, 12), x(4, 50, 5)]), [1, 3]);
-  assert.deepEqual(ids([x(1, 50, 5, { etat: 'ouvert', fin: 9e12 }), x(2, 51, 9)]), [1, 2]);            // pas 24 h/24 : les autres restent
+  assert.deepEqual(ids([x(1, 50, 5, tard), x(2, 51, 9, tard), x(3, 52, 12), x(4, 52.5, 9)]), [1, 4]);   // 1 € toutes les 4 min
+  assert.deepEqual(ids([x(1, 50, 5, tard), x(2, 51, 9), x(3, 48, 12)]), [1, 3]);                      // déjà une
   assert.deepEqual(ids([x(1, 50, 5, { etat: 'inconnu' }), x(2, 51, 9), x(3, 52, 12)]), [1, 2]);
 });

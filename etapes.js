@@ -467,10 +467,25 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
     const couleur = n => (x.auto ? 'bleu' : verte && pole(n) ? 'vert' : 'blanc');
     return {
       ref: t.ref, auto: x.auto, km: x.km, i0, i1, vers, lu: !!cap, panneau: vers ? couleur(vers) : null, rues, ensuite: ensuite && !puis.length ? { vers: ensuite, panneau: couleur(ensuite) } : null,
-      puis: noms, suite, payeAvant: passes.length > 0 && puis.length > 0 && Math.max(...passes.map(p => p.i)) <= puis[0].i0 + 1, ...(auBac ? { auBac } : {}),
+      puis: noms, suite, tourne: !!ensuite, payeAvant: passes.length > 0 && puis.length > 0 && Math.max(...passes.map(p => p.i)) <= puis[0].i0 + 1, ...(auBac ? { auBac } : {}),
       sortie: prise ? { n: numSortie(prise.sortie), ref: prise.ref === t.ref ? null : prise.ref } : null,
       entree: x.auto && avant && !avant.auto ? entrees.find(p => dkm(r.pts[p.i], r.pts[i0]) < 2)?.nom ?? null : null,
       peages: payes, coupes: coupes.filter(ici).map(c => c.nom)
     };
   }).reverse();
+}
+
+/**
+ * Une ligne par changement de direction, plus par départementale (3.118.0, demande de l'auteur) : des petites routes qui se suivent vers la même ville
+ * n'en font qu'une, « Prendre D1 direction Rodez », puis les autres numéros en gris. Autoroutes et nationales gardent la leur ; une sortie numérotée à guetter aussi.
+ */
+export function memeCap(l) {
+  const petite = e => !e.auto && !e.bac && !/^[NAE]/.test(e.ref || ''), out = [];
+  for (const e of l) {
+    const a = out.at(-1);
+    if (!a || !petite(a) || !petite(e) || !a.vers || a.tourne || e.tourne && !e.ensuite || a.sortie || simple(a.vers) !== simple(e.vers || '')) { out.push(e); continue; }
+    const puis = [...new Set([...a.puis, ...(e.ref ? [e.ref] : []), ...e.puis])].filter(x => x !== a.ref);
+    out[out.length - 1] = { ...a, km: a.km + e.km, i1: e.i1, puis, suite: puis.join(', '), ensuite: e.ensuite, tourne: e.tourne, sortie: e.sortie, colle: !e.puis.length, payeAvant: false, peages: [...a.peages, ...e.peages], coupes: [...a.coupes, ...e.coupes] };
+  }
+  return out;
 }

@@ -1,7 +1,7 @@
 // Étapes du lien Maps (suivi-maps.js) : ajoutées là où le GPS quitte la route, et seulement là.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { completer, ecart, enOrdre, urlGps, lireGps, ETAPES_MAX } from '../suivi-maps.js';
+import { completer, fidele, ecart, enOrdre, urlGps, lireGps, ETAPES_MAX } from '../suivi-maps.js';
 import { encode } from '../cost.js';
 import { pointsDePassage, horsBouts, dkm } from '../mixtes.js';
 
@@ -89,4 +89,9 @@ test('completer : deux étapes serrées, l\'ajoutée va dans le plus long vide, 
   // Une étape gênante n'est pas déplacée contre sa voisine.
   const genante = [45.1, 1.35], tout = [b(0), genante, b(1), b(2)];
   assert.deepEqual(await completer(route, tout, suivre, { gene: p => p === genante, poser: () => [45.1, 1.48] }), tout);
+});
+
+test('fidele : dit si le GPS suit, sinon de combien et où (3.118.0)', () => {
+  assert.deepEqual([fidele(route, route).ok, fidele(route, route).p], [true, null]);
+  const v = fidele(route, gpsPar([])); assert.ok(!v.ok && v.km > 3 && v.p);
 });

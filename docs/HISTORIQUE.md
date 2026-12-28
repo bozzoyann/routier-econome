@@ -5,6 +5,15 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Une ligne par direction : **3.118.0 (29 décembre 2026)**
+
+- **Des départementales qui se suivent vers la même ville ne font plus qu'une ligne** (demande de l'auteur) : « Prendre D1, direction Rodez », et dessous, en gris, « puis D2, D3, D4 ». En roulant, on suit la ville, pas le numéro. Sur un long trajet par des départementales : sept lignes deviennent deux.
+- **Le panneau 110 et les ciseaux passent sur le trait** (demande de l'auteur) : on voit la portion concernée.
+- **« Maps devrait suivre cette route »**, ou « Maps : écart possible vers Mende, 12 km », sous le bouton : le contrôle fait avec TomTom depuis la 3.72.0 se dit enfin. C'est une prévision ; sans clé, rien ne s'affiche.
+- **Un trajet choisi à la main part enfin avec un lien complet** : seul le recommandé avait ses étapes contrôlées et complétées, les autres partaient avec trois.
+- **Stations** : la plus rapide, ouverte à l'arrivée (et plus seulement 24 h/24), écarte les plus chères et plus loin ; une seule ouverte 24 h/24 reste si aucune autre ne l'est.
+- Gardent leur ligne : autoroutes, nationales, bacs, tout changement de direction, et une route quittée par une sortie numérotée. Remplace en partie « chaque vrai changement de route a son point » (27 décembre).
+
 ### Le temps compte aussi pour l'essence : **3.117.0 (28 décembre 2026)**
 
 - **« Durée d'un plein »**, réglable de 5 à 20 min, 10 par défaut (choix de l'auteur ; 16 était trop long). Banc à 28 L, 20 trajets : toujours 8 qui demandent un plein et 1 qui change de plus rapide, mais 2 conseils changés au lieu de 3 (Rennes → Paris, Bordeaux → Clermont-Ferrand).

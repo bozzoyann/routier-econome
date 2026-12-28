@@ -115,11 +115,14 @@ export function autour(pts, km, marge = 3) {
   const cum = cumul(pts), a = x => pts[Math.max(0, cum.findIndex(c => c >= Math.min(x, cum.at(-1))))];
   return km < marge ? [pts[0], a(2 * marge)] : [a(km - marge), a(km + marge)];
 }
-/** Sans les stations plus chères et plus loin que la plus rapide ouverte 24 h/24 : rien à y gagner (3.117.0, demande de l'auteur). `sure(x)` : ouverte 24 h/24 ;
- *  `eur(x)` : ce que coûte le plein, détour compris. Une plus proche aux horaires incertains reste : elle peut servir. */
-export function sansInutiles(l, sure, eur) {
-  const q = l.filter(sure).sort((a, b) => a.min - b.min || eur(a) - eur(b))[0];
-  return q ? l.filter(x => x === q || x.min < q.min || eur(x) < eur(q)) : l;
+/** Sans les stations plus chères et plus loin que la plus rapide ouverte à l'arrivée : rien à y gagner (3.117.0, demande de l'auteur). Si aucune de celles qui
+ *  restent n'est ouverte 24 h/24, une seule de plus, la meilleure qui l'est (3.118.0). `ouverte`, `toujours` : ouverte à l'arrivée, 24 h/24 ; `eur` : ce que coûte
+ *  le plein, détour compris ; `seuil` : minutes par euro. Une plus proche aux horaires incertains reste : elle peut servir. */
+export function sansInutiles(l, { ouverte, toujours, eur, seuil = Infinity }) {
+  const q = l.filter(ouverte).sort((a, b) => a.min - b.min || eur(a) - eur(b))[0]; if (!q) return l;
+  const bon = new Set(l.filter(x => x === q || x.min < q.min || eur(x) < eur(q))), note = x => eur(x) + x.min / seuil;
+  if (![...bon].some(toujours)) { const s = l.filter(toujours).sort((a, b) => note(a) - note(b))[0]; if (s) bon.add(s); }
+  return l.filter(x => bon.has(x));
 }
 /** Une station tous les 200 km environ, trois au moins (demande de l'auteur) : au-delà d'une par portion, les meilleures, où qu'elles soient (3.102.1). */
 const PORTION_KM = 200, MINI = 3, MAXI = 8;
@@ -153,7 +156,7 @@ export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Inf
     return { ...s, km: la.km, min, gain, sortie, note: 0, horaires: ouv.etat === 'inconnu', fin: ouv.fin, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
   }).filter(Boolean).sort((a, b) => euros(b) - euros(a));
   for (const s of vues) s.note = euros(s);
-  if (arret?.n === 1) { const bon = vues.filter(s => s.km <= arret.max && s.km >= arret.min); if (bon.length) vues.splice(0, Infinity, ...sansInutiles(bon, s => !s.horaires && !s.fin, s => -s.gain)); }
+  if (arret?.n === 1) { const bon = vues.filter(s => s.km <= arret.max && s.km >= arret.min); if (bon.length) vues.splice(0, Infinity, ...sansInutiles(bon, { ouverte: s => !s.horaires, toujours: s => !s.horaires && !s.fin, eur: s => -s.gain, seuil })); }
   const n = Math.max(1, Math.min(MAXI, Math.round(total / PORTION_KM))), pas = total / n, prises = new Map();
   const ecart = s => Math.min(...[...prises].filter(([k]) => k >= 0).map(([, o]) => Math.abs(o.km - s.km)));
   for (const s of vues.filter(x => !x.loin)) {

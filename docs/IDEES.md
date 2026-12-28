@@ -18,7 +18,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Un seul seuil pour Pressé, Équilibré et Économe** (1 € toutes les 4 min, réglable) : seul le détour accepté les sépare, et ses limites ne bougent pas, même sur un très long trajet (23 décembre 2026).
 - **Pressé prend le plus rentable**, la bonne affaire évidente ; Équilibré, Économe et Max disent jusqu'où gratter (24 décembre 2026). Équilibré tombe au même endroit qu'Économe, ou à moins de 2 € : il prend le meilleur palier entre Pressé et lui (25 décembre 2026).
 - **Une très bonne affaire vaut un dépassement** : Pressé et Équilibré vont jusqu'à une fois et demie leur limite, à 1 € la minute au moins. Économe et le quotidien gardent la leur (24 décembre 2026).
-- **Lire le trajet avant de partir** : la feuille de route à côté de Maps, avec la vraie couleur des panneaux (24 décembre 2026). **Un point = quelque chose à faire, à cette heure ; le trait = la route où l'on roule**, dans sa couleur, avec ses km et son péage à gauche. Chaque vrai changement de route a son point, même pour quelques km ; pas de lignes serrées (27 décembre 2026).
+- **Lire le trajet avant de partir** : la feuille de route à côté de Maps, avec la vraie couleur des panneaux (24 décembre 2026). **Un point = quelque chose à faire, à cette heure ; le trait = la route où l'on roule**, dans sa couleur, avec ses km et son péage à gauche. Chaque changement de direction a son point ; des départementales qui se suivent vers la même ville n'en font qu'un (29 décembre 2026) ; pas de lignes serrées (27 décembre 2026).
 - **Un toucher pour un trajet connu** : favoris et récents à l'accueil (demande de l'auteur, 25 décembre 2026).
 - **Rien de personnel ne quitte le navigateur** : véhicules et favoris y restent (25 décembre 2026).
 - **Mesurer l'usage, sans suivre personne** : un compteur anonyme et « Signaler un problème » (choix de l'auteur, 25 décembre 2026). Jamais un lieu ni un trajet ; allumé d'office, toujours refusable, et muet si le navigateur refuse le suivi. Un bloqueur n'est pas contourné.
@@ -39,7 +39,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Piste | Ce qui manque |
 |---|---|
-| **Maps, fiabilité** : le sujet n'est pas fini (l'auteur, 28 décembre 2026), prochain chantier après les stations. Que Maps suive vraiment la route choisie, et le savoir quand il ne la suit pas | Reprendre `suivi-maps.js` et `lance.js` : où Maps s'écarte, combien d'étapes, quoi faire sans clé TomTom, iPhone |
+| **Maps, fiabilité** : l'auteur ne sait pas si Maps suit. Fait en 3.118.0 : la prévision avant de partir, et un lien complet pour tout trajet choisi | Des repères à reconnaître en roulant, l'appli cachée derrière Maps ; comparer la prévision à de vraies traces ; iPhone ; sans clé TomTom |
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard (26 décembre 2026) |
 | **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |

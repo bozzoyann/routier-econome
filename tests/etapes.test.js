@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
-import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues } from '../etapes.js';
+import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap } from '../etapes.js';
 import { joindre } from '../mixtes.js';
 
 // Manœuvre fictive : longueur en km, noms, indices dans le tracé, panneau éventuel.
@@ -449,4 +449,18 @@ test('feuilleRoute : les petites routes du départ se comptent à part (3.108.0)
   const f = feuilleRoute(trajet([['D1', 2], ['D2', 2], ['N3', 200], ['A4', 100]]), { villes: [] });
   assert.equal(f[0].ref, 'N3'); assert.deepEqual(f[0].rues.refs, ['D1', 'D2']); assert.ok(Math.abs(f[0].rues.km - 4) < 0.1); assert.equal(f[1].rues, null);
   assert.equal(feuilleRoute(trajet([['N3', 200], ['A4', 100]]), { villes: [] })[0].rues, null);
+});
+
+test('même direction : des départementales qui se suivent ne font qu\'une ligne (3.118.0)', () => {
+  const e = (ref, vers, o = {}) => ({ ref, vers, auto: ref?.[0] === 'A', km: 10, i0: 0, i1: 1, lu: false, puis: [], suite: '', tourne: false, sortie: null, peages: [], coupes: [], ...o });
+  const vu = l => memeCap(l).map(x => [x.ref, x.vers, x.km, x.suite]);
+  assert.deepEqual(vu([e('D1', 'Rodez'), e('D2', 'Rodez', { puis: ['D3'], suite: 'D3' }), e(null, 'Rodez'), e('D1', 'Rodez'), e('A77', 'Rodez'), e('N7', 'Mende')]),
+    [['D1', 'Rodez', 40, 'D2, D3'], ['A77', 'Rodez', 10, ''], ['N7', 'Mende', 10, '']]);
+  assert.equal(memeCap([e('D1', 'Rodez'), e('D2', 'Mende')]).length, 2);                                   // la direction change
+  assert.equal(memeCap([e('N7', 'Rodez'), e('D2', 'Rodez')]).length, 2);                                    // une nationale garde sa ligne
+  assert.equal(memeCap([e('D1', 'Rodez', { sortie: { n: '4', ref: null } }), e('D2', 'Rodez')]).length, 2);  // une sortie à guetter
+  const m = memeCap([e('D1', 'Rodez'), e('D2', 'Rodez', { tourne: true, suite: 'Mende', ensuite: { vers: 'Mende', panneau: 'vert' } }), e('D3', 'Mende')]);   // la ville suivante se garde
+  assert.deepEqual(m.map(x => [x.suite, x.ensuite?.vers]), [['D2', 'Mende'], ['', undefined]]);
+  assert.equal(memeCap([e('D1', 'Rodez', { tourne: true }), e('D2', 'Rodez')]).length, 2);
+  assert.equal(memeCap([e('D1', null, { bac: 'x' }), e('D2', null)]).length, 2);
 });

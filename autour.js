@@ -77,7 +77,8 @@ export function chiffrer(l, { litres, kmCout, t = Date.now() }) {
 }
 export const MODES = { rapide: 'La plus rapide', rentable: 'La plus rentable' };
 /** Celles qui valent d'être montrées. */
-export const utiles = l => sansInutiles(l, x => x.ouv.etat === 'ouvert' && !x.ouv.fin, x => x.eur);
+export const toujours = x => x.ouv.etat === 'ouvert' && !x.ouv.fin;
+export const utiles = (l, seuil) => sansInutiles(l, { ouverte: x => x.ouv.etat === 'ouvert', toujours, eur: x => x.eur, seuil });
 /** De la meilleure à la moins bonne. La plus rentable compte le temps : 1 € toutes les `seuil` min, le seuil d'économie des trajets (3.117.0, choix de l'auteur). Une station aux horaires inconnus n'est jamais la première, sauf s'il n'y a que ça. */
 export function classer(l, mode, seuil = Infinity) {
   const prix = x => x.eur + x.min / seuil, k = mode === 'rapide' ? [x => x.min, prix] : [prix, x => x.min], t = [...l].sort((a, b) => k[0](a) - k[0](b) || k[1](a) - k[1](b));

@@ -40,6 +40,12 @@ export function ecart(pts, gps, pres = PRES_KM) {
   return { hors, p };
 }
 
+/** Le GPS suit-il `pts` d'un bout à l'autre ? {ok, km : le plus grand de ce qu'il quitte et de ce qu'il ajoute, p : où il quitte le plus longtemps, ou null}. */
+export function fidele(pts, gps) {
+  const { hors, p } = ecart(pts, gps), km = Math.max(hors, long(gps) - long(pts));
+  return { ok: km <= ASSEZ_KM, km, p };
+}
+
 /** Points remis dans l'ordre du tracé. */
 export const enOrdre = (points, pts) => points.map(p => [plusProche(pts, 0, pts.length - 1, p)[1], p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 
