@@ -151,6 +151,7 @@ form:has(#reprise .fr) .go{position:static}   /* sinon « Comparer » couvre les
 .types [data-v=autre]{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
 /* À remplir (3.125.0, demande de l'auteur) : départ, arrivée et véhicule, cerclés de bleu tant qu'ils manquent. Le fond bleu, lui, dit « choisi ». */
 .od input:required:placeholder-shown{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}#garage.requis{box-shadow:0 0 0 2.5px var(--bleu-txt)}
+.sans-veh{margin:0;text-align:center;font-size:var(--t-s);font-weight:600;color:var(--bleu-txt)}form.replie .sans-veh{display:none}
 #garage{scroll-margin:8px 0 76px}   /* « Comparer », collé en bas, ne le cache pas */
 #garage .deux{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}@media(max-width:439px){#garage .deux{grid-template-columns:none}}   /* « Compacte ou berline », « Fourgon de plus de 2 m » en entier */
 .choisir #veh-t{font-size:var(--t-m);font-weight:600;color:var(--ink)}.appel{animation:appel .5s 2}@keyframes appel{50%{box-shadow:0 0 0 3px var(--bleu-txt)}}

@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.125.0';
+export const VERSION = '3.125.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2079,7 +2079,7 @@ async function couperTickets(actif, avance = () => {}) {
 // Dernières étapes, à la fin de l'exploration et après le trafic : péages exacts, puis tickets coupés (qui en dépendent).
 const FINITIONS = [lireTraces, couperTickets];
 
-const HORS_LIGNE = 'hors ligne', ARRET = 'arrêt', SANS_POSITION = 'sans position', MEME_LIEU = 'même lieu', SANS_VEHICULE = 'Choisir un véhicule pour comparer.';
+const HORS_LIGNE = 'hors ligne', ARRET = 'arrêt', SANS_POSITION = 'sans position', MEME_LIEU = 'même lieu';
 
 // Vent prévu à l'heure de passage, en parallèle des itinéraires ; sans lui, le calcul se fait sans vent.
 function demanderVent(a, b) {
@@ -2119,7 +2119,7 @@ async function run(e) {
   e.preventDefault();
   if (!profils.list.length) {   // garage vide : la question se montre, le reste de la saisie est gardé
     const g = $('garage'); g.classList.remove('appel'); void g.offsetWidth; g.classList.add('appel');
-    g.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); $('st').textContent = SANS_VEHICULE;
+    g.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return;
   }
   fiche = ajoute = tousVus = false; majGarage();
@@ -2250,7 +2250,7 @@ function poserOnglet(o) {
   for (const b of document.querySelectorAll('[data-onglet]')) b.setAttribute('aria-pressed', b.dataset.onglet === o);
   $('f').classList.toggle('station', st);
   $('from').required = $('to').required = !st;   // champ vide : autour de sa position
-  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'Départ'; $('go').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires';
+  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'Départ'; $('go').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires'; $('sansveh').textContent = `Choisir un véhicule pour ${st ? 'trouver une station' : 'comparer'}`;
   $('modif-t').textContent = st ? 'Modifier la recherche' : 'Modifier le trajet';
   $('st').className = ''; $('st').textContent = ''; majTrajets();
 }
@@ -2724,7 +2724,7 @@ function majGarage() {
   $('garage').classList.toggle('choisir', choisir);
   $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche;
-  $('garage').classList.toggle('requis', vide); $('go').hidden = vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
+  $('garage').classList.toggle('requis', vide); $('go').hidden = vide; $('sansveh').hidden = !vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
   if (choisir) return;
   refaire($('vehs'), l.map(p => `<div class="rang"><button type="button" class="tuile-v" data-v="${esc(p.id)}" aria-pressed="${p === actif()}">${dessin(p)}<span><b>${esc(p.nom)}</b><small>${nb1(consoMoyenne(p))} ${unite(p.carbu)}/100 · usure ${String(versChamp('usure', p.usure ?? DEF.usure)).replace('.', ',')} €/100</small></span></button>`
@@ -2751,7 +2751,6 @@ $('vehtypes').addEventListener('click', e => {
   const p = nouveauProfil(nomLibre(autre ? 'Mon véhicule' : nom.replace(/ \(.*/, ''), profils.list.map(x => x.nom)), { ...t, wiz: assistantPour(nom) });
   profils.list.push(p);
   ajoute = false; fiche = true;
-  if ($('st').textContent === SANS_VEHICULE) $('st').textContent = '';
   prendreVehicule(p.id);
   if (autre) return $('pnom').select();
   $('vehs').querySelector(`[data-v="${CSS.escape(p.id)}"]`)?.focus({ preventScroll: true });

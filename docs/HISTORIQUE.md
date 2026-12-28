@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### « Choisir un véhicule pour comparer » : **3.125.1 (29 décembre 2026)**
+
+- **Choix de l'auteur** : garage vide, cette phrase prend la place du bouton, juste sous le garage. Le cercle montre où toucher ; elle dit ce que cela débloque. « Pour trouver une station » dans l'autre onglet.
+- L'ancien message, le même mot pour mot, tout en bas sous « Réglages » et seulement après un lancement, est retiré.
+
 ### Ce qui reste à remplir, cerclé de bleu : **3.125.0 (29 décembre 2026)**
 
 - **Demande de l'auteur** : sans véhicule, « Comparer » n'est plus là (3.123.1), et rien ne disait pourquoi. Départ, arrivée et garage portent un cercle bleu tant qu'ils manquent ; il s'efface une fois remplis, et « Comparer » arrive avec le véhicule.
