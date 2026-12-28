@@ -39,6 +39,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Piste | Ce qui manque |
 |---|---|
+| **Maps, fiabilité** : le sujet n'est pas fini (l'auteur, 28 décembre 2026), prochain chantier après les stations. Que Maps suive vraiment la route choisie, et le savoir quand il ne la suit pas | Reprendre `suivi-maps.js` et `lance.js` : où Maps s'écarte, combien d'étapes, quoi faire sans clé TomTom, iPhone |
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard (26 décembre 2026) |
 | **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |
