@@ -5,6 +5,21 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Le plein en route se compte tout seul : **3.116.0 (28 décembre 2026)**
+
+- **Litres du trajet, plus 20 %**, face à « Un plein » du véhicule : au-delà, 16 min par arrêt (trois voitures devant, quatre minutes chacune, et la sienne ; supposé). La durée, l'heure d'arrivée, l'escalier, le graphique et le classement en tiennent compte. Aucun plein nécessaire : aucune mention.
+- **La pompe dit « 1 plein »**, et s'ouvre sur le réservoir au départ (¼, ½, ¾, Plein), la route avec la limite à ne pas dépasser, et les stations à portée, ouvertes à l'heure du passage ; la mieux placée est cochée et part dans Maps. La feuille de route montre l'arrêt.
+- **Le détour jusqu'à la station reste à part** (« +2 min ») : seul le trajet affiché a ses stations mesurées, le compter chez lui seul fausserait la comparaison.
+- **Banc, 28 L, 20 trajets rejoués** : 8 demandent un plein sur le plus rapide, 1 change de plus rapide (352 km, 4 min de route en plus, 12 de gagnées en évitant l'arrêt), 3 changent de conseil :
+
+| Trajet | Avant | Avec les pleins |
+|---|---|---|
+| Rennes → Paris | 105,6 € | 107,3 €, sans arrêt |
+| Bordeaux → Clermont-Ferrand | 98,3 € | 93,8 €, 9 min de route en plus, même arrêt |
+| Pau → Perpignan | 79,5 € | 72,1 €, sans arrêt |
+
+- À 40 L, la valeur par défaut, l'arrêt arrive dès que le trajet demande plus de 33 L.
+
 ### Trouver une station autour de soi : **3.115.0 (28 décembre 2026)**
 
 - **Deux onglets à l'accueil** : Trajet, Station (demande de l'auteur). « Autour de » : la position, ou une adresse. Chaque onglet garde sa saisie.

@@ -59,6 +59,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Marge d'erreur affichée | Pas urgent |
 | **Réponse de Valhalla** à l'annonce de l'appli ([discussion 6639](https://github.com/valhalla/valhalla/discussions/6639), postée le 22 décembre 2026) | La charge leur convient-elle ? L'en-tête `Origin` suffit-il pour reconnaître l'appli ? Suivre la limite qu'ils donneraient |
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) | Quelques longs trajets, pour voir si la liste sert |
+| **Plein compté dans la durée** (3.116.0) : 16 min par arrêt et 20 % de marge, supposés ; détour jusqu'à la station montré, pas compté | Chronométrer quelques vrais pleins |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
 | Étapes intermédiaires | Pas demandé pour l'instant |
@@ -137,7 +138,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Seuil du quotidien à 2 € par mois, pour compenser le passage à 20 trajets | L'auteur garde 4 € par mois pour 3 min de plus par trajet (26 décembre 2026) |
 | Heure du relevé du trafic dans le détail (retirée en 3.86.0) | Ne sert à rien : « dont 9 min de bouchons » suffit (26 décembre 2026) |
 | « Même durée » à la place de « +0 min » | L'auteur garde « +0 min » (26 décembre 2026) |
-| Demander la taille du réservoir | Mauvais critère : certains ne descendent jamais sous la moitié du plein (26 décembre 2026) |
+| Demander la taille du réservoir | Mauvais critère : certains ne descendent jamais sous la moitié du plein (26 décembre 2026). Remplacé par les litres d'un plein, au choix de chacun (3.115.0) |
 | Remettre « Leaflet » et son drapeau sur la carte | Ni la licence ni l'outil ne l'exigent (option prévue pour l'ôter) ; Leaflet reste cité dans « Méthode de calcul » (26 décembre 2026) |
 | Le mot « radin » dans l'appli (retiré en 3.84.0) | Il vexe des utilisateurs : « économe » et sa famille (26 décembre 2026) |
 | Coche devant le prix, anneau qui tourne pendant la recherche (3.37.0, retirés en 3.82.2) | N'apportent rien : la barre, les tirets et les reflets disent déjà que ça cherche (26 décembre 2026) |

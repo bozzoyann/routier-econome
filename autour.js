@@ -2,10 +2,9 @@
 // l'écran est dans app.js. Trois services : l'État (prix, horaires), Valhalla (tous les détours en une requête), TomTom avec une clé (horaires
 // qui manquent, trafic aller et retour).
 import { API_CARBU, CHAMPS } from './carburant.js';
-import { nomVille } from './stations.js';
+import { nomVille, lireHoraires, ouverture } from './stations.js';
 import { decode } from './cost.js';
 import { dkm } from './mixtes.js';
-import { jourOuvre } from './tickets.js';
 
 export const RAYONS = [15, 40];   // km : le second seulement si le premier ne donne presque rien
 export const ASSEZ = 3;           // stations, pour s'en tenir au premier
@@ -22,36 +21,12 @@ export function urlAutour(carbu, p, rayon = RAYONS[0]) {
     where: `${c}_prix > 0 and ${c}_maj >= now(days=-${JOURS}) and pop != 'A' and within_distance(geom, ${ici}, ${rayon}km)`, order_by: `distance(geom, ${ici})`, limit: '100' })}`;
 }
 
-const minutes = h => { const m = /^(\d{1,2})[.:h](\d{2})$/.exec(String(h || '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
-/** Les horaires de l'État, texte JSON → { n° du jour (1 : lundi) : [[ouverture, fermeture] en minutes], [] : fermé }. Un jour vide est inconnu : absent. */
-export function lireHoraires(texte) {
-  let j; try { j = JSON.parse(texte)?.jour; } catch (e) { return {}; }
-  const out = {};
-  for (const d of [j].flat()) {
-    if (!d) continue;
-    const l = [d.horaire].flat().filter(Boolean).map(h => [minutes(h['@ouverture']), minutes(h['@fermeture'])]).filter(([a, b]) => a !== null && b !== null);
-    if (l.length) out[+d['@id']] = l.map(([a, b]) => [a, b <= a ? b + 1440 : b]); else if (d['@ferme'] === '1') out[+d['@id']] = [];
-  }
-  return out;
-}
 /** « 12 RUE DE LA GARE » → « rue de la Gare » : sans numéro, pour départager deux stations de la même ville. */
 const rue = s => nomVille(String(s || '').replace(/^\s*\d+[\s,]*(bis|ter)?\s+/i, '')).replace(/^\p{Lu}(?=\p{Ll})/u, x => x.toLowerCase());
 /** Une station inscrite deux fois (même prix, à moins de 60 m) ne compte qu'une fois. */
 const uniques = l => l.filter((s, i) => !l.slice(0, i).some(o => o.prix === s.prix && dkm(o.p, s.p) < 0.06));
 export const lireAutour = json => uniques((Array.isArray(json?.results) ? json.results : []).filter(x => x && x.p > 0 && Number.isFinite(x.geom?.lat) && Number.isFinite(x.geom?.lon))
   .map(x => ({ id: x.id, ville: nomVille(x.ville), rue: rue(x.adresse), prix: x.p, maj: Date.parse(String(x.m).slice(0, 19)) || null, h24: x.h === 'Oui', jours: lireHoraires(x.horaires), p: [x.geom.lat, x.geom.lon] })));
-
-/** Ouverte à l'heure `t` (ms) ? {etat : 'ouvert' | 'ferme' | 'inconnu', fin : ms, null si 24 h/24}. L'automate, l'État, puis TomTom (`plages`). Un jour
- *  férié, les horaires du jour ne disent rien. */
-export function ouverture(s, t) {
-  if (s.h24) return { etat: 'ouvert', fin: null };
-  const d = new Date(t), minuit = new Date(d.getFullYear(), d.getMonth(), d.getDate()), hier = new Date(minuit); hier.setDate(hier.getDate() - 1);
-  const ferie = x => x.getDay() % 6 !== 0 && !jourOuvre(x), jour = x => (ferie(x) ? undefined : s.jours?.[x.getDay() || 7]);
-  for (const base of [hier, minuit]) for (const [a, b] of jour(base) || []) { const de = +base + a * 6e4, fin = +base + b * 6e4; if (t >= de && t < fin) return { etat: 'ouvert', fin }; }
-  if (jour(minuit)) return { etat: 'ferme' };
-  if (s.plages) { const x = s.plages.find(([a, b]) => t >= a && t < b); return x ? { etat: 'ouvert', fin: x[1] - x[0] > 6 * 864e5 ? null : x[1] } : { etat: 'ferme' }; }
-  return { etat: 'inconnu' };
-}
 
 /** Celles à mesurer : les moins chères, détour estimé à vol d'oiseau, et les plus proches. Les fermées sont déjà parties. */
 export function aMesurer(l, p, { litres, kmCout, t = Date.now(), n = MESUREES } = {}) {

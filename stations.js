@@ -4,6 +4,7 @@ import { API_CARBU, CHAMPS } from './carburant.js';
 import { dkm, cumul } from './mixtes.js';
 import { fetchDelai } from './routing.js';
 import { garde } from './garde.js';
+import { jourOuvre } from './tickets.js';
 
 const fetchStations = garde(fetchDelai(), { vie: 3 * 3600e3 });
 
@@ -14,6 +15,40 @@ const DETOUR = 2.8;              // aller-retour, par les rues : km parcourus pa
 const KMH = 25;                  // sur ce détour, en ville : 2 à 4 min par km parcouru, mesuré sur onze stations
 const AIRE_KM = 0.6;             // une aire d'autoroute borde la chaussée
 const JOURS = 4;                 // prix plus vieux : ignorés
+
+/** Faut-il un plein en route (3.116.0) ? `litres` : ceux du trajet, au calcul ; `plein` : ceux du réservoir ; `niveau` : sa part remplie au départ. */
+export const MARGE = 1.2;        // 20 % de carburant de plus que le calcul
+export const PLEIN_MIN = 16;     // minutes par plein : trois voitures devant, quatre minutes chacune, et la sienne (supposé)
+export const nbPleins = (litres, { plein = PLEIN_L, niveau = 1 } = {}) => Math.max(0, Math.ceil((litres * MARGE - plein * niveau) / plein - 1e-9));
+/** Où s'arrêter, en km depuis le départ : {n, max : avant de tomber à sec, min : assez loin pour finir avec le plein suivant}. */
+export function reserve(litres, km, { plein = PLEIN_L, niveau = 1 } = {}) {
+  const n = nbPleins(litres, { plein, niveau }), parKm = litres * MARGE / Math.max(1, km);
+  return { n, max: Math.min(km, plein * niveau / parKm), min: n === 1 ? Math.max(0, km - plein / parKm) : 0, plein: plein / parKm };
+}
+
+const minutes = h => { const m = /^(\d{1,2})[.:h](\d{2})$/.exec(String(h || '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
+/** Les horaires de l'État, texte JSON → { n° du jour (1 : lundi) : [[ouverture, fermeture] en minutes], [] : fermé }. Un jour vide est inconnu : absent. */
+export function lireHoraires(texte) {
+  let j; try { j = JSON.parse(texte)?.jour; } catch (e) { return {}; }
+  const out = {};
+  for (const d of [j].flat()) {
+    if (!d) continue;
+    const l = [d.horaire].flat().filter(Boolean).map(h => [minutes(h['@ouverture']), minutes(h['@fermeture'])]).filter(([a, b]) => a !== null && b !== null);
+    if (l.length) out[+d['@id']] = l.map(([a, b]) => [a, b <= a ? b + 1440 : b]); else if (d['@ferme'] === '1') out[+d['@id']] = [];
+  }
+  return out;
+}
+/** Ouverte à l'heure `t` (ms) ? {etat : 'ouvert' | 'ferme' | 'inconnu', fin : ms, null si 24 h/24}. L'automate, l'État, puis TomTom (`plages`). Un jour
+ *  férié, les horaires du jour ne disent rien. */
+export function ouverture(s, t) {
+  if (s.h24) return { etat: 'ouvert', fin: null };
+  const d = new Date(t), minuit = new Date(d.getFullYear(), d.getMonth(), d.getDate()), hier = new Date(minuit); hier.setDate(hier.getDate() - 1);
+  const ferie = x => x.getDay() % 6 !== 0 && !jourOuvre(x), jour = x => (ferie(x) ? undefined : s.jours?.[x.getDay() || 7]);
+  for (const base of [hier, minuit]) for (const [a, b] of jour(base) || []) { const de = +base + a * 6e4, fin = +base + b * 6e4; if (t >= de && t < fin) return { etat: 'ouvert', fin }; }
+  if (jour(minuit)) return { etat: 'ferme' };
+  if (s.plages) { const x = s.plages.find(([a, b]) => t >= a && t < b); return x ? { etat: 'ouvert', fin: x[1] - x[0] > 6 * 864e5 ? null : x[1] } : { etat: 'ferme' }; }
+  return { etat: 'inconnu' };
+}
 
 /** Le trajet découpé en boîtes [sud, ouest, nord, est] qui le contiennent, avec `marge` km autour. Quarante au plus : l'adresse reste courte. */
 export function boites(pts, { marge = DEPART_KM, max = 40 } = {}) {
@@ -32,7 +67,7 @@ const PAGE = 100;
 export function urlStations(carbu, pts, debut = 0) {
   const c = CHAMPS[carbu];
   if (!c || !pts || pts.length < 2) return null;
-  const p = new URLSearchParams({ select: `id,ville,pop,geom,horaires_automate_24_24 as h,${c}_prix as p`,
+  const p = new URLSearchParams({ select: `id,ville,pop,geom,horaires,horaires_automate_24_24 as h,${c}_prix as p`,
     where: `${c}_prix > 0 and ${c}_maj >= now(days=-${JOURS}) and (${boites(pts).map(b => `in_bbox(geom,${b.join(',')})`).join(' or ')})`, order_by: 'id', limit: PAGE, offset: debut });
   return `${API_CARBU}?${p}`;
 }
@@ -40,7 +75,7 @@ export function urlStations(carbu, pts, debut = 0) {
 /** « GIEN », « gien » → « Gien » ; les petits mots restent en minuscules. */
 export const nomVille = s => (/[a-z][A-Z]|[A-Z][a-z]/.test(s = String(s || '').trim()) ? s : s.toLowerCase().replace(/(^|[\s'’-])([\p{L}])/gu, (m, a, l) => a + l.toUpperCase()).replace(/([\s-])(De|Du|Des|Le|La|Les|En|Sur|Sous|Et|Aux?|L|D)(?=[\s'’-])/gu, (m, a, x) => a + x.toLowerCase()));
 export const lireStations = json => (Array.isArray(json?.results) ? json.results : []).filter(x => x && x.p > 0 && x.geom && isFinite(x.geom.lat) && isFinite(x.geom.lon))
-  .map(x => ({ id: x.id, ville: nomVille(x.ville), auto: x.pop === 'A', h24: x.h === 'Oui', prix: x.p, p: [x.geom.lat, x.geom.lon] }));
+  .map(x => ({ id: x.id, ville: nomVille(x.ville), auto: x.pop === 'A', h24: x.h === 'Oui', prix: x.p, jours: lireHoraires(x.horaires), p: [x.geom.lat, x.geom.lon] }));
 
 /** Le tracé à un point tous les 300 m environ : [lat, lon, km depuis le départ, indice]. Largement assez fin pour « à 1,5 km ». */
 function grossier(pts) {
@@ -74,7 +109,7 @@ function situer(G, p) {
 }
 
 /** Euros gagnés sur un plein, le détour (`km`) payé. */
-export const gainPlein = (s, km, { prixRef, kmCout = 0.2 }) => PLEIN_L * (prixRef - s.prix) - km * kmCout;
+export const gainPlein = (s, km, { prixRef, kmCout = 0.2, litres = PLEIN_L }) => litres * (prixRef - s.prix) - km * kmCout;
 /** Les deux points du trajet entre lesquels mesurer le détour d'une station (routing.js detourPar) : 3 km avant, 3 km après ; dès le départ si elle est tout près. */
 export function autour(pts, km, marge = 3) {
   const cum = cumul(pts), a = x => pts[Math.max(0, cum.findIndex(c => c >= Math.min(x, cum.at(-1))))];
@@ -96,9 +131,9 @@ function aDroite(pts, i, p) {
  * Les stations à proposer, dans l'ordre de la route. La meilleure compte les minutes du détour en euros (`seuil` : minutes par euro). Le gain compte un
  * plein de 40 L face au prix du calcul (`prixRef`), moins le détour (`kmCout`, €/km). `detours` : ceux déjà mesurés (id → {km, min}, null si inconnu),
  * les autres sont estimés. `horaires` : sans automate 24 h/24, à vérifier. Écartées : à plus de 4 km, aire d'en face, et celles du bord d'une section à péage,
- * sauf ses aires : on n'en sort pas là. `sortie` : il faut quitter une voie rapide gratuite.
+ * sauf ses aires : on n'en sort pas là. `arret` (reserve) : le plein se fait entre ces km ; `quand(km)` : l'heure de passage (ms), une station fermée à cette heure est écartée. `sortie` : il faut quitter une voie rapide gratuite.
  */
-export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Infinity, detours = new Map() } = {}) {
+export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Infinity, detours = new Map(), litres = PLEIN_L, arret = null, quand = null } = {}) {
   const pts = r.pts, G = grossier(pts), total = G.at(-1)[2], dans = (l, i) => (l || []).some(h => i >= h.i0 && i <= h.i1);
   const euros = s => s.gain - s.min / seuil - (s.horaires ? INCERTAINE : 0);
   const vues = stations.map(s => {
@@ -107,9 +142,12 @@ export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Inf
     const la = s.auto ? (auto && o.d <= AIRE_KM && aDroite(pts, o.i, s.p) ? { d: 0, km: o.km } : null)
       : depart ? { d: Math.min(o.d, dep), km: o.km } : o.d <= PRES_KM && !dans(r.peages, o.i) ? o : null;
     if (!la) return null;
-    const sortie = auto && !s.auto && !depart, km = m ? m.km : la.d * DETOUR, min = m ? m.min : la.d * DETOUR / KMH * 60 + (sortie ? SORTIE_MIN : 0), gain = gainPlein(s, km, { prixRef, kmCout });
-    return { ...s, km: la.km, min, gain, sortie, horaires: !s.auto && !s.h24, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
+    const sortie = auto && !s.auto && !depart, km = m ? m.km : la.d * DETOUR, min = m ? m.min : la.d * DETOUR / KMH * 60 + (sortie ? SORTIE_MIN : 0), gain = gainPlein(s, km, { prixRef, kmCout, litres }), ouv = s.auto ? { etat: 'ouvert', fin: null } : quand ? ouverture(s, quand(la.km)) : { etat: s.h24 ? 'ouvert' : 'inconnu', fin: null };
+    if (ouv.etat === 'ferme') return null;
+    return { ...s, km: la.km, min, gain, sortie, note: 0, horaires: ouv.etat === 'inconnu', fin: ouv.fin, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
   }).filter(Boolean).sort((a, b) => euros(b) - euros(a));
+  for (const s of vues) s.note = euros(s);
+  if (arret?.n === 1) { const bon = vues.filter(s => s.km <= arret.max && s.km >= arret.min); if (bon.length) vues.splice(0, Infinity, ...bon); }
   const n = Math.max(1, Math.min(MAXI, Math.round(total / PORTION_KM))), pas = total / n, prises = new Map();
   const ecart = s => Math.min(...[...prises].filter(([k]) => k >= 0).map(([, o]) => Math.abs(o.km - s.km)));
   for (const s of vues.filter(x => !x.loin)) {

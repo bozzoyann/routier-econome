@@ -1,7 +1,7 @@
 // Le plein le moins cher sur la route (stations.js), sans réseau : un trajet droit vers l'est, au 45e parallèle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, autour, nomVille, PLEIN_L } from '../stations.js';
+import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, autour, nomVille, PLEIN_L } from '../stations.js';
 import { detourPar } from '../routing.js';
 
 const KM = 1 / (111.2 * Math.cos(45 * Math.PI / 180)), pts = Array.from({ length: 1001 }, (_, i) => [45, i * 0.2 * KM]);   // 200 km, un point tous les 200 m
@@ -92,4 +92,16 @@ test('détours mesurés : trop long pour ce qu\'il rapporte, en dernier recours 
 });
 test('candidates : à gain égal ou presque, celle du bord de la route', () => {
   assert.deepEqual(ids(stationsUtiles({ pts }, [st(1, 100, 1.2, 1.7), st(2, 103, 0.05, 1.71), st(3, 20, 0.1, 1.6), st(4, 180, 0.1, 1.6)], { prixRef: 1.95, seuil: 4 })), [3, 2, 4]);
+});
+
+test('plein en route : 20 % de marge, réservoir entamé, et entre quels km s\'arrêter (3.116.0)', () => {
+  assert.deepEqual([[20, 1], [24, 1], [47, 1], [20, 0.5], [0, 1]].map(([l, niveau]) => nbPleins(l, { plein: 28, niveau })), [0, 1, 2, 1, 0]);
+  const v = reserve(24, 400, { plein: 28 }); assert.equal(v.n, 1); assert.ok(Math.abs(v.max - 388.9) < 0.1 && Math.abs(v.min - 11.1) < 0.1);
+  assert.equal(reserve(10, 200, { plein: 28 }).max, 200);
+});
+test('plein en route : la station est à portée, et ouverte à l\'heure du passage (3.116.0)', () => {
+  const pts = Array.from({ length: 401 }, (_, i) => [43 + i / 111.2, 1]), a = (id, km, o = {}) => ({ id, ville: 'X', prix: 1.7, h24: true, p: [43 + km / 111.2, 1.002], ...o });
+  const o = { prixRef: 1.95, arret: { n: 1, max: 250, min: 50 }, quand: () => +new Date(2026, 5, 15, 10) };
+  assert.deepEqual(stationsUtiles({ pts }, [a(1, 20), a(2, 150), a(3, 200, { h24: false, jours: { 1: [] } }), a(4, 330)], o).map(s => s.id), [2]);
+  assert.deepEqual(stationsUtiles({ pts }, [a(4, 330)], o).map(s => s.id), [4]);   // rien à portée : mieux vaut la montrer
 });

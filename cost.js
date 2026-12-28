@@ -909,7 +909,7 @@ export const PETIT_MAX = 60, PAS_PETIT = 0.5;
 export const estPetit = minRapide => minRapide < PETIT_MAX;
 /** La durée qui dit si un trajet est petit, ou quotidien : la plus courte entre l'estimation de l'appli (`min0`), celle affichée et celle de TomTom sans bouchons.
  *  L'estimation seule comptait 40 min pour 27 sur des petites routes ; la durée affichée seule changerait de mode dans les bouchons. */
-export const dureeRef = r => Math.min(r.min0 ?? r.min, r.min, r.trafic?.sansTrafic || Infinity);
+export const dureeRef = r => { const min = r.min - (r.pause || 0); return Math.min(r.min0 ?? min, min, r.trafic?.sansTrafic || Infinity); };   // sans le plein en route (3.116.0)
 /** Ce que le classement doit recevoir : euros multipliés par `ech`, seuil `n`, seuil du cran Max `nMax`, prix de l'aire `pres`. Un petit trajet
  *  se classe en quarts d'euro : toutes les règles en euros (2 € par marche, 1 € « même prix ») y valent quatre fois moins, le prix de la minute reste. */
 export function regles({ mois = false, petit = false, seuil = MIN_PAR_EURO, pres = PRES_DEF } = {}) {

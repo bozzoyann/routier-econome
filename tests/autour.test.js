@@ -1,7 +1,8 @@
 // Trouver une station autour d'un lieu (3.115.0, autour.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { urlAutour, lireAutour, lireHoraires, ouverture, aMesurer, corpsTemps, lireTemps, lireLieux, poserHoraires, lireAllerRetour, chiffrer, classer, aSuivre } from '../autour.js';
+import { urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, lireLieux, poserHoraires, lireAllerRetour, chiffrer, classer, aSuivre } from '../autour.js';
+import { lireHoraires, ouverture } from '../stations.js';
 
 const jour = (id, h, ferme = '') => ({ '@id': String(id), '@ferme': ferme, ...(h ? { horaire: h.length > 1 ? h.map(un) : un(h[0]) } : {}) }), un = ([a, b]) => ({ '@ouverture': a, '@fermeture': b });
 const texte = JSON.stringify({ jour: [jour(1, [['07.00', '12.00'], ['14.00', '19.30']]), jour(2, [['08.00', '01.00']]), jour(3, null), jour(7, null, '1')] });

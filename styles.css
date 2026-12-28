@@ -87,6 +87,10 @@ form.replie .onglets,form.station :is(.swap,.od>.ac+.swap+.ac,.quand,.trajets,.v
 form.station .od{grid-template-columns:minmax(0,1fr)}
 #sta[hidden]{display:none}.sta-n{font:600 var(--t-l)/1.3 var(--police)}.sta-t{font:500 var(--t-m)/1.2 var(--police);color:var(--mut)}#sta .cadre{padding-top:12px}
 .sta-tit{display:flex;justify-content:space-between;gap:12px;padding:0 4px;font-size:var(--t-s);color:var(--mut)}
+.duo.quatre{grid-template-columns:repeat(4,1fr)}.duo.quatre button{min-height:44px}
+.res-t,.res-l{padding:0 4px;font-weight:600}.res-l{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.res-l small{font-size:var(--t-s);font-weight:500;color:var(--mut)}
+.regle-p{position:relative;height:8px;margin:10px 12px;border-radius:4px;background:var(--line)}.regle-p i{position:absolute;top:0}
+.rp-l{left:0;height:8px;border-radius:4px;background:var(--usure)}.regle-p .rp-m{top:-6px;width:3px;height:20px;margin-left:-1px;background:var(--ink)}.regle-p .rp-s{top:-2px;width:12px;height:12px;margin-left:-6px;border:2px solid var(--bleu);border-radius:50%;background:var(--surf)}.regle-p .rp-s.pris{top:-5px;width:18px;height:18px;margin-left:-9px;background:var(--bleu)}
 .sta-l{list-style:none;margin:0;padding:0}.sta-l li+li{border-top:1px solid var(--line)}
 .sta-l button{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.3 var(--police);text-align:left;cursor:pointer}
 .sta-l small{display:block;font-size:var(--t-s);color:var(--mut)}.sta-l b{font-weight:600}.sta-d{flex:none;text-align:right;white-space:nowrap}.sta-d b{font:600 var(--t-l)/1.2 var(--chiffres);font-variant-numeric:tabular-nums}
@@ -342,6 +346,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .feuille-b[aria-expanded=true] .pic{transform:rotate(180deg)}
 .vol{position:fixed;z-index:1200;display:grid;place-items:center;width:32px;height:32px;margin:-16px 0 0 -16px;border-radius:50%;background:var(--bleu);color:#fff;box-shadow:0 2px 8px rgb(17 24 39/.3);pointer-events:none}.vol .pic{width:18px;height:18px}   /* la pompe qui rejoint Maps (3.87.0) */
 .plein-b{flex:none;width:64px;min-height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);cursor:pointer}
+.plein-b:has(span){width:auto;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font:600 var(--t-m) var(--police);white-space:nowrap}
 .plein-b .pic{width:26px;height:26px}.plein-b[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--bleu-txt)}
 .pl-tit{margin:0;padding:4px 4px 0;font-size:var(--t-s);color:var(--mut)}
 .pl{list-style:none;margin:0;padding:0}
