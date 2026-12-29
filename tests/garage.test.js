@@ -1,7 +1,7 @@
 // Véhicules (garage.js) : conso d'après le type ou la moyenne, ordre de la liste, raccourcis.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPES, vehiculeMoyen, estMoyen, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, MELANGE, CONSOS } from '../garage.js';
+import { TYPES, vehiculeMoyen, estMoyen, estimeDe, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, MELANGE, CONSOS } from '../garage.js';
 import { PROFILS_TYPES, DEF } from '../cost.js';
 
 const T = Object.fromEntries(PROFILS_TYPES.map(t => [t.nom, t]));
@@ -44,4 +44,11 @@ test('lien privé : la voiture y va et en revient, un lien fabriqué ne passe pa
   assert.ok(faux(['a', 'suv', 'Gazole', 1, 2, 3, 0.1]));
   for (const l of [['', 'suv', 'Gazole', 1, 2, 3, 0.1], ['a', 'toString', 'Gazole', 1, 2, 3, 0.1], ['a', 'suv', 'Charbon', 1, 2, 3, 0.1], ['a', 'suv', 'Gazole', -1, 2, 3, 0.1], ['a', 'suv', 'Gazole', '<b>', 2, 3, 0.1], ['a', 'suv', 'Gazole', 1, 2, 3], {}]) assert.equal(faux(l), null);
   for (const x of ['', undefined, '#cle=abc', '#voiture=%', '#voiture=[']) assert.equal(voitureDuLien(x, E), null);
+});
+test('estimation : ville, route et autoroute suivent la moyenne, jusqu\'à ce qu\'une main les règle (3.127.0)', () => {
+  for (const t of TYPES) { assert.ok(estimeDe(t), t.nom); for (const m of [4, 5.5, 6.8, 9, 12]) assert.ok(estimeDe({ ...t, ...ramener(estimeDe(t), m) }), `${t.nom} à ${m}`); }
+  assert.ok(estimeDe({ gabarit: 'suv', carbu: 'E85', ...vehiculeMoyen('suv', 'E85') })); assert.ok(estimeDe({ ...TYPES[0], gabarit: undefined }));
+  assert.equal(estimeDe({ ...TYPES[0], cauto: 9 }), null);
+  // La saisie part du véhicule type, pas des chiffres déjà arrondis : « 12 » passe par « 1 ».
+  const c = TYPES[0]; assert.deepEqual(ramener(estimeDe({ ...c, ...ramener(c, 6.8) }), 12), ramener(c, 12));
 });

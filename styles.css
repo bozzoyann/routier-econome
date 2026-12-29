@@ -151,6 +151,8 @@ form:has(#reprise .fr) .go{position:static}   /* sinon « Comparer » couvre les
 .types [data-v=autre]{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
 /* À remplir (3.125.0, demande de l'auteur) : départ, arrivée et véhicule, cerclés de bleu tant qu'ils manquent. Le fond bleu, lui, dit « choisi ». */
 .od input:required:placeholder-shown{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}#garage.requis{box-shadow:0 0 0 2.5px var(--bleu-txt)}
+/* Fiche ouverte, départ ou arrivée à remplir : le bouton du bas mène au trajet (3.127.0) */
+#suite,form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #go-t{display:none}form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #suite{display:inline}
 .sans-veh{margin:0;text-align:center;font-size:var(--t-s);font-weight:600;color:var(--bleu-txt)}form.replie .sans-veh{display:none}
 #garage{scroll-margin:8px 0 76px}.od input{scroll-margin:32px 0 90px}   /* « Comparer », collé en bas, ne les cache pas : il renvoie au départ quand il manque (3.126.0) */
 #garage .deux{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}@media(max-width:439px){#garage .deux{grid-template-columns:none}}   /* « Compacte ou berline », « Fourgon de plus de 2 m » en entier */
@@ -217,7 +219,12 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .lien{border:0;background:none;padding:0 4px;min-height:44px;color:var(--bleu-txt);font:600 var(--t-s) var(--police);cursor:pointer}
 #toutsuppr{color:var(--bad)}   /* efface tout, pour de bon : ne pas confondre avec « Vider le cache » */
 .cache{margin:0;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:var(--t-s);color:var(--mut)}
-.conso{display:grid;gap:6px}.conso-titre{font-size:var(--t-s);color:var(--mut)}
+.conso{display:grid;gap:8px}
+/* L'estimation, sous la moyenne : une ligne qui s'ouvre sur les trois cases (3.127.0) */
+.conso-d{border:1.5px solid var(--line);border-radius:var(--r-m);padding:0 12px}
+.conso-d>summary{min-height:50px;display:flex;align-items:center;gap:6px}.conso-e{flex:1;display:grid;gap:1px;font-size:var(--t-s);color:var(--ink)}.conso-e small{font-size:var(--t-xs);color:var(--mut)}
+.conso-a,.conso-d .chevron{color:var(--bleu-txt)}.conso-a{font-weight:600;font-size:var(--t-s)}.conso-d .chevron{margin-left:0}
+.conso-d[open] :is(#conso-l,.conso-a){display:none}.conso-d .trois{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:10px}
 .trois{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .trois label{background:var(--surf);border:1.5px solid var(--bord);border-radius:var(--r-m);padding:8px 4px 2px;text-align:center;font-size:var(--t-xs)}
 .prixl{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.trois .saisi{border-color:var(--bleu-txt)}

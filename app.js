@@ -14,7 +14,7 @@ import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
 import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe, offrir, jourOuvre, abonnement } from './tickets.js';
 import { prixDuJour, prixSaisis } from './carburant.js';
-import { TYPES, vehiculeMoyen, estMoyen, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
+import { TYPES, vehiculeMoyen, estMoyen, estimeDe, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, passagesAvec, autour, nbPleins, reserve, PLEIN_MIN, PLEIN_MINS, MARGE as MARGE_L, ouverture } from './stations.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.126.0';
+export const VERSION = '3.127.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -53,7 +53,7 @@ const FUEL_DEF = { 'SP95-E10': 1.95, 'SP98': 2.05, 'Gazole': 2.05, 'E85': 0.95, 
 const ELEC = 'Électrique';
 const unite = c => (c === ELEC ? 'kWh' : 'L');
 function majLibelles(c) {
-  $('consot').textContent = `Consommation (${unite(c)}/100 km)`;
+  $('consot').textContent = `${unite(c)}/100 km`;
 }
 const PKEY = 'rr-profils', CKEY = 'rr-reglages';
 // Champs du formulaire. Le tarif de péage de repli (9 €/100 km) n'est plus un réglage (3.23.0 : 99 % des km payants
@@ -227,6 +227,7 @@ function save() {
   if (!essaye) store.set(CKEY, { ik: s.ik, ikDef: DEF.ik, rembourse: s.rembourse, seuil, pres, pleinMin, cran, arrivee, jours, prix: prices, a110: $('a110').checked, coupe: $('coupe').checked });
   $('litres-l').hidden = s.carbu === ELEC; $('litres-u').textContent = `L, ${Math.round(s.litres / consoMoyenne(s) / MARGE_L * 10) * 10} km`;
   if (document.activeElement !== $('cmoy')) $('cmoy').value = nb1(consoMoyenne(s)).replace(',', '.');
+  $('conso-l').textContent = `Ville ${nb1(s.cville)} · Route ${nb1(s.croute)} · Autoroute ${nb1(s.cauto)}`; $('conso-de').textContent = estimeDe(s) ? 'Estimation d\'après la moyenne' : 'Ajusté à la main';
   majPrix();
 }
 
@@ -2250,7 +2251,7 @@ function poserOnglet(o) {
   for (const b of document.querySelectorAll('[data-onglet]')) b.setAttribute('aria-pressed', b.dataset.onglet === o);
   $('f').classList.toggle('station', st);
   $('from').required = $('to').required = !st;   // champ vide : autour de sa position
-  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'Départ'; $('go').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires'; $('sansveh').textContent = `Choisir un véhicule pour ${st ? 'trouver une station' : 'comparer'}`;
+  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'Départ'; $('go-t').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires'; $('sansveh').textContent = `Choisir un véhicule pour ${st ? 'trouver une station' : 'comparer'}`;
   $('modif-t').textContent = st ? 'Modifier la recherche' : 'Modifier le trajet';
   $('st').className = ''; $('st').textContent = ''; majTrajets();
 }
@@ -2768,6 +2769,11 @@ $('vehtypes').addEventListener('click', e => {
 // Interrupteur dans les réglages simples, sous le véhicule (2.16.0 ; avant : pilule en haut de l'accueil, et mallette
 // des résultats jusqu'en 2.16.1). Les indemnités km apparaissent juste dessous : les réglages restent ouverts.
 $('proChk').addEventListener('change', e => { pro = e.target.checked; render(); });
+// Fiche ouverte et trajet à remplir : le bouton du bas mène au trajet, et replie la fiche (3.127.0, demande de l'auteur : jamais besoin du crayon).
+$('go').addEventListener('click', e => {
+  if (!$('suite').offsetParent) return;   // styles.css décide quand il se montre
+  e.preventDefault(); fiche = false; majGarage(); defilerDoux(behavior => document.querySelector('.od').scrollIntoView({ block: 'nearest', behavior }));
+});
 $('pnom').addEventListener('input', () => {
   actif().nom = $('pnom').value.trim() || 'Sans nom';
   save();
@@ -2795,7 +2801,11 @@ $('carbu').addEventListener('change', () => {
 });
 for (const k of KEYS) $(k).addEventListener('input', render);
 // La moyenne de l'ordinateur de bord : ville, route et autoroute suivent, dans le même rapport (3.67.0).
-$('cmoy').addEventListener('input', () => { for (const [k, v] of Object.entries(ramener(settings(), num('cmoy')))) $(k).value = v; render(); });
+// Toujours depuis les chiffres d'avant la saisie, ou ceux du véhicule type : « 12 » passe par « 1 », et l'arrondi faussait le rapport (3.127.0).
+let moyDe = null;
+const baseMoy = () => { const p = settings(); return estimeDe(p) || p; };
+$('cmoy').addEventListener('focus', () => { moyDe = baseMoy(); }); $('cmoy').addEventListener('blur', () => { moyDe = null; });
+$('cmoy').addEventListener('input', () => { for (const [k, v] of Object.entries(ramener(moyDe || baseMoy(), num('cmoy')))) if (num('cmoy') > 0) $(k).value = v; render(); });
 $('a110').addEventListener('change', render);
 $('jours').addEventListener('change', e => { jours = lireJours(e.target.value); e.target.value = jours; render(); });
 // Ticket coupé remis en route après une recherche faite sans lui : les coupes des trajets se cherchent alors, en silence.

@@ -25,6 +25,13 @@ export function vehiculeMoyen(gabarit, carbu) {
 /** Le véhicule a-t-il encore les chiffres moyens de son type ? Alors ils suivent un changement de gabarit ou de carburant. */
 export const estMoyen = (p, gabarit, carbu, cles = CONSOS) => { const m = vehiculeMoyen(gabarit, carbu); return cles.every(k => Math.abs(p[k] - m[k]) < 1e-6); };
 
+/** Le véhicule type dont ville, route et autoroute gardent le rapport, à l'arrondi près : elles en sont estimées. Aucun : réglées à la main (3.127.0). */
+export function estimeDe(p) {
+  const m = consoMoyenne(p); let t = null, min = 0.12;
+  for (const x of [vehiculeMoyen(p.gabarit || 'compacte', p.carbu), ...TYPES]) { const e = Math.max(...CONSOS.map(k => Math.abs(p[k] - x[k] * m / consoMoyenne(x)))); if (e < min) { min = e; t = x; } }
+  return t;
+}
+
 /** Les trois consommations ramenées à une moyenne lue sur l'ordinateur de bord, sans changer leur rapport. */
 export function ramener(p, moyenne) {
   const m = consoMoyenne(p);

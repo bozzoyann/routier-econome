@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La moyenne suffit, et le premier trajet sans crayon : **3.127.0 (29 décembre 2026)**
+
+- **Retour de l'auteur** : « Pourquoi il y a la conso moyenne et les trois consos ? » Quatre cases pareilles faisaient lire la moyenne comme une quatrième conso. Une seule case maintenant, « Conso moyenne », et dessous ce qu'elle donne : « Estimation d'après la moyenne, Ville 6,5 · Route 4,8 · Autoroute 6,2, Ajuster ». Un toucher ouvre les trois cases ; réglées à la main, la ligne le dit.
+- **Le bouton du bas mène au trajet** : fiche ouverte, départ ou arrivée vide, il dit « Choisir le trajet », replie la fiche et montre les deux champs. Avant, il fallait retoucher le crayon, et rien ne le disait (« inacceptable » à la première visite).
+- **Trouvé en passant** : taper « 12 » passait par « 1 », et l'arrondi à 0,1 faussait le rapport ville, route, autoroute. La saisie part maintenant du véhicule type (`estimeDe`), ou des chiffres d'avant la saisie.
+
 ### Première visite : le garage en premier : **3.126.0 (29 décembre 2026)**
 
 - **Choix de l'auteur** : garage vide, il passe en tête, avant le trajet et les astuces. La phrase et le cercle se voient donc sur tous les écrans, sans défiler.
