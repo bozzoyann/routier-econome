@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Confirmer avant de quitter le détail : **3.129.1 (29 décembre 2026)**
+
+- **Demande de l'auteur** : replier change les prix (18,03 € de carburant contre 14,16 € sur un essai forcé). Si ville, route ou autoroute ont été réglées, l'appli demande d'abord. Rien de réglé : on replie sans question.
+- « Ajuster » retiré de « Plus de réglages » : la flèche suffit.
+
 ### Conso : moyenne ou détail, selon qu'on déplie : **3.129.0 (29 décembre 2026)**
 
 - **Choix de l'auteur** : pas d'interrupteur. Repliée, la fiche demande la moyenne et l'appli estime le reste ; dépliée, la moyenne s'efface et ville, route, autoroute se règlent. Replier rend l'estimation d'avant (il revient sur son choix de la 3.128.0).

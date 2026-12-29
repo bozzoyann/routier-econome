@@ -67,6 +67,8 @@ export function nomLibre(nom, pris = []) {
 /** Deux façons de donner sa conso (3.129.0, choix de l'auteur) : la moyenne seule, ou le détail ville, route, autoroute. Déplier ou replier la ligne suffit à choisir ;
  *  aucun autre bouton. `detail` : déplié ; à la première lecture, une voiture réglée à la main l'est déjà, et ses chiffres ne bougent pas. */
 export const enDetail = p => p.detail ??= !estimeDe(p);
+/** Des chiffres réglés à la main, que replier changerait : à confirmer d'abord (3.129.1). */
+export const detailRegle = p => enDetail(p) && String(CONSOS.map(k => p[k])) !== String(p.estime);
 /** Déplier : on part de l'estimation, ou des chiffres réglés la dernière fois (`regle`). Replier : l'estimation d'avant revient (`estime`), sans perdre ces chiffres. */
 export function basculerDetail(p) {
   const lire = () => CONSOS.map(k => p[k]), poser = l => CONSOS.forEach((k, i) => { p[k] = l[i]; });

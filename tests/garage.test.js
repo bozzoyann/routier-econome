@@ -1,7 +1,7 @@
 // Véhicules (garage.js) : conso d'après le type ou la moyenne, ordre de la liste, raccourcis.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, MELANGE, CONSOS } from '../garage.js';
+import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, detailRegle, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, MELANGE, CONSOS } from '../garage.js';
 import { PROFILS_TYPES, DEF } from '../cost.js';
 
 const T = Object.fromEntries(PROFILS_TYPES.map(t => [t.nom, t]));
@@ -56,10 +56,10 @@ test('moyenne ou détail : déplier et replier choisissent, sans rien perdre (3.
   const v = p => CONSOS.map(k => p[k]), t = TYPES[2], p = { ...t };
   assert.equal(enDetail(p), false); basculerDetail(p); assert.equal(p.detail, true); assert.deepEqual(v(p), v(t));   // déplié : l'estimation, à ajuster
   basculerDetail(p); assert.deepEqual([v(p), p.regle, p.detail], [v(t), undefined, false]);   // rien touché : rien retenu
-  basculerDetail(p); p.cauto = 9; basculerDetail(p); assert.deepEqual(v(p), v(t), 'replié : l\'estimation d\'avant');
+  basculerDetail(p); assert.equal(detailRegle(p), false); p.cauto = 9; assert.equal(detailRegle(p), true); basculerDetail(p); assert.equal(detailRegle(p), false, 'replié : rien à confirmer'); assert.deepEqual(v(p), v(t), 'replié : l\'estimation d\'avant');
   basculerDetail(p); assert.equal(p.cauto, 9, 'redéplié : ses chiffres reviennent');
   // Une voiture réglée à la main avant cette version : dépliée, chiffres intacts ; repliée, même moyenne ; redépliée, tout revient.
   const vieux = { gabarit: 'compacte', carbu: 'SP95-E10', cville: 7.7, croute: 5.7, cauto: 9 }, avant = v(vieux);
-  assert.equal(enDetail(vieux), true); assert.deepEqual(v(vieux), avant); const m = consoMoyenne(vieux);
+  assert.equal(enDetail(vieux), true); assert.equal(detailRegle(vieux), true); assert.deepEqual(v(vieux), avant); const m = consoMoyenne(vieux);
   basculerDetail(vieux); assert.ok(estimeDe(vieux)); assert.ok(Math.abs(consoMoyenne(vieux) - m) < 0.06); basculerDetail(vieux); assert.deepEqual(v(vieux), avant);
 });

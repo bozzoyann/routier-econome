@@ -14,7 +14,7 @@ import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
 import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe, offrir, jourOuvre, abonnement } from './tickets.js';
 import { prixDuJour, prixSaisis } from './carburant.js';
-import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
+import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, detailRegle, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, passagesAvec, autour, nbPleins, reserve, PLEIN_MIN, PLEIN_MINS, MARGE as MARGE_L, ouverture } from './stations.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.129.0';
+export const VERSION = '3.129.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2811,7 +2811,9 @@ let moyDe = null;
 const baseMoy = () => { const p = settings(); return estimeDe(p) || p; };
 $('cmoy').addEventListener('focus', () => { moyDe = baseMoy(); }); $('cmoy').addEventListener('blur', () => { moyDe = null; });
 $('consod').firstElementChild.addEventListener('click', e => {   // l'ouverture suit le mode, pas l'inverse
-  e.preventDefault(); const p = basculerDetail(actif()); for (const k of CONSOS) $(k).value = versChamp(k, p[k]); render();
+  e.preventDefault(); const p = actif();
+  if (detailRegle(p) && !confirm('Revenir à la conso moyenne ? Ville, route et autoroute seront de nouveau estimées.')) return;   // les prix changent (3.129.1, demande de l'auteur)
+  basculerDetail(p); for (const k of CONSOS) $(k).value = versChamp(k, p[k]); render();
 });
 $('cmoy').addEventListener('input', () => { if (moyDe) delete actif().regle; for (const [k, v] of Object.entries(ramener(moyDe || baseMoy(), num('cmoy')))) if (num('cmoy') > 0) $(k).value = v; render(); });
 $('a110').addEventListener('change', render);
