@@ -5,6 +5,10 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La confirmation dit que rien ne se perd : **3.129.2 (29 décembre 2026)**
+
+- **Choix de l'auteur** : « Revenir à la conso moyenne ? Les chiffres réglés restent gardés. » La question revient à chaque repli d'une conso réglée à la main.
+
 ### Confirmer avant de quitter le détail : **3.129.1 (29 décembre 2026)**
 
 - **Demande de l'auteur** : replier change les prix (18,03 € de carburant contre 14,16 € sur un essai forcé). Si ville, route ou autoroute ont été réglées, l'appli demande d'abord. Rien de réglé : on replie sans question.
