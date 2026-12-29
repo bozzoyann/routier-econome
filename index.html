@@ -77,16 +77,13 @@ function manque() {
 <div class="types" id="vehtypes" role="group" aria-labelledby="veh-t" hidden></div>
 <div class="plus-corps" id="fiche" hidden>
 <fieldset>
-<div class="prof"><label>Nom<input id="pnom" maxlength="40" autocomplete="off"></label>
-<button type="button" class="icone" id="pdel" aria-label="Supprimer le véhicule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
-</div>
 <div class="deux">
 <label>Gabarit<select id="gabarit"></select></label>
 <label>Énergie<select id="carbu"><option>SP95-E10</option><option>SP98</option><option>Gazole</option><option>E85</option><option>GPL</option><option>Électrique</option></select></label>
 </div>
 <!-- Une seule consommation à donner, la moyenne ; ville, route et autoroute en sont estimées, et s'ajustent (3.127.0) -->
 <div class="conso">
-<label>Conso moyenne<span class="u court"><input id="cmoy" type="number" step="any" min="0" inputmode="decimal"><span id="consot">L/100 km</span></span></label>
+<label id="cmoy-l">Conso moyenne<span class="u court"><input id="cmoy" type="number" step="any" min="0" inputmode="decimal"><span id="consot">L/100 km</span></span></label>
 <details class="conso-d" id="consod">
 <summary><span class="conso-e"><small id="conso-de">Estimation d'après la moyenne</small><span class="conso-v" id="conso-l"></span></span><span class="conso-a">Ajuster</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="trois">
@@ -98,6 +95,9 @@ function manque() {
 <details class="conso-d" id="plusd">
 <summary><span class="conso-e"><small>Plus de réglages</small><span class="conso-v" id="plus-l"></span></span><span class="conso-a">Ajuster</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="plus-d">
+<div class="prof"><label>Nom<input id="pnom" maxlength="40" autocomplete="off"></label>
+<button type="button" class="icone" id="pdel" aria-label="Supprimer le véhicule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+</div>
 <label class="reserv" id="litres-l">Un plein<span class="u court"><input id="litres" type="number" step="any" min="1" inputmode="decimal"><span id="litres-u">L</span></span></label>
 <div class="usure"><label>Usure et entretien<span class="u"><input id="usure" type="number" step="any" min="0" inputmode="decimal"><span>€/100 km</span></span></label><button type="button" class="secondaire" id="wizbtn" aria-controls="wiz">Affiner</button></div>
 <details class="wiz" id="wiz">

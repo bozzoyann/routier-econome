@@ -14,7 +14,7 @@ import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
 import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle, jumeauCoupe, offrir, jourOuvre, abonnement } from './tickets.js';
 import { prixDuJour, prixSaisis } from './carburant.js';
-import { TYPES, vehiculeMoyen, estMoyen, estimeDe, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
+import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, passagesAvec, autour, nbPleins, reserve, PLEIN_MIN, PLEIN_MINS, MARGE as MARGE_L, ouverture } from './stations.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.128.0';
+export const VERSION = '3.129.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -227,8 +227,10 @@ function save() {
   if (!essaye) store.set(CKEY, { ik: s.ik, ikDef: DEF.ik, rembourse: s.rembourse, seuil, pres, pleinMin, cran, arrivee, jours, prix: prices, a110: $('a110').checked, coupe: $('coupe').checked });
   $('litres-l').hidden = s.carbu === ELEC; $('litres-u').textContent = `L, ${Math.round(s.litres / consoMoyenne(s) / MARGE_L * 10) * 10} km`;
   if (document.activeElement !== $('cmoy')) $('cmoy').value = nb1(consoMoyenne(s)).replace(',', '.');
-  $('conso-l').textContent = `Ville ${nb1(s.cville)} · Route ${nb1(s.croute)} · Autoroute ${nb1(s.cauto)}`; $('conso-de').textContent = estimeDe(s) ? 'Estimation d\'après la moyenne' : 'Ajusté à la main';
-  $('plus-l').textContent = `${s.carbu === ELEC ? '' : `Plein ${String(s.litres).replace('.', ',')} L · `}Usure ${String(versChamp('usure', s.usure)).replace('.', ',')} €/100 km`;
+  $('conso-l').textContent = `Ville ${nb1(s.cville)} · Route ${nb1(s.croute)} · Autoroute ${nb1(s.cauto)}`; 
+  const detail = enDetail(p);   // déplié : la moyenne s'efface, chacune se règle
+  $('consod').open = detail; $('cmoy-l').hidden = detail; $('conso-de').textContent = detail ? `Conso détaillée (${unite(p.carbu)}/100 km)` : 'Estimation d\'après la moyenne';
+  $('plus-l').textContent = `Nom, ${s.carbu === ELEC ? '' : `plein ${String(s.litres).replace('.', ',')} L, `}usure ${String(versChamp('usure', s.usure)).replace('.', ',')} €/100 km`;
   majPrix();
 }
 
@@ -2754,7 +2756,7 @@ $('vehs').addEventListener('click', e => {
   if (e.target.closest('#vehtous')) { tousVus = true; majGarage(); }
 });
 $('vehplus').addEventListener('click', () => { ajoute = !ajoute; majGarage(); });
-// Un modèle entre au garage avec ses chiffres moyens, et sa fiche s'ouvre pour l'ajuster (3.123.0, choix de l'auteur). « Créer un véhicule » part d'une compacte essence ; lui seul demande un nom, donc le clavier.
+// Un modèle entre au garage avec ses chiffres moyens, et sa fiche s'ouvre pour l'ajuster (3.123.0, choix de l'auteur). « Créer un véhicule » part d'une compacte essence. Jamais de clavier : le nom est dans « Plus de réglages » (3.129.0).
 $('vehtypes').addEventListener('click', e => {
   const b = e.target.closest('[data-v]'); if (!b) return;
   const autre = b.dataset.v === 'autre', { nom, ...t } = TYPES[autre ? 1 : +b.dataset.v];
@@ -2762,7 +2764,6 @@ $('vehtypes').addEventListener('click', e => {
   profils.list.push(p);
   ajoute = false; fiche = true;
   prendreVehicule(p.id);
-  if (autre) return $('pnom').select();
   $('vehs').querySelector(`[data-v="${CSS.escape(p.id)}"]`)?.focus({ preventScroll: true });
   defilerDoux(behavior => $('garage').scrollIntoView({ block: 'nearest', behavior }));   // toute la fiche, au-dessus de « Comparer »
 });
@@ -2792,6 +2793,8 @@ $('pdel').addEventListener('click', () => {
 function suivreType(g0, c0, g, c) {
   const p = settings(), m = vehiculeMoyen(g, c);
   if (estMoyen(p, g0, c0)) for (const k of CONSOS) $(k).value = m[k];
+  const a = actif(); if (a.estime && estMoyen(Object.fromEntries(CONSOS.map((k, i) => [k, a.estime[i]])), g0, c0)) a.estime = CONSOS.map(k => m[k]);
+  if (c !== c0) delete a.regle;   // des litres ne valent pas des kWh
   if (estMoyen(p, g0, c0, ['usure'])) $('usure').value = versChamp('usure', m.usure);
 }
 $('carbu').addEventListener('change', () => {
@@ -2807,7 +2810,10 @@ for (const k of KEYS) $(k).addEventListener('input', render);
 let moyDe = null;
 const baseMoy = () => { const p = settings(); return estimeDe(p) || p; };
 $('cmoy').addEventListener('focus', () => { moyDe = baseMoy(); }); $('cmoy').addEventListener('blur', () => { moyDe = null; });
-$('cmoy').addEventListener('input', () => { for (const [k, v] of Object.entries(ramener(moyDe || baseMoy(), num('cmoy')))) if (num('cmoy') > 0) $(k).value = v; render(); });
+$('consod').firstElementChild.addEventListener('click', e => {   // l'ouverture suit le mode, pas l'inverse
+  e.preventDefault(); const p = basculerDetail(actif()); for (const k of CONSOS) $(k).value = versChamp(k, p[k]); render();
+});
+$('cmoy').addEventListener('input', () => { if (moyDe) delete actif().regle; for (const [k, v] of Object.entries(ramener(moyDe || baseMoy(), num('cmoy')))) if (num('cmoy') > 0) $(k).value = v; render(); });
 $('a110').addEventListener('change', render);
 $('jours').addEventListener('change', e => { jours = lireJours(e.target.value); e.target.value = jours; render(); });
 // Ticket coupé remis en route après une recherche faite sans lui : les coupes des trajets se cherchent alors, en silence.

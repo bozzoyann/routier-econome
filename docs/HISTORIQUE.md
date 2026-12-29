@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Conso : moyenne ou détail, selon qu'on déplie : **3.129.0 (29 décembre 2026)**
+
+- **Choix de l'auteur** : pas d'interrupteur. Repliée, la fiche demande la moyenne et l'appli estime le reste ; dépliée, la moyenne s'efface et ville, route, autoroute se règlent. Replier rend l'estimation d'avant (il revient sur son choix de la 3.128.0).
+- **Rien ne se perd** (`basculerDetail`) : les chiffres réglés à la main reviennent si on redéplie, sauf si la moyenne a été changée entre-temps : le détail en repart alors. Une voiture déjà réglée à la main s'ouvre dépliée, ses chiffres intacts.
+- **Le nom passe dans « Plus de réglages »** (choix de l'auteur), avec la suppression. Toucher « Créer un véhicule » n'ouvre donc plus le clavier.
+
 ### Fiche courte, et le trajet repasse en tête : **3.128.0 (29 décembre 2026)**
 
 - **« Plus de réglages »** (choix de l'auteur) : le plein et l'usure, remplis d'avance, se replient sous une ligne qui montre leurs valeurs (« Plein 40 L · Usure 7 €/100 km »). Même présentation que l'estimation des consos. La fiche : nom, gabarit, énergie, conso.
