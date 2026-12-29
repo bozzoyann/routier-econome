@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Première visite : le garage en premier : **3.126.0 (29 décembre 2026)**
+
+- **Choix de l'auteur** : garage vide, il passe en tête, avant le trajet et les astuces. La phrase et le cercle se voient donc sur tous les écrans, sans défiler.
+- **Il redescend à la première recherche**, quand la saisie se replie, pas dès qu'un modèle est touché : sa fiche s'ouvre à ce moment-là, elle aurait sauté sous le doigt.
+- Dernier véhicule supprimé : le garage remonte en tête, et la page le suit.
+- **Trouvé en essayant** : fiche ouverte, « Comparer » sans trajet renvoyait à un départ caché derrière lui. La page défile maintenant assez pour le montrer.
+
 ### « Choisir un véhicule pour comparer » : **3.125.1 (29 décembre 2026)**
 
 - **Choix de l'auteur** : garage vide, cette phrase prend la place du bouton, juste sous le garage. Le cercle montre où toucher ; elle dit ce que cela débloque. « Pour trouver une station » dans l'autre onglet.
