@@ -60,7 +60,7 @@ function manque() {
 <div class="trajets" id="trajets" hidden></div>
 </div>
 <!-- Astuces : elles tiennent au trajet, pas au véhicule (3.67.5, demande de l'auteur) ; après une recherche, ce que chacune y rapporte -->
-<div class="vite">
+<div class="vite" id="astuces">
 <div class="tuiles-t"><span id="ast-t">Astuces</span></div>
 <div class="ruses" role="group" aria-labelledby="ast-t">
 <label class="ruse"><input type="checkbox" id="a110" checked><svg class="p110" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><text x="12" y="15.4">110</text></svg><b>À 110</b><small id="g-a110"></small></label>
@@ -77,23 +77,29 @@ function manque() {
 <div class="types" id="vehtypes" role="group" aria-labelledby="veh-t" hidden></div>
 <div class="plus-corps" id="fiche" hidden>
 <fieldset>
-<div class="prof"><label>Nom<input id="pnom" maxlength="40" autocomplete="off"></label>
-<button type="button" class="icone" id="pdel" aria-label="Supprimer le véhicule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
-</div>
 <div class="deux">
 <label>Gabarit<select id="gabarit"></select></label>
 <label>Énergie<select id="carbu"><option>SP95-E10</option><option>SP98</option><option>Gazole</option><option>E85</option><option>GPL</option><option>Électrique</option></select></label>
 </div>
-<div class="conso"><span class="conso-titre" id="consot">Consommation (L/100 km)</span>
+<!-- Une seule consommation à donner, la moyenne ; ville, route et autoroute en sont estimées, et s'ajustent (3.127.0) -->
+<div class="conso">
+<label id="cmoy-l">Conso moyenne<span class="u court"><input id="cmoy" type="number" step="any" min="0" inputmode="decimal"><span id="consot">L/100 km</span></span></label>
+<details class="conso-d" id="consod">
+<summary><span class="conso-e"><small id="conso-de">Estimation d'après la moyenne</small><span class="conso-v" id="conso-l"></span></span><span class="conso-a">Ajuster</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="trois">
-<label>Moyenne<input id="cmoy" type="number" step="any" min="0" inputmode="decimal"></label>
 <label>Ville<input id="cville" type="number" step="any" min="0" inputmode="decimal"></label>
 <label>Route<input id="croute" type="number" step="any" min="0" inputmode="decimal"></label>
 <label>Autoroute<input id="cauto" type="number" step="any" min="0" inputmode="decimal"></label>
-</div></div>
+</div></details></div>
+<!-- Remplis d'avance : repliés, la fiche tient en un coup d'œil (3.128.0) -->
+<details class="conso-d" id="plusd">
+<summary><span class="conso-e"><small>Plus de réglages</small><span class="conso-v" id="plus-l"></span></span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<div class="plus-d">
+<div class="prof"><label>Nom<input id="pnom" maxlength="40" autocomplete="off"></label>
+<button type="button" class="icone" id="pdel" aria-label="Supprimer le véhicule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
+</div>
 <label class="reserv" id="litres-l">Un plein<span class="u court"><input id="litres" type="number" step="any" min="1" inputmode="decimal"><span id="litres-u">L</span></span></label>
 <div class="usure"><label>Usure et entretien<span class="u"><input id="usure" type="number" step="any" min="0" inputmode="decimal"><span>€/100 km</span></span></label><button type="button" class="secondaire" id="wizbtn" aria-controls="wiz">Affiner</button></div>
-</fieldset>
 <details class="wiz" id="wiz">
 <summary>Affiner l'usure du véhicule<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <p class="hint">Ne compte que ce qui s'use avec les kilomètres. Remplacer les exemples par les montants réels.</p>
@@ -113,8 +119,13 @@ function manque() {
 <p class="wtot">Total : <b id="wtot"></b> <button type="button" class="secondaire" id="wapp">Appliquer au profil</button></p>
 </details>
 </div>
+</details>
+</fieldset>
 </div>
-<button class="go" id="go">Comparer les itinéraires</button>
+</div>
+<!-- Garage vide : la phrase prend la place du bouton (3.125.1) -->
+<p class="sans-veh" id="sansveh" hidden>Choisir un véhicule pour comparer</p>
+<button class="go" id="go"><span id="go-t">Comparer les itinéraires</span><span id="suite">Choisir le trajet</span></button>
 <details class="regl" id="regl">
 <summary><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="regl-titre">Réglages</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="regl-corps">
@@ -152,7 +163,10 @@ function manque() {
 <p id="st" role="status"></p>
 </div>
 <div class="feuille">
-<button type="button" class="poignee" id="poignee" aria-label="Agrandir la carte" aria-expanded="false" aria-controls="carte"></button>
+<div class="poignee" id="poignee">
+<button type="button" data-volet="1" aria-label="Monter le panneau"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l8-8 8 8"/></svg></button>
+<button type="button" data-volet="-1" aria-label="Descendre le panneau"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l8 8 8-8"/></svg></button>
+</div>
 <section id="sta" aria-live="polite" hidden></section>
 <section id="res" hidden>
 <ul id="list"></ul>
@@ -205,11 +219,11 @@ function manque() {
 </div>
 <h3 class="calc-tit">Dans le détail</h3>
 <div class="sujets">
-<details class="sujet"><summary>Classement<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Dans la liste, chaque écart se lit avec la ligne du dessus ; sur les pastilles, avec le plus rapide.</li><li>Trajets rentables (points bleus) : chacun rapporte au moins 2&nbsp;€ de plus que le précédent, et 1&nbsp;€ toutes les <span class="seuil-n">4&nbsp;min</span>. Trajet de moins d'une heure : 50 centimes suffisent.</li><li>À quelques euros près, le trajet où l'on croise une aire le plus souvent passe devant (réglage « Favoriser l'autoroute ») ; à même prix, la grande route. Pour 5&nbsp;min de plus au maximum, et sauf en Max.</li></ul></details>
+<details class="sujet"><summary>Classement<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Dans la liste, chaque écart se lit avec la ligne du dessus ; sur les pastilles, avec le plus rapide.</li><li>Trajets rentables (points bleus) : chacun rapporte au moins 2&nbsp;€ de plus que le précédent, et 1&nbsp;€ toutes les <span class="seuil-n">4&nbsp;min</span>. Trajet unique à moins de 10&nbsp;€ : 50 centimes suffisent.</li><li>À quelques euros près, le trajet où l'on croise une aire le plus souvent passe devant (réglage « Favoriser l'autoroute ») ; à même prix, la grande route. Pour 5&nbsp;min de plus au maximum, et sauf en Max.</li></ul></details>
 <details class="sujet"><summary>Détour accepté<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Limites : tableau ci-dessus, selon la durée du plus rapide, sans trafic.</li><li>Dépassées de 10&nbsp;% au plus si le trajet rapporte le double du seuil d'économie ; de moitié, en Pressé et en Équilibré, s'il rapporte au moins 1&nbsp;€ par minute.</li><li>Même trajet sous plusieurs pastilles : Pressé ou Équilibré prend un trajet plus rapide, s'il vaut le coup.</li><li>Toucher un trajet le choisit : son détour devient le détour accepté, pour cette recherche.</li></ul></details>
 <details class="sujet"><summary>Étapes<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Sur départementale : les villes traversées et leur heure, quatre au plus. Sans ville, les numéros des routes.</li><li>Sept au plus : ni les routes de moins de 10&nbsp;km, ni les rues, ni les ronds-points.</li><li>Direction en couleur pleine : le panneau relevé sur la carte. En pointillés : la grande ville suivante, qui peut différer du panneau. En gris : la direction d'après.</li><li>Panneau bleu sur autoroute, vert vers une grande ville, blanc sinon.</li><li>Sortie sans numéro : la carte n'en connaît pas.</li></ul></details>
 <details class="sujet"><summary>Carburant<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Consommation ville, route ou autoroute, tronçon par tronçon.</li><li>Prix du jour des stations autour du départ, ou prix saisi dans les réglages.</li><li>Pompe : une station au départ, puis une tous les 200&nbsp;km environ, trois au moins.</li><li>Électrique (essai) : prix du kWh à saisir, environ 0,25&nbsp;€ à la maison, 0,50&nbsp;€ sur borne rapide.</li></ul></details>
-<details class="sujet"><summary>Plein en route<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>« Un plein », en litres, se règle dans la fiche du véhicule. Réservoir supposé plein au départ ; il se change sous la pompe.</li><li>Litres du trajet, plus 20&nbsp;% de marge : au-delà du réservoir, un plein s'ajoute à la durée, et le classement en tient compte.</li><li>Le détour jusqu'à la station s'affiche avec elle ; il n'est pas dans la durée.</li><li>Trajet quotidien, électrique, ou calcul repris en route : aucun plein compté.</li></ul></details>
+<details class="sujet"><summary>Plein en route<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>« Un plein », en litres, se règle dans la fiche du véhicule, « Plus de réglages ». Réservoir supposé plein au départ ; il se change sous la pompe.</li><li>Litres du trajet, plus 20&nbsp;% de marge : au-delà du réservoir, un plein s'ajoute à la durée, et le classement en tient compte.</li><li>Le détour jusqu'à la station s'affiche avec elle ; il n'est pas dans la durée.</li><li>Trajet quotidien, électrique, ou calcul repris en route : aucun plein compté.</li></ul></details>
 <details class="sujet"><summary>Station autour de soi<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>La plus rentable : un plein au prix de la station, plus le carburant et l'usure de l'aller et du retour. Le temps compte au seuil d'économie des trajets.</li><li>La plus rapide : aller et retour les plus courts. Si elle est ouverte à l'arrivée, les stations plus chères et plus loin ne sont pas montrées, sauf une ouverte 24&nbsp;h/24.</li><li>Prix de moins de 5 jours, stations en rupture ou fermées à l'arrivée écartées ; pas d'autoroute ni de péage.</li><li>Horaires : automate 24&nbsp;h/24, puis données de l'État, puis TomTom (clé avec la recherche de lieux). Sans réponse, « à vérifier », et jamais en premier.</li></ul></details>
 <details class="sujet"><summary>Relief<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Altitudes tous les 100&nbsp;m ; les bosses de moins de 20&nbsp;m ne comptent pas.</li><li>Environ 0,17&nbsp;L d'essence par 100&nbsp;m de montée, pour une compacte chargée ; la moitié revient en descente.</li></ul></details>
 <details class="sujet"><summary>Vent<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Vent prévu à l'heure de passage (Open-Meteo), en moyenne, le même pour tous les trajets. Vent de travers ignoré.</li><li>L'air pèse 70&nbsp;% de la consommation d'une compacte à 130, 54&nbsp;% à 90.</li></ul></details>

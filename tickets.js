@@ -330,7 +330,8 @@ export function ticketsTrajet(r, res, exclus = new Set(), opts) {
 /**
  * Flux libre de l'A79 (3.23.0) : à chaque point de péage, un portique de part et d'autre de l'échangeur. Qui franchit
  * les deux paie le prix « Transit », moins que la somme : les deux billets deviennent un. Sur tout le trajet, pas
- * seulement dans une suite : la carte coupe parfois le péage entre les deux portiques (Molinet, vers l'est).
+ * seulement dans une suite : la carte coupe parfois le péage entre les deux portiques (Molinet, vers l'est). La suite du
+ * second portique garde alors ses tronçons, déjà payés, sans aucun billet (`billets: []`).
  */
 export function transitsTrajet(out, res) {
   for (const tr of res.transits || []) {

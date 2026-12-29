@@ -5,6 +5,93 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La confirmation dit que rien ne se perd : **3.129.2 (29 décembre 2026)**
+
+- **Choix de l'auteur** : « Revenir à la conso moyenne ? Les chiffres réglés restent gardés. » La question revient à chaque repli d'une conso réglée à la main.
+
+### Confirmer avant de quitter le détail : **3.129.1 (29 décembre 2026)**
+
+- **Demande de l'auteur** : replier change les prix (18,03 € de carburant contre 14,16 € sur un essai forcé). Si ville, route ou autoroute ont été réglées, l'appli demande d'abord. Rien de réglé : on replie sans question.
+- « Ajuster » retiré de « Plus de réglages » : la flèche suffit.
+
+### Conso : moyenne ou détail, selon qu'on déplie : **3.129.0 (29 décembre 2026)**
+
+- **Choix de l'auteur** : pas d'interrupteur. Repliée, la fiche demande la moyenne et l'appli estime le reste ; dépliée, la moyenne s'efface et ville, route, autoroute se règlent. Replier rend l'estimation d'avant (il revient sur son choix de la 3.128.0).
+- **Rien ne se perd** (`basculerDetail`) : les chiffres réglés à la main reviennent si on redéplie, sauf si la moyenne a été changée entre-temps : le détail en repart alors. Une voiture déjà réglée à la main s'ouvre dépliée, ses chiffres intacts.
+- **Le nom passe dans « Plus de réglages »** (choix de l'auteur), avec la suppression. Toucher « Créer un véhicule » n'ouvre donc plus le clavier.
+
+### Fiche courte, et le trajet repasse en tête : **3.128.0 (29 décembre 2026)**
+
+- **« Plus de réglages »** (choix de l'auteur) : le plein et l'usure, remplis d'avance, se replient sous une ligne qui montre leurs valeurs (« Plein 40 L · Usure 7 €/100 km »). Même présentation que l'estimation des consos. La fiche : nom, gabarit, énergie, conso.
+- **Le trajet repasse en tête dès que la fiche se referme** (demande de l'auteur) : « Choisir le trajet », crayon ou recherche. Avant, le garage restait au-dessus jusqu'à la première recherche. Il n'est en tête que vide, ou le temps de régler ce premier véhicule.
+- **Écarté** : un retour à l'estimation des consos après un réglage à la main (choix de l'auteur : c'est rare).
+
+### La moyenne suffit, et le premier trajet sans crayon : **3.127.0 (29 décembre 2026)**
+
+- **Retour de l'auteur** : « Pourquoi il y a la conso moyenne et les trois consos ? » Quatre cases pareilles faisaient lire la moyenne comme une quatrième conso. Une seule case maintenant, « Conso moyenne », et dessous ce qu'elle donne : « Estimation d'après la moyenne, Ville 6,5 · Route 4,8 · Autoroute 6,2, Ajuster ». Un toucher ouvre les trois cases ; réglées à la main, la ligne le dit.
+- **Le bouton du bas mène au trajet** : fiche ouverte, départ ou arrivée vide, il dit « Choisir le trajet », replie la fiche et montre les deux champs. Avant, il fallait retoucher le crayon, et rien ne le disait (« inacceptable » à la première visite).
+- **Trouvé en passant** : taper « 12 » passait par « 1 », et l'arrondi à 0,1 faussait le rapport ville, route, autoroute. La saisie part maintenant du véhicule type (`estimeDe`), ou des chiffres d'avant la saisie.
+
+### Première visite : le garage en premier : **3.126.0 (29 décembre 2026)**
+
+- **Choix de l'auteur** : garage vide, il passe en tête, avant le trajet et les astuces. La phrase et le cercle se voient donc sur tous les écrans, sans défiler.
+- **Il redescend à la première recherche**, quand la saisie se replie, pas dès qu'un modèle est touché : sa fiche s'ouvre à ce moment-là, elle aurait sauté sous le doigt.
+- Dernier véhicule supprimé : le garage remonte en tête, et la page le suit.
+- **Trouvé en essayant** : fiche ouverte, « Comparer » sans trajet renvoyait à un départ caché derrière lui. La page défile maintenant assez pour le montrer.
+
+### « Choisir un véhicule pour comparer » : **3.125.1 (29 décembre 2026)**
+
+- **Choix de l'auteur** : garage vide, cette phrase prend la place du bouton, juste sous le garage. Le cercle montre où toucher ; elle dit ce que cela débloque. « Pour trouver une station » dans l'autre onglet.
+- L'ancien message, le même mot pour mot, tout en bas sous « Réglages » et seulement après un lancement, est retiré.
+
+### Ce qui reste à remplir, cerclé de bleu : **3.125.0 (29 décembre 2026)**
+
+- **Demande de l'auteur** : sans véhicule, « Comparer » n'est plus là (3.123.1), et rien ne disait pourquoi. Départ, arrivée et garage portent un cercle bleu tant qu'ils manquent ; il s'efface une fois remplis, et « Comparer » arrive avec le véhicule.
+- **Un contour, pas un fond** : le fond bleu dit déjà « choisi » (astuces, véhicule).
+- Onglet Station : le lieu est facultatif, seul le garage vide est cerclé.
+
+### Les centimes, seulement sous 10 € : **3.124.0 (29 décembre 2026)**
+
+- **Décision de l'auteur** : un trajet unique s'affiche au centime si le plus rapide coûte moins de 10 €, à l'euro au-dessus. Avant, c'était la durée (moins d'une heure, 3.92.0) : « 24,19 € » n'aidait pas. Le quotidien reste au mois, à l'euro ; les péages d'« Étapes » restent exacts.
+- **La marche suit l'affichage** : 50 centimes sous 10 €, 2 € au-dessus, sinon deux propositions montreraient le même prix. Un trajet de moins d'une heure à plus de 10 € propose donc parfois une étape de moins (à l'essai : Max à −3 € pour 11 min, au lieu de −4,34 € pour 19).
+- **Le plus rapide décide pour tous**, sinon le format changerait de Pressé à Max.
+
+### Garage vide : le véhicule d'abord : **3.123.1 (29 décembre 2026)**
+
+- **« Comparer » n'apparaît qu'avec un véhicule** (choix de l'auteur) : à la première ouverture, il ne pouvait rien calculer et cachait à moitié « Créer un véhicule ». Pareil pour l'onglet Station.
+- **« Électrique, en prototypage »** à la place d'« essai » (choix de l'auteur), sur la tuile seulement : le nom gardé dans les garages ne change pas.
+
+### Garage : un modèle, puis sa fiche : **3.123.0 (29 décembre 2026)**
+
+- **« Choisir un modèle, puis l'ajuster »** à la place de « Quel véhicule ? », à la première ouverture comme à l'ajout, et **« Créer un véhicule, sur mesure »** à la place d'« Autre, à régler » (choix de l'auteur parmi trois formulations). Écartés : « de zéro », faux, la fiche part d'une compacte essence ; une phrase entière, deux lignes sur téléphone.
+- **Toucher un modèle ouvre sa fiche** (choix de l'auteur) : avant, il fallait deviner le crayon. Rien d'obligatoire : elle est remplie, « Comparer » reste à portée et la referme.
+- La page défile pour montrer la fiche entière au-dessus de « Comparer », qui cachait la consommation. Le clavier ne s'ouvre pas, sauf pour nommer un véhicule créé.
+
+### « Étapes » monte le panneau : **3.122.0 (29 décembre 2026)**
+
+- **Toucher « Étapes » monte le panneau sous la plaque** (choix de l'auteur, contre mon conseil : la carte se cache) ; replier les étapes la rend, sauf si le panneau a bougé entre-temps. Téléphone seulement. Toucher une étape redescend le panneau, comme avant, pour la montrer sur la carte.
+- **Mi-hauteur à chaque recherche** : gardé (choix de l'auteur), même avec les étapes restées ouvertes.
+- **Le détail du coût ne coule plus la recherche** non plus s'il plante : « Détail indisponible pour ce trajet » (oublié en 3.121.0, même règle que la feuille de route).
+- **Flèches** : un cran plus petites (31 px au lieu de 40), « un poil grosses ».
+
+### Flèches plus grosses, prix dans sa case : **3.121.1 (29 décembre 2026)**
+
+- **Flèches du panneau** (choix de l'auteur) : plus grosses, même gris ; la barre entre elles est retirée. Glisser la poignée marche toujours ; la toucher entre les flèches ne fait plus rien, puisque rien ne s'y voit.
+- **« −2,03 € » débordait de sa case verte** : chaque bloc de la barre des dépenses gardait 44 px, assez pour « −28 € », pas pour les centimes d'un petit trajet. Le prix fixe maintenant la largeur minimale.
+
+### Deux flèches pour le panneau : **3.121.0 (29 décembre 2026)**
+
+- **Une flèche de chaque côté de la poignée**, monter à gauche, descendre à droite (croquis de l'auteur) : la barre grise seule ne disait pas que le panneau bouge. Une hauteur par toucher ; pâle quand il est au bout. 64 × 44 px chacune.
+- Elles comblent un trou : toucher la barre rangeait le panneau ou le remettait à mi-hauteur, jamais tout en haut. Toucher la barre et la glisser marchent comme avant, même en partant d'une flèche.
+- **Une feuille de route qui plante n'arrête plus la recherche** (choix de l'auteur) : « Étapes indisponibles pour ce trajet » dans le volet, le reste s'affiche, l'erreur est comptée. Le trajet lancé dans Maps est noté quand même, sans ses étapes. Essayé en remettant le bug de la 3.120.1.
+
+### « Échec du calcul » par l'A79 : **3.120.2 (29 décembre 2026)**
+
+- **La recherche s'arrêtait en route**, volet « Étapes » ouvert, dès que le trajet affiché prenait l'A79 vers l'est (capture de l'auteur) ; volet fermé, toucher « Étapes » ne faisait rien.
+- **Cause** : l'autoroute se paie à des portiques, et le prix « Transit » réunit deux portiques en un seul billet (3.23.0). Quand la carte coupe le péage entre les deux, le second tronçon reste avec un ticket sans aucun billet : la feuille de route lisait le premier billet sans vérifier.
+- **Prix justes avant comme après** : seul l'affichage plantait. Reproduit dans le navigateur, avant et après ; un test garde le cas.
+- Le volet reste ouvert d'une recherche à l'autre : une erreur de la feuille de route arrêtait alors tout le calcul (corrigé en 3.121.0).
+
 ### Relecture sur dix trajets : **3.120.1 (29 décembre 2026)**
 
 - **Une ville homonyme n'est plus une direction** : le panneau d'une sortie nommait un hameau, pris pour une ville à 137 km. Sur 25 km et plus, hors autoroute, une ville à plus de 100 km de la route est écartée, sauf les grandes villes annoncées de loin.

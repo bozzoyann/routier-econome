@@ -12,6 +12,21 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.129.2', '2026-12-29', 'Conso détaillée : les chiffres restent gardés'],
+  ['3.129.1', '2026-12-29', 'Conso détaillée : confirmer avant de replier'],
+  ['3.129.0', '2026-12-29', 'Conso : moyenne, ou détail si on déplie'],
+  ['3.128.0', '2026-12-29', 'Fiche du véhicule plus courte'],
+  ['3.127.0', '2026-12-29', 'Conso : la moyenne suffit, le reste s\'ajuste'],
+  ['3.126.0', '2026-12-29', 'Première visite : le garage en premier'],
+  ['3.125.1', '2026-12-29', '« Choisir un véhicule pour comparer »'],
+  ['3.125.0', '2026-12-29', 'Ce qu\'il reste à remplir, cerclé de bleu'],
+  ['3.124.0', '2026-12-29', 'Centimes : seulement sous 10 €'],
+  ['3.123.1', '2026-12-29', 'Garage vide : le véhicule d\'abord'],
+  ['3.123.0', '2026-12-29', 'Garage : un modèle choisi s\'ajuste aussitôt'],
+  ['3.122.0', '2026-12-29', '« Étapes » monte le panneau tout seul'],
+  ['3.121.1', '2026-12-29', 'Dépenses : un petit prix ne déborde plus'],
+  ['3.121.0', '2026-12-29', 'Panneau : deux flèches, monter ou descendre'],
+  ['3.120.2', '2026-12-29', 'Étapes : plus d\'échec du calcul par l\'A79'],
   ['3.120.1', '2026-12-29', 'Directions : plus de ville homonyme'],
   ['3.120.0', '2026-12-29', 'Étapes : les villes traversées et leur heure'],
   ['3.119.0', '2026-12-29', 'Étapes en notification, au choix'],

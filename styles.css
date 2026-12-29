@@ -149,6 +149,12 @@ form:has(#reprise .fr) .go{position:static}   /* sinon « Comparer » couvre les
 .tuile-v b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.tuile-v small{font-weight:500;font-size:var(--t-xs);color:var(--mut)}.rang b{font-size:var(--t-m);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.types .tuile-v{gap:1px;min-height:68px;padding:7px 2px;justify-content:center}.types .pic{width:20px;height:20px;color:var(--bleu-txt)}
 .types [data-v=autre]{grid-column:1/-1;flex-direction:row;gap:8px;min-height:48px}
+/* À remplir (3.125.0, demande de l'auteur) : départ, arrivée et véhicule, cerclés de bleu tant qu'ils manquent. Le fond bleu, lui, dit « choisi ». */
+.od input:required:placeholder-shown{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}#garage.requis{box-shadow:0 0 0 2.5px var(--bleu-txt)}
+/* Fiche ouverte, départ ou arrivée à remplir : le bouton du bas mène au trajet (3.127.0) */
+#suite,form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #go-t{display:none}form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #suite{display:inline}
+.sans-veh{margin:0;text-align:center;font-size:var(--t-s);font-weight:600;color:var(--bleu-txt)}form.replie .sans-veh{display:none}
+#garage{scroll-margin:8px 0 76px}.od{scroll-margin-top:72px}.od input{scroll-margin:32px 0 90px}   /* « Comparer », collé en bas, ne les cache pas : il renvoie au départ quand il manque (3.126.0) */
 #garage .deux{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}@media(max-width:439px){#garage .deux{grid-template-columns:none}}   /* « Compacte ou berline », « Fourgon de plus de 2 m » en entier */
 .choisir #veh-t{font-size:var(--t-m);font-weight:600;color:var(--ink)}.appel{animation:appel .5s 2}@keyframes appel{50%{box-shadow:0 0 0 3px var(--bleu-txt)}}
 form.replie #garage{display:none}   /* sur les résultats, on ne change plus de véhicule : « Modifier » */
@@ -213,7 +219,12 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .lien{border:0;background:none;padding:0 4px;min-height:44px;color:var(--bleu-txt);font:600 var(--t-s) var(--police);cursor:pointer}
 #toutsuppr{color:var(--bad)}   /* efface tout, pour de bon : ne pas confondre avec « Vider le cache » */
 .cache{margin:0;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:var(--t-s);color:var(--mut)}
-.conso{display:grid;gap:6px}.conso-titre{font-size:var(--t-s);color:var(--mut)}
+.conso{display:grid;gap:8px}
+/* L'estimation, sous la moyenne : une ligne qui s'ouvre sur les trois cases (3.127.0) */
+.conso-d{border:1.5px solid var(--line);border-radius:var(--r-m);padding:0 12px}
+.conso-d>summary{min-height:50px;display:flex;align-items:center;gap:6px}.conso-e{flex:1;display:grid;gap:1px;font-size:var(--t-s);color:var(--ink)}.conso-e small{font-size:var(--t-xs);color:var(--mut)}
+.conso-a,.conso-d>summary>.chevron{color:var(--bleu-txt)}.conso-a{font-weight:600;font-size:var(--t-s)}.conso-d>summary>.chevron{margin-left:0}
+.conso-d[open]>summary :is(.conso-v,.conso-a){display:none}.plus-d{display:grid;gap:10px;padding-bottom:12px}.plus-d .wiz{margin:0 -8px}.conso-d .trois{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:10px}
 .trois{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .trois label{background:var(--surf);border:1.5px solid var(--bord);border-radius:var(--r-m);padding:8px 4px 2px;text-align:center;font-size:var(--t-xs)}
 .prixl{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.trois .saisi{border-color:var(--bleu-txt)}
@@ -235,7 +246,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .wt th{text-align:left;font-weight:500;color:var(--mut);padding:2px 4px}
 .wt th:nth-child(1){width:31%}.wt th:nth-child(2){width:22%}.wt th:nth-child(3){width:30%}.wt th:nth-child(4){width:17%}
 .wt td{padding:3px 4px}.wt td:first-child{font-size:var(--t-s);overflow-wrap:break-word}
-.wt td:last-child,.wt th:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wt td:last-child,.wt th:last-child{text-align:right;font-variant-numeric:tabular-nums}.wt td:last-child{white-space:nowrap}
 .wt input{padding:8px 6px;font-size:var(--t-m);border-radius:var(--r-s);-moz-appearance:textfield;appearance:textfield}
 .wt input::-webkit-inner-spin-button,.wt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .dec{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -258,8 +269,8 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .poignee{display:none}
 
 /* Téléphone, pliant fermé : la carte garde le haut de l'écran, toujours visible (3.35.0 : avant, la liste montait
-   par-dessus). La page défile ; la liste passe sous la carte et sous la poignée. Toucher la poignée, ou la glisser vers le
-   bas, range le panneau : la carte prend l'écran. */
+   par-dessus). La page défile ; la liste passe sous la carte et sous la poignée. Les deux flèches de la poignée montent
+   ou descendent le panneau d'une hauteur, la glisser aussi ; tout en bas, la carte prend l'écran. */
 @media(max-width:719px){
   body:not(.resultats) .fig{display:none}
   body.resultats main{position:static;max-width:none;padding:0}
@@ -272,8 +283,12 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
   body.resultats .haut:has(#f:not(.replie)){min-height:100dvh;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;pointer-events:auto}
   .modif .icone{background:var(--surf)}
   body.resultats .feuille{margin-top:var(--haut-carte);min-height:calc(100dvh - var(--haut-carte));padding:0 16px 24px;background:var(--surf);transition:margin-top .25s ease}
-  body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;width:calc(100% + 32px);height:44px;margin:0 -16px;padding:0;border:0;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);cursor:pointer;touch-action:none;transition:top .25s ease}
-  body.resultats .poignee::before{content:"";width:40px;height:5px;border-radius:3px;background:var(--pointille)}
+  body.resultats .poignee{position:sticky;top:var(--haut-carte);z-index:2;display:flex;justify-content:center;align-items:center;gap:56px;height:44px;margin:0 -16px;border-radius:var(--r-l) var(--r-l) 0 0;background:var(--surf);box-shadow:0 -8px 20px rgb(17 24 39/.14);clip-path:inset(-30px 0 0);touch-action:none;transition:top .25s ease}
+  /* Deux flèches : monter, descendre (3.121.0) ; pâle quand le panneau est déjà au bout. Sans barre entre elles (3.121.1, choix de l'auteur) */
+  .poignee button{display:flex;justify-content:center;align-items:center;width:104px;height:44px;padding:0;border:0;border-radius:var(--r-m);background:none;color:var(--mut);cursor:pointer;touch-action:none}
+  .poignee .pic{width:31px;height:31px;stroke-width:1.9}
+  .poignee button:active{background:var(--champ)}
+  .poignee [aria-disabled=true]{opacity:.3;cursor:default}
   body.carte-pleine{--haut-carte:calc(100dvh - var(--bande));overflow:hidden}
   /* Panneau monté : il passe sur la carte, qui garde sa taille et son cadrage */
   body.volet-haut:not(.carte-pleine){--haut-carte:calc(var(--plaque) + 8px)}
@@ -327,9 +342,9 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .pt-conso{background:var(--conso)}.pt-usure{background:var(--usure)}.pt-peage{background:var(--peage)}
 /* Où part l'argent, dans la synthèse : montants dans la barre */
 .depenses{display:flex;gap:2px;height:38px;font-size:var(--t-s);line-height:1.2;white-space:nowrap}
-.depenses span{min-width:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;color:var(--sur-clair)}
+.depenses span{min-width:max-content;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:4px;color:var(--sur-clair)}
 .depenses span:first-child{border-radius:var(--r-s) 4px 4px var(--r-s)}.depenses span:last-child{border-radius:4px var(--r-s) var(--r-s) 4px}
-.depenses b{font-weight:600;font-variant-numeric:tabular-nums}.depenses i{font-style:normal;font-size:var(--t-xs)}
+.depenses b{min-width:44px;padding:0 3px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}.depenses i{font-style:normal;font-size:var(--t-xs)}
 .depenses .b-conso{color:var(--sur-conso)}
 .depenses .b-eco{color:var(--ink)}
 .cherche .depenses{opacity:.55}

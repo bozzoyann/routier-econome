@@ -903,20 +903,24 @@ export const JOURS_MOIS = 20;
  *  2026 ; 2 € avant) : une minute de plus chaque jour coûte cher dans la tête, bien plus que ses 2 € de l'heure. */
 export const SEUIL_QUOTIDIEN = 0.75;
 export const estQuotidien = minRapide => minRapide < QUOTIDIEN_MAX;
-/** Petit trajet (3.92.0, accord de l'auteur) : sous une heure. Ville ou campagne s'y jugent aux vraies limitations (villeLimites), et une marche
- *  y vaut le coup dès PAS_PETIT € : à 2 €, un trajet de 5 € n'avait jamais qu'une proposition. */
-export const PETIT_MAX = 60, PAS_PETIT = 0.5;
+/** Petit trajet (3.92.0) : sous une heure, ville ou campagne se jugent aux vraies limitations (villeLimites). */
+export const PETIT_MAX = 60;
 export const estPetit = minRapide => minRapide < PETIT_MAX;
+/** Les centimes (3.124.0, décision de l'auteur) : trajet unique, quand le plus rapide coûte moins de CENTS_MAX €. Prix au centime, et une marche vaut
+ *  le coup dès PAS_CENTS € : à 2 €, un trajet de 5 € n'avait jamais qu'une proposition. Au-dessus, ou au mois : à l'euro, comme les longs trajets.
+ *  Le plus rapide décide pour tous, sinon le format changerait d'un détour accepté à l'autre, et les écarts ne tomberaient plus juste. */
+export const CENTS_MAX = 10, PAS_CENTS = 0.5;
+export const auCentime = (eurRapide, mois = false) => !mois && eurRapide < CENTS_MAX;
 /** La durée qui dit si un trajet est petit, ou quotidien : la plus courte entre l'estimation de l'appli (`min0`), celle affichée et celle de TomTom sans bouchons.
  *  L'estimation seule comptait 40 min pour 27 sur des petites routes ; la durée affichée seule changerait de mode dans les bouchons. */
 export const dureeRef = r => { const min = r.min - (r.pause || 0); return Math.min(r.min0 ?? min, min, r.trafic?.sansTrafic || Infinity); };   // sans le plein en route (3.116.0)
-/** Ce que le classement doit recevoir : euros multipliés par `ech`, seuil `n`, seuil du cran Max `nMax`, prix de l'aire `pres`. Un petit trajet
- *  se classe en quarts d'euro : toutes les règles en euros (2 € par marche, 1 € « même prix ») y valent quatre fois moins, le prix de la minute reste. */
-export function regles({ mois = false, petit = false, seuil = MIN_PAR_EURO, pres = PRES_DEF } = {}) {
+/** Ce que le classement doit recevoir : euros multipliés par `ech`, seuil `n`, seuil du cran Max `nMax`, prix de l'aire `pres`. Au centime,
+ *  un trajet se classe en quarts d'euro : toutes les règles en euros (2 € par marche, 1 € « même prix ») y valent quatre fois moins, le prix de la minute reste. */
+export function regles({ mois = false, cents = false, seuil = MIN_PAR_EURO, pres = PRES_DEF } = {}) {
   // Max, 2,5 fois plus souple que les autres au quotidien aussi (3.95.0, accord de l'auteur) : 1,60 € par mois pour 3 min.
   if (mois) return { ech: 1, n: SEUIL_QUOTIDIEN, nMax: SEUIL_QUOTIDIEN * SEUIL_MAX / MIN_PAR_EURO, pres };
-  const ech = petit ? PAS_EUR / PAS_PETIT : 1;
-  return { ech, n: seuil / ech, nMax: petit ? Math.max(seuil, SEUIL_MAX) / ech : undefined, pres: pres * ech };
+  const ech = cents ? PAS_EUR / PAS_CENTS : 1;
+  return { ech, n: seuil / ech, nMax: cents ? Math.max(seuil, SEUIL_MAX) / ech : undefined, pres: pres * ech };
 }
 /** Le coût d'un trajet ramené au mois (`n` trajets ; jours réglables, 3.32.0) ; `trajet` garde le prix d'un seul trajet. */
 export function auMois(c, n = JOURS_MOIS) {
@@ -1218,7 +1222,7 @@ export function lignesListe(items, montres, tenus, max = LIGNES_MAX) {
 
 /** Les parts d'un prix, arrondies pour que les additions tombent juste : conso (carburant) + usure + péage. L'écart d'arrondi va
  *  à l'usure, une estimation : le péage est un vrai prix, celui de la feuille de route (3.64.2 : 4,20 € s'y lisait 5 €). Remboursé
- *  (voyage pro), il est hors du prix : l'ôter quand même vidait l'usure (3.67.0 : 6 € au lieu de 28). `cents` : au centime (petit trajet, 3.92.0). */
+ *  (voyage pro), il est hors du prix : l'ôter quand même vidait l'usure (3.67.0 : 6 € au lieu de 28). `cents` : au centime (auCentime, 3.124.0). */
 export function parts(c, cents = false) {
   const u = cents ? 100 : 1, r = v => Math.round(v * u), tot = r(c.eur), conso = r(c.fuel), peage = c.rembourse ? 0 : r(c.toll);
   return { tot: tot / u, conso: conso / u, usure: (tot - conso - peage) / u, peage: peage / u };

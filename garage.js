@@ -25,6 +25,13 @@ export function vehiculeMoyen(gabarit, carbu) {
 /** Le véhicule a-t-il encore les chiffres moyens de son type ? Alors ils suivent un changement de gabarit ou de carburant. */
 export const estMoyen = (p, gabarit, carbu, cles = CONSOS) => { const m = vehiculeMoyen(gabarit, carbu); return cles.every(k => Math.abs(p[k] - m[k]) < 1e-6); };
 
+/** Le véhicule type dont ville, route et autoroute gardent le rapport, à l'arrondi près : elles en sont estimées. Aucun : réglées à la main (3.127.0). */
+export function estimeDe(p) {
+  const m = consoMoyenne(p); let t = null, min = 0.12;
+  for (const x of [vehiculeMoyen(p.gabarit || 'compacte', p.carbu), ...TYPES]) { const e = Math.max(...CONSOS.map(k => Math.abs(p[k] - x[k] * m / consoMoyenne(x)))); if (e < min) { min = e; t = x; } }
+  return t;
+}
+
 /** Les trois consommations ramenées à une moyenne lue sur l'ordinateur de bord, sans changer leur rapport. */
 export function ramener(p, moyenne) {
   const m = consoMoyenne(p);
@@ -55,4 +62,20 @@ export function nomLibre(nom, pris = []) {
   let essai = nom;
   for (let i = 2; deja.has(essai.toLowerCase()); i++) essai = `${nom} ${i}`;
   return essai;
+}
+
+/** Deux façons de donner sa conso (3.129.0, choix de l'auteur) : la moyenne seule, ou le détail ville, route, autoroute. Déplier ou replier la ligne suffit à choisir ;
+ *  aucun autre bouton. `detail` : déplié ; à la première lecture, une voiture réglée à la main l'est déjà, et ses chiffres ne bougent pas. */
+export const enDetail = p => p.detail ??= !estimeDe(p);
+/** Des chiffres réglés à la main, que replier changerait : à confirmer d'abord (3.129.1). */
+export const detailRegle = p => enDetail(p) && String(CONSOS.map(k => p[k])) !== String(p.estime);
+/** Déplier : on part de l'estimation, ou des chiffres réglés la dernière fois (`regle`). Replier : l'estimation d'avant revient (`estime`), sans perdre ces chiffres. */
+export function basculerDetail(p) {
+  const lire = () => CONSOS.map(k => p[k]), poser = l => CONSOS.forEach((k, i) => { p[k] = l[i]; });
+  if (enDetail(p)) {
+    const la = lire(), m = ramener(vehiculeMoyen(p.gabarit || 'compacte', p.carbu), consoMoyenne(p)), est = p.estime || CONSOS.map(k => m[k]);
+    if (String(la) === String(est)) delete p.regle; else p.regle = la;
+    poser(est); delete p.estime; p.detail = false;
+  } else { p.estime = lire(); if (p.regle) poser(p.regle); p.detail = true; }
+  return p;
 }
