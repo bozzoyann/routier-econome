@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Fiche courte, et le trajet repasse en tête : **3.128.0 (29 décembre 2026)**
+
+- **« Plus de réglages »** (choix de l'auteur) : le plein et l'usure, remplis d'avance, se replient sous une ligne qui montre leurs valeurs (« Plein 40 L · Usure 7 €/100 km »). Même présentation que l'estimation des consos. La fiche : nom, gabarit, énergie, conso.
+- **Le trajet repasse en tête dès que la fiche se referme** (demande de l'auteur) : « Choisir le trajet », crayon ou recherche. Avant, le garage restait au-dessus jusqu'à la première recherche. Il n'est en tête que vide, ou le temps de régler ce premier véhicule.
+- **Écarté** : un retour à l'estimation des consos après un réglage à la main (choix de l'auteur : c'est rare).
+
 ### La moyenne suffit, et le premier trajet sans crayon : **3.127.0 (29 décembre 2026)**
 
 - **Retour de l'auteur** : « Pourquoi il y a la conso moyenne et les trois consos ? » Quatre cases pareilles faisaient lire la moyenne comme une quatrième conso. Une seule case maintenant, « Conso moyenne », et dessous ce qu'elle donne : « Estimation d'après la moyenne, Ville 6,5 · Route 4,8 · Autoroute 6,2, Ajuster ». Un toucher ouvre les trois cases ; réglées à la main, la ligne le dit.

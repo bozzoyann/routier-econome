@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.127.0';
+export const VERSION = '3.128.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -228,6 +228,7 @@ function save() {
   $('litres-l').hidden = s.carbu === ELEC; $('litres-u').textContent = `L, ${Math.round(s.litres / consoMoyenne(s) / MARGE_L * 10) * 10} km`;
   if (document.activeElement !== $('cmoy')) $('cmoy').value = nb1(consoMoyenne(s)).replace(',', '.');
   $('conso-l').textContent = `Ville ${nb1(s.cville)} · Route ${nb1(s.croute)} · Autoroute ${nb1(s.cauto)}`; $('conso-de').textContent = estimeDe(s) ? 'Estimation d\'après la moyenne' : 'Ajusté à la main';
+  $('plus-l').textContent = `${s.carbu === ELEC ? '' : `Plein ${String(s.litres).replace('.', ',')} L · `}Usure ${String(versChamp('usure', s.usure)).replace('.', ',')} €/100 km`;
   majPrix();
 }
 
@@ -2185,7 +2186,7 @@ async function run(e) {
       // Aux premiers trajets seulement, on replie la saisie et les réglages (rouverts pendant la recherche, ils restent
       // ouverts : 2.16.3) et on remonte en haut : la carte et la synthèse.
       const premiers = !defile;
-      if (premiers) { $('f').classList.add('replie'); placerGarage(false); $('regl').open = false; go.disabled = false; }
+      if (premiers) { $('f').classList.add('replie'); $('regl').open = false; go.disabled = false; }
       if (premiers) render(); else renderEnCours();
       if (premiers) { defile = true; defilerDoux(behavior => scrollTo({ top: 0, behavior })); }
     };
@@ -2286,7 +2287,7 @@ async function trouverStation() {
     st.textContent = ''; quitterTrajet();
     const moi = sta = { ...o, de, l, vues: new Set(), mode: 'rentable', pris: null, encours: true, trafic: !!cleTT };
     $('pDep').textContent = 'Stations autour de'; $('pArr').textContent = de.name;
-    $('f').classList.add('replie'); placerGarage(false); $('regl').open = false; $('fond').hidden = false; $('sta').hidden = false; document.body.classList.add('resultats');
+    $('f').classList.add('replie'); $('regl').open = false; $('fond').hidden = false; $('sta').hidden = false; document.body.classList.add('resultats');
     cadrageLibre = false; cadrage = ''; cartePleine(false); montrerSta(); scrollTo(0, 0); compter('station');
     await affiner(moi);
   } catch (e) {
@@ -2720,11 +2721,12 @@ let ajoute = false, fiche = false, tousVus = false;   // le choix d'un véhicule
 // « Électrique (essai) » reste le nom gardé dans les garages (cost.js majProfilsTypes) : seule la tuile dit « en prototypage » (3.123.1, choix de l'auteur).
 refaire($('vehtypes'), TYPES.map((t, i) => { const [n, ...c] = t.nom.split(' '); return `<button type="button" class="tuile-v" data-v="${i}">${dessin(t)}<b>${n}</b><small>${t.carbu === ELEC ? 'en prototypage' : c.join(' ')}</small></button>`; }).join('')
   + `<button type="button" class="tuile-v" data-v="autre"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Créer un véhicule</b><small>sur mesure</small></button>`);
-/** Garage vide : en tête, avant le trajet (3.126.0, choix de l'auteur). Il y reste le temps de régler sa fiche, et redescend sous les astuces quand
- *  la saisie se replie : rien ne saute sous le doigt. Déplacé pour de vrai, pas en CSS : la lecture d'écran suit l'ordre affiché. */
+/** Garage vide : en tête, avant le trajet (3.126.0, choix de l'auteur). Il y reste le temps de régler sa fiche ; elle se referme, et le trajet repasse
+ *  en tête, le garage sous les astuces (3.128.0, demande de l'auteur). Déplacés pour de vrai, pas en CSS : la lecture d'écran suit l'ordre affiché. */
 function placerGarage(haut) {
-  const avant = haut ? document.querySelector('.od') : $('go');
-  if ($('sansveh').nextElementSibling !== avant) avant.before($('garage'), $('sansveh'));
+  const g = $('garage'), od = document.querySelector('.od'), premier = !!(g.compareDocumentPosition(od) & Node.DOCUMENT_POSITION_FOLLOWING);
+  if (haut && !premier) od.before(g, $('sansveh'));
+  if (!haut && premier) g.before(od, $('astuces'));   // eux montent, le garage ne bouge pas dans la page : ce qu'on y touche garde la main
 }
 function majGarage() {
   const vide = !profils.list.length, choisir = vide || ajoute, l = fiche ? [actif()] : tousVus ? profils.list : raccourcis(profils.list, actif().id, profils.recents), reste = profils.list.length - l.length;
@@ -2732,7 +2734,7 @@ function majGarage() {
   $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche;
   $('garage').classList.toggle('requis', vide); $('go').hidden = vide; $('sansveh').hidden = !vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
-  if (vide) placerGarage(true);
+  if (vide || !fiche) placerGarage(vide);
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
   if (choisir) return;
   refaire($('vehs'), l.map(p => `<div class="rang"><button type="button" class="tuile-v" data-v="${esc(p.id)}" aria-pressed="${p === actif()}">${dessin(p)}<span><b>${esc(p.nom)}</b><small>${nb1(consoMoyenne(p))} ${unite(p.carbu)}/100 · usure ${String(versChamp('usure', p.usure ?? DEF.usure)).replace('.', ',')} €/100</small></span></button>`

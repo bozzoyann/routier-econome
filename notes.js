@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.128.0', '2026-12-29', 'Fiche du véhicule plus courte'],
   ['3.127.0', '2026-12-29', 'Conso : la moyenne suffit, le reste s\'ajuste'],
   ['3.126.0', '2026-12-29', 'Première visite : le garage en premier'],
   ['3.125.1', '2026-12-29', '« Choisir un véhicule pour comparer »'],

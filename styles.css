@@ -154,7 +154,7 @@ form:has(#reprise .fr) .go{position:static}   /* sinon « Comparer » couvre les
 /* Fiche ouverte, départ ou arrivée à remplir : le bouton du bas mène au trajet (3.127.0) */
 #suite,form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #go-t{display:none}form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #suite{display:inline}
 .sans-veh{margin:0;text-align:center;font-size:var(--t-s);font-weight:600;color:var(--bleu-txt)}form.replie .sans-veh{display:none}
-#garage{scroll-margin:8px 0 76px}.od input{scroll-margin:32px 0 90px}   /* « Comparer », collé en bas, ne les cache pas : il renvoie au départ quand il manque (3.126.0) */
+#garage{scroll-margin:8px 0 76px}.od{scroll-margin-top:72px}.od input{scroll-margin:32px 0 90px}   /* « Comparer », collé en bas, ne les cache pas : il renvoie au départ quand il manque (3.126.0) */
 #garage .deux{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}@media(max-width:439px){#garage .deux{grid-template-columns:none}}   /* « Compacte ou berline », « Fourgon de plus de 2 m » en entier */
 .choisir #veh-t{font-size:var(--t-m);font-weight:600;color:var(--ink)}.appel{animation:appel .5s 2}@keyframes appel{50%{box-shadow:0 0 0 3px var(--bleu-txt)}}
 form.replie #garage{display:none}   /* sur les résultats, on ne change plus de véhicule : « Modifier » */
@@ -223,8 +223,8 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 /* L'estimation, sous la moyenne : une ligne qui s'ouvre sur les trois cases (3.127.0) */
 .conso-d{border:1.5px solid var(--line);border-radius:var(--r-m);padding:0 12px}
 .conso-d>summary{min-height:50px;display:flex;align-items:center;gap:6px}.conso-e{flex:1;display:grid;gap:1px;font-size:var(--t-s);color:var(--ink)}.conso-e small{font-size:var(--t-xs);color:var(--mut)}
-.conso-a,.conso-d .chevron{color:var(--bleu-txt)}.conso-a{font-weight:600;font-size:var(--t-s)}.conso-d .chevron{margin-left:0}
-.conso-d[open] :is(#conso-l,.conso-a){display:none}.conso-d .trois{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:10px}
+.conso-a,.conso-d>summary>.chevron{color:var(--bleu-txt)}.conso-a{font-weight:600;font-size:var(--t-s)}.conso-d>summary>.chevron{margin-left:0}
+.conso-d[open]>summary :is(.conso-v,.conso-a){display:none}.plus-d{display:grid;gap:10px;padding-bottom:12px}.plus-d .wiz{margin:0 -8px}.conso-d .trois{grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:10px}
 .trois{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .trois label{background:var(--surf);border:1.5px solid var(--bord);border-radius:var(--r-m);padding:8px 4px 2px;text-align:center;font-size:var(--t-xs)}
 .prixl{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}.trois .saisi{border-color:var(--bleu-txt)}
@@ -246,7 +246,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .wt th{text-align:left;font-weight:500;color:var(--mut);padding:2px 4px}
 .wt th:nth-child(1){width:31%}.wt th:nth-child(2){width:22%}.wt th:nth-child(3){width:30%}.wt th:nth-child(4){width:17%}
 .wt td{padding:3px 4px}.wt td:first-child{font-size:var(--t-s);overflow-wrap:break-word}
-.wt td:last-child,.wt th:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wt td:last-child,.wt th:last-child{text-align:right;font-variant-numeric:tabular-nums}.wt td:last-child{white-space:nowrap}
 .wt input{padding:8px 6px;font-size:var(--t-m);border-radius:var(--r-s);-moz-appearance:textfield;appearance:textfield}
 .wt input::-webkit-inner-spin-button,.wt input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .dec{margin-top:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
