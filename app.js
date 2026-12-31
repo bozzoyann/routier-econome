@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.142.0';
+export const VERSION = '3.142.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -853,8 +853,8 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const reprise = deRetour ? `<li class="suivi"${feuilleOuverte && suiviVu?.etat !== 'hors' ? ' hidden' : ''}>${repriseHtml(false)}</li>` : '';
   // Les pastilles, au-dessus et hors de la carte du trajet : on choisit, puis on lit le résultat (3.40.1, demande de l'auteur).
   const reprendre = garderVise();
-  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide)}</li><li class="synth">${synth}</li>` + html;
-  montrerIci() + pli + `<li class="bilan-li">${blocBilan()}</li>`;
+  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide)}</li><li class="synth">${synth}</li>` + html + pli + `<li class="bilan-li">${blocBilan()}</li>`;
+  montrerIci();
   // Écran étroit : dès qu'une étape passe à la ligne, le mot « direction » disparaît partout, le panneau suffit (choix de l'auteur, 3.108.0).
   serrer($('list'));
   if (!enCours()) couleurs();   // les couleurs des panneaux, prêtes avant l'appui sur « Maps » (donneesFeuille)

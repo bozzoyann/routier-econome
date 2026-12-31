@@ -13,6 +13,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Le bas de la liste était perdu : **3.142.1 (31 décembre 2026)**
+
+- **Bug de la 3.111.0** : en ajoutant la position sur la feuille de route, le bas de la liste s'est retrouvé calculé puis jeté (`montrerIci() + pli + …`). Pendant trois jours, « Voir N trajets de plus », « N trajets comparés » et « Pour consommer moins » n'apparaissaient plus. Aucun test ne le voyait.
+- **Trouvé en mesurant le graphique**, réparé, et contrôlé (`tests/page.test.js`) : aucune ligne d'`app.js` ne calcule un texte sans s'en servir.
+
 ### Max, seulement s'il apporte quelque chose : **3.142.0 (31 décembre 2026)**
 
 - **Critique des pastilles demandée par l'auteur**, dix trajets, trois voitures. Une heure de route de plus rapporte 109 € avec Pressé, 37 € avec Équilibré, 24 € avec Économe et 13 € avec Max, pour un seuil à 15 € (1 € pour 4 min).

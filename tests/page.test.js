@@ -36,3 +36,9 @@ test('chaque jeton de couleur ou de taille utilisé est défini', () => {
   const sans = [...new Set([...(styles + app + page).matchAll(/var\((--[\w-]+)\)/g)].map(x => x[1]))].filter(x => !definis.has(x));
   assert.deepEqual(sans, []);
 });
+
+test('app.js : aucune ligne ne calcule un texte sans s\'en servir (3.142.1 : le bas de la liste, perdu trois jours)', () => {
+  const l = readFileSync(new URL('../app.js', import.meta.url), 'utf8').split('\n'), perdues = l.filter((x, i) => /^\s*\w+\([^()]*\) \+ /.test(x) && /[;{}]\s*(\/\/.*)?$/.test(l[i - 1]));
+  assert.deepEqual(perdues, []);
+  assert.match(l.find(x => x.includes("$('list').innerHTML = quot")), /\+ pli \+ .*blocBilan\(\)/, 'la liste finit par « Voir N de plus » et le bilan');
+});
