@@ -1343,12 +1343,13 @@ const corpsPlein = (l, r, c) => (l.length ? listeStations(l, r, c) : `<p class="
 const RIEN = 'Réservoir plein : rien à mettre.';
 /** Petit trajet (`eur`) : ce que coûte ce qu'on met, détour compris, à 10 centimes près (3.133.0), et le prix au litre dessous (3.132.0, demandes de l'auteur). Plus long : le prix au litre. */
 const euros2 = v => `${dixieme(v).toFixed(2).replace('.', ',')} €`;
-/** « reste 12 L » sous le km d'une station (3.134.0) : la jauge, moins ce que le trajet brûle jusque-là. Rien si le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
+/** « reste 12 L » sous le km d'une station (3.134.0) : la jauge, moins ce que le trajet brûle jusque-là. Rien sous 100 km, le même chiffre partout (choix de l'auteur), ni
+ *  si le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
  *  Jusqu'à la réserve, les stations sont des choix, pas des arrêts à la suite ; plus loin, le plein d'avant est fait. */
 function resteTxt(x, r, c) {
-  const s = settings(); if (s.sansPlein && s.niveau === null) return '';
+  const s = settings(); if (sous100(r) || (s.sansPlein && s.niveau === null)) return '';
   const o = cuveDe(r, s), litres = c.litres / (c.mois || 1), v = reserve(litres, r.km, o), un = Math.min(v.max, stationPrise(r)?.km ?? v.max);
-  const arrets = sous100(r) || v.n < 2 || x.km <= v.max ? [] : Array.from({ length: v.n }, (_, i) => un + i * v.plein);
+  const arrets = v.n < 2 || x.km <= v.max ? [] : Array.from({ length: v.n }, (_, i) => un + i * v.plein);
   return `<small>reste ${Math.round(resteA(x.km, litres, r.km, { ...o, arrets, detour: x.min < 0.5 ? 0 : x.d }))} L</small>`;
 }
 const listeStations = (l, r, c) => `${l[0].eur ? `<p class="pl-tit deux" id="pl-tit"><span>Les plus rentables</span><span>Plein de ${partage(settings().cuve, niveauDe(r, settings()))[1]} L, détour compris</span></p>` : `<p class="pl-tit" id="pl-tit">${r.pause && stationPrise(r) ? 'La mieux placée est cochée. Toucher pour changer.' : titrePlein(l.length, r.km)}</p>`}<ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pleinPris}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}${resteTxt(s, r, c)}</span><span class="pl-n">${s.rentable || s.rapide ? `<span class="pl-et">${s.rentable ? `<span class="pil pil-rec">${MODES.rentable}</span>` : ''}${s.rapide ? '<span class="pil pil-vite">La plus rapide</span>' : ''}</span>` : ''}<span class="ens">${logoSta(s.enseigne)}<span><b>${esc(s.enseigne || s.ville)}</b>${s.enseigne ? `<small>${esc(s.ville)}</small>` : ''}</span></span><small>${s.eur ? `${prixLitre(s.prix)}/L · ` : ''}${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`

@@ -17,7 +17,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 ### Le meilleur choix, et ce qu'il reste dans le réservoir : **3.134.0 (31 décembre 2026)**
 
 - **« Le meilleur choix »** remplace « La plus rentable » (choix de l'auteur) : à moins de 20 centimes, la plus proche passe devant, et la première coûte parfois un peu plus que la deuxième.
-- **« reste 12 L »** sous le km de chaque station d'un trajet (`resteA`) : la jauge, moins ce que le trajet brûle jusque-là, détour compris ; après la réserve, le plein d'avant est compté. Rien quand le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
+- **« reste 12 L »** sous le km de chaque station, à partir de 100 km (`resteA` ; en dessous, le même chiffre partout : caché, choix de l'auteur) : la jauge, moins ce que le trajet brûle jusque-là, détour compris ; après la réserve, le plein d'avant est compté. Rien quand le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
+- **Long trajet** : réservoir plein au départ tant qu'on ne touche pas la pompe ; la jauge n'apparaît qu'à ce moment-là, comme un réglage avancé (confirmé par l'auteur).
 - **Corrigé au passage** : « La mieux placée est cochée » s'affichait même sans station cochée (voiture changée pompe ouverte, ou station décochée).
 
 ### La jauge du plein : **3.133.0 (31 décembre 2026)**
