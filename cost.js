@@ -6,7 +6,7 @@ import { prixFixes } from './ouvrages.js';
 import { VILLES } from './villes-data.js';
 
 /** Valeurs par défaut du profil et des critères (voir docs/BRIEF.md). */
-export const DEF = {prix: 1.95, usure: 0.085, cville: 7.5, croute: 5.5, cauto: 6.5, peage: 0.09, ik: 0.665, litres: 40};
+export const DEF = {prix: 1.95, usure: 0.085, cville: 7.5, croute: 5.5, cauto: 6.5, peage: 0.09, ik: 0.665, cuve: 50, reste: 20};
 
 /** Unités affichées (v1.58.0, décision du 9 décembre 2026) : usure et péage en €/100 km, comme la conso ; les IK restent
  *  en €/km (barème officiel). Le calcul garde tout en €/km : seuls les champs convertissent, à l'écriture et à la lecture. */

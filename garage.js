@@ -38,6 +38,12 @@ export function ramener(p, moyenne) {
   return moyenne > 0 && m > 0 ? Object.fromEntries(CONSOS.map(k => [k, arrondi(p[k] * moyenne / m)])) : Object.fromEntries(CONSOS.map(k => [k, p[k]]));
 }
 
+/** Avant la 3.133.0, un seul chiffre, « Un plein » : il reste le même, les quatre cinquièmes du réservoir. */
+export function reprendreReservoir(p) {
+  if (p.cuve == null && p.litres > 0) { p.cuve = Math.round(p.litres / 0.8); p.reste = 20; }
+  delete p.litres;
+}
+
 /** La voiture dans un lien privé (3.71.0) : nom, gabarit, énergie, consommations, usure. */
 export const lienVoiture = p => `&voiture=${encodeURIComponent(JSON.stringify([p.nom, p.gabarit || 'compacte', p.carbu, ...CONSOS.map(k => p[k]), p.usure]))}`;
 /** La voiture reçue, ou null : un lien s'écrit à la main, tout est contrôlé. */

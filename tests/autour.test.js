@@ -61,9 +61,9 @@ test('trafic : la gagnante de chaque mode d\'abord, et les autres suivent le mê
   assert.equal(aSuivre(chiffrer(l, o), vues).id, 1); for (const i of [1, 3]) vues.add(i); assert.equal(aSuivre(chiffrer(l, o), vues), null);
 });
 
-test('rentable : le prix du plein et du détour, au centime ; à égalité, la plus rapide (3.132.0)', () => {
-  const l = [{ s: { id: 1 }, eur: 50, min: 10, ouv: { etat: 'ouvert' } }, { s: { id: 2 }, eur: 50.004, min: 8, ouv: { etat: 'ouvert' } }, { s: { id: 3 }, eur: 45, min: 20, ouv: { etat: 'ouvert' } }], ids = m => classer(l, m).map(x => x.s.id);
-  assert.deepEqual(ids('rentable'), [3, 2, 1]); assert.deepEqual(ids('rapide'), [2, 1, 3]);
+test('rentable : le prix du plein et du détour ; à quelques centimes, la plus rapide (3.133.0)', () => {
+  const l = [{ s: { id: 1 }, eur: 50, min: 10, ouv: { etat: 'ouvert' } }, { s: { id: 2 }, eur: 50.04, min: 8, ouv: { etat: 'ouvert' } }, { s: { id: 3 }, eur: 45, min: 20, ouv: { etat: 'ouvert' } }], ids = m => classer(l, m).map(x => x.s.id);
+  assert.deepEqual(ids('rentable'), [3, 2, 1]); assert.deepEqual(classer(l.slice(0, 2), 'rentable').map(x => x.s.id), [2, 1]); assert.deepEqual(ids('rapide'), [2, 1, 3]);
 });
 
 test('plus chère et plus loin que la plus rapide ouverte à l\'arrivée : pas montrée, sauf une seule ouverte 24 h/24 (3.118.0)', () => {

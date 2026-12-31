@@ -24,6 +24,7 @@ const LOGOS = [
   [['Shell'], { icone: 'shell', couleurs: ['#dd1d21'], dessous: '#fbce07', marge: 3 }],
   [['Monoprix'], { icone: 'monoprix', couleurs: ['#e2001a'] }],
   [['Avia'], { fichier: 'avia.svg', marge: 3 }],            // https://commons.wikimedia.org/wiki/File:AVIA_International_logo.svg
+  [['Eni'], { fichier: 'eni.svg', marge: 1.6 }],            // https://commons.wikimedia.org/wiki/File:Eni_wordmark.svg
   [['Esso', 'Esso Express'], { fichier: 'esso.svg', marge: 1 }],   // https://commons.wikimedia.org/wiki/File:Esso_textlogo.svg
 ];
 

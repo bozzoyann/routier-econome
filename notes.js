@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.133.0', '2026-12-31', 'Le plein se règle à la jauge, en litres'],
   ['3.132.0', '2026-12-31', 'Stations : leur logo, et le prix du plein'],
   ['3.131.0', '2026-12-31', 'L\'enseigne des stations, partout'],
   ['3.130.0', '2026-12-31', 'Pompe : la plus rentable, la plus rapide'],

@@ -87,8 +87,18 @@ form.replie .onglets,form.station :is(.swap,.od>.ac+.swap+.ac,.quand,.trajets,.v
 form.station .od{grid-template-columns:minmax(0,1fr)}
 .sta-t{font:500 var(--t-m)/1.2 var(--police);color:var(--mut)}#sta .cadre{padding-top:12px}#sta .synth{margin:8px 0 12px}
 .sta-tit{display:flex;justify-content:space-between;gap:12px;padding:0 4px;font-size:var(--t-s);color:var(--mut)}
-.duo.quatre{grid-template-columns:repeat(4,1fr)}.duo.quatre button{min-height:44px}
-.res-t,.res-l{padding:0 4px;font-weight:600}.res-l{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.res-l small{font-size:var(--t-s);font-weight:500;color:var(--mut)}
+/* La jauge du plein (3.133.0, jauge.js) : `--v`, ce qui reste. Le vrai curseur, transparent, ne sert qu'au clavier et aux lecteurs d'écran : le doigt est suivi par app.js. */
+.jg{display:flex;flex-direction:column;gap:6px;padding:4px 4px 0;color:var(--ink)}.jg-t{font-weight:600}
+.jg-m{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:var(--t-s);color:var(--mut)}.jg-m b{font:700 var(--t-xl)/1 var(--chiffres);color:var(--bleu-txt)}
+.jg-b{position:relative;height:50px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}.jg-b::before{content:"";position:absolute;inset:-8px -12px -4px}.jg-c{position:absolute;inset:0 0 14px;border-radius:var(--r-m);background:linear-gradient(90deg,var(--bleu) var(--v),var(--bleu-pale) 0);box-shadow:inset 0 0 0 1.5px var(--bleu)}
+.jg-h{position:absolute;top:-5px;left:var(--v);width:18px;height:46px;margin-left:-9px;border:4px solid var(--bleu);border-radius:var(--r-s);background:#fff;box-shadow:0 2px 8px rgb(17 24 39/.35)}
+.jg-b s{position:absolute;bottom:0;left:calc(var(--i)*(100% - 1.5px));width:1.5px;height:5px;background:var(--bord)}.jg-b s.q{height:10px;background:var(--ink)}
+.jg-b input{position:absolute;inset:0 0 14px;height:auto;min-height:0;margin:0;padding:0;opacity:0;pointer-events:none}.jg-b:has(input:focus-visible) .jg-h{outline:3px solid var(--jaune);outline-offset:2px}
+#sta-j{padding:4px 0 10px}#pl-corps{display:contents}
+.rsv{display:grid;gap:12px}.rsv .jg{padding:0}.rsv label{display:flex;align-items:center;justify-content:space-between;font:600 var(--t-m) var(--police);color:var(--ink)}
+.rsv .u{padding:0 12px;border:1.5px solid var(--bord);border-radius:var(--r-m);background:var(--surf);font-weight:500}.rsv .u:focus-within{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}
+.rsv .u input{flex:none;width:2.4em;min-height:43px;padding:0;border:0;box-shadow:none;background:none;text-align:right;font:700 var(--t-l) var(--chiffres);-moz-appearance:textfield;appearance:textfield}.rsv .u input::-webkit-inner-spin-button{display:none}
+.res-l{padding:0 4px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.res-l small{font-size:var(--t-s);font-weight:500;color:var(--mut)}
 .regle-p{position:relative;height:8px;margin:10px 12px;border-radius:4px;background:var(--line)}.regle-p i{position:absolute;top:0}
 .rp-l{left:0;height:8px;border-radius:4px;background:var(--usure)}.regle-p .rp-m{top:-6px;width:3px;height:20px;margin-left:-1px;background:var(--ink)}.regle-p .rp-s{top:-2px;width:12px;height:12px;margin-left:-6px;border:2px solid var(--bleu);border-radius:50%;background:var(--surf)}.regle-p .rp-s.pris{top:-5px;width:18px;height:18px;margin-left:-9px;background:var(--bleu)}
 .sta-l{list-style:none;margin:0;padding:0}.sta-l li+li{border-top:1px solid var(--line)}

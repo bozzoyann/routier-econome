@@ -5,6 +5,20 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La jauge du plein : **3.133.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : « Un plein » se lisait comme la taille du réservoir. Il voulait les deux, la taille et ce qu'on met d'habitude, et un curseur gradué qui vibre à la place de ¼ ½ ¾ Plein. Dessin validé sur maquette, posée dans de vraies captures.
+- **Une seule jauge, trois endroits** (`jauge.js`) : la fiche du véhicule, l'onglet Station, la pompe d'un trajet. En litres, sans pourcentage : à gauche ce qui reste, à droite ce qu'on met. Un vrai curseur, transparent, sous le dessin, pour le clavier et les lecteurs d'écran.
+- **La réserve remplace les 20 % de marge** (`nbPleins`, `reserve`) : l'arrêt se fait avant de l'entamer. Quelques litres pour l'un, la moitié du réservoir pour l'autre. Sur un long trajet de référence, un petit réservoir descendu à 5 L passe d'une traite ; un moyen jamais sous la moitié : un plein, avant 340 km.
+- **Moins de 100 km** : la jauge part de la réserve, il manque le plein habituel. Aucun arrêt n'est ajouté à la durée : la jauge dit combien mettre, pas qu'il faut s'arrêter. Au-delà : réservoir plein au départ, comme avant.
+- **Les vingt candidates se choisissent pour le plein habituel**, pas pour la jauge : la bouger ne redemande aucun détour au serveur.
+- **À moins de 20 centimes de la moins chère, la plus proche passe devant** (`parPrix`, trajets et onglet Station), et les prix d'un plein s'arrondissent à 10 centimes. Celle qui a l'étiquette peut donc afficher 10 ou 20 centimes de plus que la deuxième.
+- **Sous le doigt** : seuls les litres et les prix changent ; refaire la liste ferait perdre le curseur. Le reste suit quand on lâche. Un affichage venu d'ailleurs (trafic, péages) attend aussi.
+- **Reprise** : l'ancien « Un plein » reste le même, les quatre cinquièmes du réservoir (40 L deviennent 40 L dans 50). À chacun de corriger la taille.
+- **Le doigt est suivi par l'appli** : le curseur du navigateur sautait dès qu'on posait le doigt dessus pour faire défiler la page. Un toucher ou une glissade de côté le déplacent, un défilement non.
+- **Écueil trouvé à l'essai** : sur un trajet quotidien, les litres sont au mois ; la portée du réservoir s'y divisait par vingt et cachait des stations.
+- **Logos** : Eni (Wikimedia Commons, domaine public), en jaune uni : un dégradé demande un `url(`, interdit dans un logo. 91 % des stations. Commons répond avec un contact dans l'en-tête (accord de l'auteur), un fichier toutes les dix minutes au mieux.
+
 ### Logos des stations, et le prix du plein : **3.132.0 (31 décembre 2026)**
 
 - **Choix de l'auteur, sur maquettes** : le logo devant le nom ; sous 100 km, le prix d'un plein complet, détour compris, avec les litres de la fiche du véhicule ; stations rangées par ce prix. « L'utilisateur choisira si le détour vaut le coût en temps » : les minutes s'affichent, elles ne classent plus, dans l'onglet Station non plus (elles comptaient depuis la 3.117.0). Au-delà de 100 km, rien ne change : dans l'ordre de la route.
