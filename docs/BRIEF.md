@@ -159,7 +159,7 @@ Une page statique (GitHub Pages), sans serveur, sans compte, sans dépendance à
 | `etiquettes.js`, `fond.js`, `silhouettes.js` | Place des prix sur le graphique ; couleurs du fond de carte ; dessins des véhicules |
 | `vendor/` | Leaflet et les polices, servis par l'appli |
 | `notes.js`, `sw.js` | Notes de version (chargées à la demande) ; installation sur l'écran d'accueil, second essai si le réseau manque (sans cache) |
-| `outils/` | Tarifs annuels et banc d'essai (`banc.mjs`) |
+| `outils/` | Tarifs annuels, banc d'essai (`banc.mjs`), plan du code (`plan.mjs`) |
 
 | Service | Usage | Clé | En panne |
 |---|---|---|---|

@@ -49,6 +49,7 @@ $('ver').addEventListener('click', () => {
 });
 // Gabarits du véhicule (cost.js GABARITS) : la liste avant le premier affichage d'un profil.
 $('gabarit').innerHTML = Object.entries(GABARITS).map(([k, g]) => `<option value="${k}">${g.nom}</option>`).join('');
+// ---------- État de la page : réglages, icônes, petits outils ----------
 const FUEL_DEF = { 'SP95-E10': 1.95, 'SP98': 2.05, 'Gazole': 2.05, 'E85': 0.95, 'GPL': 1.1, 'Électrique': 0.25 };   // repli : moyenne nationale de décembre 2026 avec un peu de marge (E85 et GPL au prix de l'essence avant la 3.67.7)
 // Voiture électrique (prototype) : le « carburant » est le kWh, la conso en kWh/100 km ; pas de prix du jour.
 const ELEC = 'Électrique';
@@ -144,6 +145,7 @@ const pluriel = (n, s = 's') => (n > 1 ? s : '');
  *  au-dessus de 30 min et perdait son heure d'arrivée (3.92.0). */
 const estCourt = liste => (rech.quotidien ||= liste.some(r => r.trafic && estQuotidien(dureeRef(r)))) || estQuotidien(Math.min(...liste.map(dureeRef)));
 let triVu = '';   // réglages du dernier tri
+// ---------- Classement, trafic estimé, file des requêtes Valhalla ----------
 function ranger(liste) {
   const s = settings(), cle = triVu = JSON.stringify(s);
   if (sansBac && !liste.every(r => r.bacKm)) liste = liste.filter(r => !r.bacKm);
@@ -203,6 +205,7 @@ const fmtT = min => { const m = Math.round(min), h = Math.floor(m / 60), r = m %
 const nb1 = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',');   // « 6,3 »
 const fmtE = e => `${Math.round(e)} €`;
 
+// ---------- Réglages lus, plein compté dans la durée ----------
 // Voyage pro (péage remboursé) : un seul état, basculé par l'interrupteur des réglages
 // (la case des réglages a disparu en v1.58.0 ; les indemnités km s'y affichent quand le mode est actif).
 let pro = false;
@@ -245,6 +248,7 @@ function save() {
 const milieu = pts => { const c = cumul(pts), m = c.at(-1) / 2, i = Math.max(1, c.findIndex(x => x >= m)), f = (m - c[i - 1]) / (c[i] - c[i - 1] || 1); return pts[i].map((x, k) => pts[i - 1][k] + (x - pts[i - 1][k]) * f); };
 const avecBac = () => trouves().some(r => r.bacKm > 0);
 const passagesVus = new WeakMap();
+// ---------- Lien Maps et ses étapes ----------
 function etapesMaps({ r, c }, ref) {
   // 3 points de passage là où le trajet s'écarte du plus rapide `ref` (mixtes.js pointsDePassage) : le GPS est
   // obligé de suivre le détour au lieu de reprendre l'autoroute.
@@ -336,6 +340,7 @@ function majRuses(trajets, reco, coupesSures) {
 }
 /** Un fichier de données, à la demande. Le réseau peut manquer : trois essais, chacun sous un nom neuf (un échec reste en mémoire sous le sien). */
 let ratages = 0;
+// ---------- Fichiers chargés à la demande : gares, aires, villes, panneaux ----------
 async function charger(f) {
   for (let k = 1; ; k++) {
     try { return await import(`./${f}${ratages ? `?${ratages}` : ''}`); }
@@ -382,6 +387,7 @@ function couleurs() {
   }
   return panneaux;
 }
+// ---------- Coût des trajets ----------
 /** Les trajets en lice et leurs prix, pour des réglages `s`. */
 function chiffrer(s, liste) {
   // Trajet quotidien (sous 30 min) : ni « à 110 » ni ticket coupé, même cochés (3.29.1, décision de l'auteur : sans
@@ -446,6 +452,7 @@ function garderVise() {
   const n = [...ou.querySelectorAll(css)].indexOf(a);
   return () => { if (!a.isConnected) ou.querySelectorAll(css)[n]?.focus({ preventScroll: true }); };
 }
+// ---------- Trajet lancé dans Maps (3.109.0, lance.js) ----------
 /** La ligne du trajet lancé dans Maps, avec ses ruses (à 110, sortie-rentrée) si elles existent encore ; -1 sinon. */
 function rangLance(rows) {
   if (!lanceR || !lancee) return -1;
@@ -598,6 +605,7 @@ function garderLance() {
   store.set(LKEY, { ...x, refus: lance.refuser(lancee.refus, L, autreMieux, ecartE) }); lancee = lance.lire(store.get(LKEY)) || lancee;
   render();
 }
+// ---------- Résultats : carte du trajet choisi, liste ----------
 /** Tout l'écran : le classement, puis le dessin. `dessin` à faux : le classement seul (renderEnCours). */
 function render(dessin = true) {
   if (dessin && appuye()) { clearTimeout(renderBientot.t); renderBientot.t = 0; renderBientot(false, 100); return render(false); }
@@ -851,6 +859,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   majTrafic();   // sans effet sans clé, pendant la recherche, ou si le recalcul tourne déjà
 }
 
+// ---------- Paliers, pastilles, détail du coût ----------
 // « Méthode de calcul » : le seuil d'économie (barre segmentée, comme le détour acceptable) et sa valeur dans le schéma.
 const seuilTxt = v => (v < 1 ? `${v * 60}\u00a0s` : `${v}\u00a0min`), regleMois = () => `${3 / SEUIL_QUOTIDIEN}\u00a0€/mois pour 3\u00a0min`;   // le même seuil, dit comme l'auteur l'a choisi
 function majSeuil() {
@@ -915,6 +924,7 @@ $('list').addEventListener('click', e => {
   // Les trajets qui entrent dans le classement ont droit aux vrais péages, eux aussi.
   if (!enCours()) { const lieux = ends; (async () => { for (const f of FINITIONS) await f(() => ends === lieux, () => {}); })(); }
 });
+// ---------- Graphique ----------
 function depenses(c, ref, remb, motP = 'Péage') {
   const W = (depenses.l || 360) - (ecranLarge() ? 32 : 24) - 24;   // moins le cadre et la flèche (styles.css .cadre, .cout-b)
   const p = parts(c, cents), eco = Math.max(0, ecartE(ref, p.tot)), px = v => v / Math.max(1, p.tot + eco) * (W - 6);
@@ -1058,6 +1068,7 @@ function exemple() {
   const parCran = classerCrans(rows.map(x => ({ min: x.r.min, eur: x.c.eur, attente: 0, petites: 0 })), t, seuil, undefined, 0), k = parCran[cran];
   return [rows, Object.assign(k, { minRapide: t, crans: parCran.map(x => x.choix), zones: zonesDetour(parCran, t, j => rows[j].r.min - t) }), () => 'Exemple'];
 }
+// ---------- Fenêtre des réglages : exemple, essai, méthode ----------
 // Les réglages qui changent les propositions, tels qu'à l'ouverture ou au dernier « Garder ». « Annuler » y revient, fermer aussi (3.107.0) ; le
 // résultat dit ce qu'il était avant.
 let essai = { r: null, cle: '', avant: null };
@@ -2883,6 +2894,7 @@ document.addEventListener('change', e => {
   if (id === 'niveau') { if (!sous100(enTete.x.r)) { pleinPris = null; aPrendre = true; limiteAuto = true; choixMain = -1; } render(); if (clavier) $('niveau')?.focus({ preventScroll: true }); }
   if (id === 'sta-n' && sta) { montrerSta(); if (!sta.encours && sta.litres && aSuivre(stationsUtiles(chiffrerStations(sta.l, sta)), sta.vues)) { sta.encours = true; affiner(sta); } }
 });
+// ---------- Fiche du véhicule : conso moyenne ----------
 // La moyenne de l'ordinateur de bord : ville, route et autoroute suivent, dans le même rapport (3.67.0).
 // Toujours depuis les chiffres d'avant la saisie, ou ceux du véhicule type : « 12 » passe par « 1 », et l'arrondi faussait le rapport (3.127.0).
 let moyDe = null;
@@ -2932,6 +2944,7 @@ $('pres').addEventListener('click', e => {
   const b = e.target.closest('button[data-p]'); if (!b) return;
   pres = +b.dataset.p; render();
 });
+// ---------- Choisir un trajet sur le graphique ou la carte ----------
 // Graphique : le point le plus proche du doigt (à 30 px au plus) choisit son trajet ; au clavier, le point visé.
 function choisirDansNuage(e) {
   const svg = e.target.closest('.nuage svg');
@@ -2979,6 +2992,7 @@ function montrerCadre(debut, ouvert = true) {
 }
 $('list').addEventListener('click', choisirDansNuage);
 $('list').addEventListener('keydown', choisirDansNuage);
+// ---------- Volet du téléphone ----------
 // Téléphone et pliant fermé : le panneau a trois hauteurs (3.39.0) : rangé (0 : la carte prend l'écran), à mi-hauteur (1),
 // monté sous la plaque (2 : la carte passe dessous, sans bouger). Une hauteur de plus ou de moins : par les deux
 // flèches de la poignée (3.121.0, demande de l'auteur), ou en la glissant. La toucher entre les flèches ne fait plus rien (3.121.1).
@@ -3031,6 +3045,7 @@ addEventListener('keydown', e => {
   for (const d of ouverts) d.open = false;
   if (!ouverts.length) fermerModif();
 });
+// ---------- Page « Carte des péages » ----------
 // Carte des péages (3.80.0, carte-peages.js) : ses données n'arrivent qu'à la première ouverture, puis elle reste prête.
 let pagePeages = null;
 $('autoroutes').addEventListener('toggle', async () => {

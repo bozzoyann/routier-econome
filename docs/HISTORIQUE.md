@@ -5,6 +5,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Un plan du code, pour lire moins : **31 décembre 2026**, sans nouvelle version
+
+- **Demande de l'auteur** : le contexte de Claude se remplissait dès le début de chaque conversation. Mesuré : 21 % avant toute lecture, 47 % après une quinzaine.
+- **`outils/plan.mjs`** : le plan des fichiers et des sections, la recherche d'un sujet (fonctions, style, documents, chantiers), le code d'une seule fonction, ses usages. Calculé à la demande, donc jamais en retard ; `tests/plan.test.js` vérifie que chaque fonction sort entière. `app.js` gagne quinze titres de section, rien d'autre.
+- **Consignes** : plus de document à lire en entier avant de commencer.
+- **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
+- **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
+
 ### La vraie place des stations : **3.135.0 (31 décembre 2026)**
 
 - **Vu par l'auteur** : la route vers une station traversait le terrain d'une entreprise. L'État la plaçait 220 m trop loin, de l'autre côté d'un carrefour ; le GPS s'accrochait à l'allée la plus proche, privée.
