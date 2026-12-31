@@ -1,10 +1,10 @@
 // Le plein le moins cher sur la route (stations.js), sans réseau : un trajet droit vers l'est, au 45e parallèle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, PLEIN_L } from '../stations.js';
+import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L } from '../stations.js';
 import { detourPar, detoursPar } from '../routing.js';
-import { parEnseigne, ecrire } from '../outils/enseignes.mjs';
-import { ENSEIGNES } from '../enseignes-data.js';
+import { parEnseigne, ecrire, places, ecrirePlaces } from '../outils/enseignes.mjs';
+import { ENSEIGNES, PLACES } from '../enseignes-data.js';
 import { LOGOS } from '../logos-data.js';
 import { cadrer } from '../outils/logos.mjs';
 
@@ -106,6 +106,12 @@ test('plein en route : avant d\'entamer la réserve, et entre quels km s\'arrêt
   assert.equal(reserve(10, 200, { cuve: 30, bas: 5 }).max, 200);
   assert.deepEqual([5, 2].map(la => Math.round(reserve(10, 200, { cuve: 30, bas: 5, la }).max)), [30, 20]);   // parti sur la réserve : tout de suite, ou à mi-chemin de la panne
 });
+test('ce qu\'il reste en arrivant à une station : la jauge moins la route, le plein d\'avant compris (3.134.0)', () => {
+  const o = { cuve: 50, la: 40 }, r = (x, plus) => +resteA(x, 30, 500, { ...o, ...plus }).toFixed(2);
+  assert.deepEqual([0, 100, 500].map(x => r(x)), [40, 34, 10]); assert.equal(r(100, { detour: 5 }), 33.7);
+  assert.equal(r(400, { arrets: [100, 300] }), 44); assert.equal(r(100, { arrets: [100] }), 34);   // la station où l'on s'arrête : avant de faire le plein
+  assert.equal(r(500, { la: 10 }), 0); assert.equal(resteA(5, 0, 0, o), 40);
+});
 test('le prix range les stations ; à moins de 20 centimes de la première, la plus proche passe devant (3.133.0)', () => {
   const t = l => parPrix(l.map(([id, eur, min]) => ({ id, eur, min })), x => x.eur, x => x.min).map(x => x.id);
   assert.deepEqual(t([[1, 62.42, 2], [2, 62.47, 0], [3, 63.4, 6]]), [2, 1, 3]);
@@ -161,6 +167,14 @@ test('détours groupés : chaque station entre ses deux points, en une requête 
   };
   assert.deepEqual(await detoursPar([[pts[0], pts[9], pts[5]], [pts[20], pts[29], [46, 1]]], rep), [{ km: 1.5, min: 2 }, null]);
   assert.equal(await detoursPar([[pts[0], pts[9], pts[5]]], async () => new Response('', { status: 429 })), null);
+});
+test('places : celle d\'OpenStreetMap si l\'État se trompe de plus de 20 m, sauf au-delà de 3 km (3.135.0)', () => {
+  const csv = 'id_station_officiel,nom_normalise,latitude_osm,longitude_osm\n1000002,A,45.00201,-1.5\n1000001,B,45.0001,3\n1000003,C,45.1,3\n1000009,D,,\n1000005,E,46.12344,2.98765\n1000006,F,45,3\n';
+  const flux = [[1000001, 45, 3], [1000002, 45, -1.5], [1000003, 45, 3], [1000005, 46.12, 2.98], [1000009, 45, 3], [1000010, 45, 3]].map(([id, lat, lon]) => ({ id: String(id), geom: { lat, lon } })).concat({ id: '1000006', geom: null });
+  const l = places(csv, flux); assert.deepEqual(l, [[1000002, 45.00201, -1.5], [1000005, 46.12344, 2.98765]]);
+  assert.deepEqual([...lirePlaces(ecrirePlaces(l))], [[1000002, [45.002, -1.5]], [1000005, [46.1234, 2.9877]]]); assert.equal(lirePlaces('').size, 0);
+  const vrai = lirePlaces(PLACES), noms = lireEnseignes(ENSEIGNES); assert.ok(vrai.size > 5000);
+  assert.ok([...vrai].every(([id, [la, lo]]) => id > 1e6 && id < 1e8 && la > 41 && la < 51.2 && lo > -5.3 && lo < 9.7)); assert.ok([...vrai.keys()].filter(x => noms.has(x)).length > 0.95 * vrai.size);
 });
 test('enseignes : une seule écriture par nom, les noms vagues retirés, relues telles quelles (3.130.0)', () => {
   const l = parEnseigne('\uFEFFid_station_officiel,nom_normalise,adresse\n1000007,Esso,x\n1000002,"Esso","1, rue"\n75001001,ESSO,\n5,Station Service,\n6,"Système U;Super U",\n7,,\n8,Station communale,\n');

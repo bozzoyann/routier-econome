@@ -53,7 +53,7 @@ node --test              # les tests, sans dépendance
 - Couleur des panneaux de direction : villes en vert, arrêté du 16 avril 2025, d'après data.gouv.fr (CC0) ; routes du réseau vert, IGN, BD TOPO (Licence Ouverte 2.0).
 - Aires de repos et de service : IGN, BD TOPO ; celles qui ont une station : prix des carburants en France, ministère de l'Économie (Licence Ouverte 2.0).
 - Carte des péages et des limitations d'autoroute (`autoroutes-data.js`) : tracés IGN, BD TOPO (Licence Ouverte 2.0) ; péages et limitations © contributeurs OpenStreetMap ([ODbL](https://opendatacommons.org/licenses/odbl/)), par le serveur FOSSGIS.
-- Noms et enseignes des stations (`enseignes-data.js`, sous ODbL) : [Chiffrex](https://www.data.gouv.fr/datasets/referentiel-des-noms-et-enseignes-de-stations-service-enrichi-par-openstreetmap) (chiffrex.fr), d'après OpenStreetMap – © les contributeurs d'OpenStreetMap ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)).
+- Noms, enseignes et places des stations (`enseignes-data.js`, sous ODbL) : [Chiffrex](https://www.data.gouv.fr/datasets/referentiel-des-noms-et-enseignes-de-stations-service-enrichi-par-openstreetmap) (chiffrex.fr), d'après OpenStreetMap – © les contributeurs d'OpenStreetMap ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)).
 - Logos des stations (`logos-data.js`) : [Wikimedia Commons](https://commons.wikimedia.org/) (domaine public) et [Simple Icons](https://simpleicons.org/) (CC0), [theSVG](https://thesvg.org/) pour TotalEnergies. Marques déposées par leurs propriétaires, montrées seulement pour reconnaître la station ; aucun lien avec l'appli.
 - Villes et bourgs : Insee, IGN (Licence Ouverte) et GeoNames (CC-BY 4.0). Prix des carburants : ministère de l'Économie (Licence Ouverte).
 

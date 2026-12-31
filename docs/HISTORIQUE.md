@@ -5,6 +5,20 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### La vraie place des stations : **3.135.0 (31 décembre 2026)**
+
+- **Vu par l'auteur** : la route vers une station traversait le terrain d'une entreprise. L'État la plaçait 220 m trop loin, de l'autre côté d'un carrefour ; le GPS s'accrochait à l'allée la plus proche, privée.
+- **L'ampleur** : 5 809 des 9 846 stations de l'État ont une place arrondie à trois décimales ; 24 % sont à plus de 100 m de leur place dans OpenStreetMap, 7 % à plus de 500 m.
+- **Qui a raison** : 623 stations à plus de 100 m d'écart, dont l'adresse a un numéro, situées par le service d'adresses de l'IGN. OpenStreetMap est le plus près 70 % du temps entre 100 et 200 m, 82 % jusqu'à 500 m, 90 % au-delà, à 30 à 50 m de l'adresse. Trois erreurs franches d'OpenStreetMap.
+- **La règle** (`places`, `outils/enseignes.mjs`) : celle d'OpenStreetMap remplace celle de l'État de 20 m à 3 km d'écart, 6 669 stations ; au-delà, le rapprochement est douteux, l'État reste. Même source que les enseignes, au dix-millième de degré : 37 Ko de plus, chargés avec les prix.
+- **Ce que ça change** : la carte, la route, le lien vers Maps, les détours, donc le classement. Pour cette station, l'aller et retour passe de 5,9 à 2,7 km, de 22 à 11 min : elle devient la plus rapide et le meilleur choix.
+- **Reste** : une station mal placée dans OpenStreetMap aussi, ou ouverte depuis la dernière mise à jour du fichier.
+
+### Le meilleur choix, et ce qu'il reste dans le réservoir : **3.134.0 (31 décembre 2026)**
+
+- **« Le meilleur choix »** remplace « La plus rentable » (choix de l'auteur) : à moins de 20 centimes, la plus proche passe devant, et la première coûte parfois un peu plus que la deuxième.
+- **« reste 12 L »** sous le km de chaque station d'un trajet (`resteA`) : la jauge, moins ce que le trajet brûle jusque-là, détour compris ; après la réserve, le plein d'avant est compté. Rien quand le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
+
 ### La jauge du plein : **3.133.0 (31 décembre 2026)**
 
 - **Demande de l'auteur** : « Un plein » se lisait comme la taille du réservoir. Il voulait les deux, la taille et ce qu'on met d'habitude, et un curseur gradué qui vibre à la place de ¼ ½ ¾ Plein. Dessin validé sur maquette, posée dans de vraies captures.

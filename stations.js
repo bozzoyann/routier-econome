@@ -27,6 +27,12 @@ export function reserve(litres, km, { cuve = CUVE, bas = BAS, la = cuve } = {}) 
   const n = nbPleins(litres, { cuve, bas, la }), parKm = Math.max(1e-6, litres / Math.max(1, km)), plein = Math.max(1, cuve - bas) / parKm;
   return { n, max: Math.min(km, Math.max((la - bas) / parKm, Math.min(VITE_KM, la / parKm / 2))), min: n === 1 ? Math.max(0, km - plein) : 0, plein };
 }
+/** Ce qu'il reste dans le réservoir en arrivant à une station, à `x` km du départ, `detour` (km) compris pour y aller : le plein est fait aux `arrets` (km) d'avant (3.134.0, demande de
+ *  l'auteur). `litres` : ceux du trajet entier. À vide, 0 : il aurait fallu s'arrêter plus tôt. */
+export function resteA(x, litres, km, { cuve = CUVE, la = cuve, arrets = [], detour = 0 } = {}) {
+  const avant = arrets.filter(a => a < x).at(-1), parKm = litres / Math.max(1, km);
+  return Math.max(0, (avant === undefined ? la : cuve) - (x - (avant ?? 0) + detour) * parKm);
+}
 
 /** De la moins chère à la plus chère (3.132.0), aux 10 centimes affichés, puis la plus proche. Mais à moins de `PAREIL` de la première, la plus proche passe devant : deux
  *  minutes de détour ne valent pas 5 centimes (3.133.0, accord de l'auteur). `eur` : le plein, détour compris ; `min` : les minutes. */
@@ -88,6 +94,11 @@ export function lireEnseignes(texte) {
   const out = new Map();
   for (const l of texte.split('\n')) { const [nom, ids = ''] = l.split('|'); let id = 0; for (const x of ids.split(' ')) if (x) out.set(id += parseInt(x, 36), nom); }
   return out;
+}
+/** La vraie place des stations que l'État situe mal (enseignes-data.js, 3.135.0) : numéro, latitude, longitude, par écart à la station d'avant. → Map numéro → [lat, lon] */
+export function lirePlaces(texte) {
+  const x = [0, 0, 0];
+  return new Map(texte.split(',').filter(Boolean).map(l => { l.split(' ').forEach((v, k) => { x[k] += parseInt(v, 36); }); return [x[0], [x[1] / 1e4, x[2] / 1e4]]; }));
 }
 
 /** « GIEN », « gien » → « Gien » ; les petits mots restent en minuscules. */
