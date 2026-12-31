@@ -59,7 +59,6 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Marge d'erreur affichée | Pas urgent |
 | **Réponse de Valhalla** à l'annonce de l'appli ([discussion 6639](https://github.com/valhalla/valhalla/discussions/6639), postée le 22 décembre 2026) | La charge leur convient-elle ? L'en-tête `Origin` suffit-il pour reconnaître l'appli ? Suivre la limite qu'ils donneraient |
 | **Plein sur la route** (3.67.0) : une station tous les 200 km environ, trois au moins, depuis la 3.83.0 ; sur tous les trajets depuis la 3.102.1 (demande de l'auteur, 26 décembre 2026) ; sous 100 km, les trois plus rentables et la plus rapide, étiquetées (3.130.0) | Quelques longs trajets, pour voir si la liste sert ; quelques petits, pour comparer les prix affichés à la pompe |
-| **Les logos qui manquent** (3.132.0) : Netto, Elan, Match, 3 % des stations | Les fichiers : Wikimedia Commons a Netto, au compte-gouttes ; Elan et Match, aucune source trouvée |
 | **Le plein complet dans l'onglet Station** (il y montre l'écart avec la station choisie) | L'accord de l'auteur |
 | **L'écart en euros à côté du détour**, petits trajets : une station moins chère et aussi proche peut passer derrière une autre, ses km de détour ne se lisent pas. Les euros ont été retirés en 3.102.1 | L'avis de l'auteur |
 | **Plein compté dans la durée** (3.116.0) : 10 min par arrêt (réglable), supposées ; la réserve de chacun à la place des 20 % de marge (3.133.0) ; détour jusqu'à la station montré, pas compté | Chronométrer quelques vrais pleins |

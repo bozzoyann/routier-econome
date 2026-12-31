@@ -27,6 +27,9 @@ const LOGOS = [
   [['Eni'], { fichier: 'eni.svg', marge: 1.6 }],            // https://commons.wikimedia.org/wiki/File:Eni_wordmark.svg
   [['Dyneff'], { fichier: 'dyneff.svg', marge: 1 }],      // https://commons.wikimedia.org/wiki/File:Logo_Dyneff.svg
   [['Vito'], { fichier: 'vito.svg', marge: 1 }],          // https://commons.wikimedia.org/wiki/File:Logo_Vito.svg
+  [['Elan'], { fichier: 'elan.svg', marge: 1 }],          // https://commons.wikimedia.org/wiki/File:Logo_Elan.svg, retracé d'après son image
+  [['Match'], { fichier: 'match.svg', marge: 0.6 }],      // https://commons.wikimedia.org/wiki/File:Supermarch%C3%A9_Match_logo_France.png, retracé, sans dégradé
+  [['Netto'], { fichier: 'netto.svg', marge: 0.8 }],      // le logo français depuis 2016 (https://en.wikipedia.org/wiki/Netto_(France)), retracé ; celui de Commons et de simple-icons est l'allemand
   [['Esso', 'Esso Express'], { fichier: 'esso.svg', marge: 1 }],   // https://commons.wikimedia.org/wiki/File:Esso_textlogo.svg
 ];
 

@@ -41,7 +41,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Reprise** : l'ancien « Un plein » reste le même, les quatre cinquièmes du réservoir (40 L deviennent 40 L dans 50). À chacun de corriger la taille.
 - **Le doigt est suivi par l'appli** : le curseur du navigateur sautait dès qu'on posait le doigt dessus pour faire défiler la page. Un toucher ou une glissade de côté le déplacent, un défilement non.
 - **Écueil trouvé à l'essai** : sur un trajet quotidien, les litres sont au mois ; la portée du réservoir s'y divisait par vingt et cachait des stations.
-- **Logos** : Eni, Dyneff et Vito (Wikimedia Commons, domaine public) ; Eni en jaune uni : un dégradé demande un `url(`, interdit dans un logo. 92 % des stations. Commons répond avec un contact dans l'en-tête (accord de l'auteur), un fichier toutes les dix minutes au mieux.
+- **Logos** : Eni, Dyneff et Vito (Wikimedia Commons, domaine public), puis Elan, Match et Netto, retracés d'après des images trouvées par l'auteur (contours simplifiés, 1 à 5 Ko, sans dégradé) ; attention, le « Netto » de Commons est l'enseigne allemande ; Eni en jaune uni : un dégradé demande un `url(`, interdit dans un logo. 95 % des stations. Commons répond avec un contact dans l'en-tête (accord de l'auteur), un fichier toutes les dix minutes au mieux.
 
 ### Logos des stations, et le prix du plein : **3.132.0 (31 décembre 2026)**
 
