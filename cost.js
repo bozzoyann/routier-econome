@@ -417,7 +417,8 @@ export function analyse(trip, { kAuto = K_AUTOROUTE, kRoute = K_ROUTE, kVille = 
     if (c === 'ville') {
       // Premiers ou derniers km du trajet complet : sortie ou arrivée en ville, ou petite route de campagne ; sinon traversée de village.
       const bout = (debut && sum < boutKm) || (fin && long - sum - L < boutKm);
-      gain += t * (1 - (!bout ? kVillage : enCampagne(pts[((m.begin_shape_index || 0) + (m.end_shape_index || 0)) >> 1]) ? kCampagne : kVille));
+      const tc = t * (!bout ? kVillage : enCampagne(pts[((m.begin_shape_index || 0) + (m.end_shape_index || 0)) >> 1]) ? kCampagne : kVille);
+      gain += t - tc; if (!hw) rv.at(-1).tc = tc;   // le temps de chaque rue, pour les heures de passage (etapes.js minutesA)
     }
     if (avant !== null && hw !== avant && pts[m.begin_shape_index]) ech.push({ p: pts[m.begin_shape_index], type: hw ? 'entree' : 'sortie', at: sum });
     avant = hw; sum += L;
@@ -1160,9 +1161,10 @@ export function classerCran(items, minRapide, cran = CRAN_DEF, n = MIN_PAR_EURO,
 
 /** Les classements des quatre pastilles. Deux pastilles voisines au même prix et au même temps, tels qu'affichés (à l'euro et à la
  *  minute), n'en font qu'une : la suivante prend le trajet de la précédente (3.66.0, décision de l'auteur). De même si la suivante coûte plus
- *  sans aller plus vite : les aires pouvaient départager l'une et pas l'autre (3.76.0). */
+ *  (3.76.0 : sans aller plus vite ; 3.135.0 : même une minute plus rapide, « Max −9 € » à côté d'« Économe −10 € ») : les aires et les
+ *  grandes routes départagent l'une et pas l'autre. */
 export function classerCrans(items, minRapide, n = MIN_PAR_EURO, nMax = undefined, pres = PRES_DEF) {
-  const inutile = (a, b) => ecartT(a.min, b.min) >= 0 && Math.round(b.eur) >= Math.round(a.eur);   // ni plus rapide, ni moins cher
+  const inutile = (a, b) => Math.round(b.eur) > Math.round(a.eur) || ecartT(a.min, b.min) >= 0 && Math.round(b.eur) === Math.round(a.eur);   // plus cher, ou même prix sans aller plus vite
   return CRANS.map((_, c) => classerCran(items, minRapide, c, n, nMax, pres))
     .reduce((l, k) => [...l, l.length && l.at(-1).choix !== k.choix && inutile(items[l.at(-1).choix], items[k.choix]) ? { ...l.at(-1), casse: false } : k], [])
     .map((k, c, l) => (c === 1 && items[k.choix].eur - items[l[2].choix].eur < PAS_EUR ? entreDeux(items, l[0].choix, k, n)

@@ -1023,6 +1023,13 @@ test('classerCrans : une pastille plus loin ne coûte jamais plus cher sans alle
   assert.deepEqual(quatre(l, 134.3).map(k => k.choix), [0, 3, 3, 3]);
 });
 
+test('classerCrans : Max ne coûte jamais plus cher qu\'Économe, même une minute plus rapide (3.135.0)', () => {
+  // Les aires départagent Économe (24 min d'attente au lieu de 32), pas Max : « Max −9 € » s'affichait à côté d'« Économe −10 € ».
+  const l = [[115.6, 36.49, 7, 8.6], [128.7, 33.14, 20.1, 25.6], [140.6, 29.37, 32, 68.1], [143.3, 27.4, 32.4, 92.1], [143.8, 25.73, 23.7, 91.3]].map(([min, eur, attente, petites]) => ({ min, eur, attente, petites }));
+  const k = quatre(l, 115.6, 4, 3, 3);
+  assert.equal(k[2].choix, 4); assert.equal(k[3].choix, 4);
+});
+
 test('classerCrans : Pressé au même trajet qu\'Équilibré et Économe recule d\'une marche (3.85.0)', () => {
   const t = (min, eur) => ({ min, eur, petites: 0, attente: 0 }), choix = l => quatre(l, l[0].min).map(k => k.choix);
   const l = [t(304, 176), t(329, 138), t(343, 102), t(365, 99)];

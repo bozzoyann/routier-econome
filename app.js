@@ -1220,7 +1220,7 @@ function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
   const etape = (e, j) => {
     // Sur le trait, la portion concernée se voit (3.118.0, demande de l'auteur).
     const surTrait = `<i class="fr-ic">${jumeau && e.auto ? `<span role="img" aria-label="Limiteur à 110">${PANNEAU(24)}</span>` : ''}${e.coupes.length ? `<span class="fr-ci">${CISEAUX(16)}</span>` : ''}</i>`;
-    const km = e.km - (j || !tard ? 0 : tard.km), total = e.peages.reduce((s, x) => s + x.prix, 0), environ = e.peages.some(x => x.prix >= 1 && x.environ);
+    const km = e.km - (j || !tard ? 0 : tard.km), total = e.peages.reduce((s, x) => s + x.prix, 0), environ = e.peages.reduce((s, x) => s + (x.environ ? x.prix : 0), 0) >= 1;
     const gestes = geste(e, l[j - 1]);
     // Les villes traversées remplacent les numéros des routes ; sans ville, les numéros (demande de l'auteur).
     const villes = (e.villes || []).map(v => `<span><b data-min="${v.min}">${depart === null ? '' : heureTxt(depart + v.min * 6e4)}</b>${esc(v.nom)}</span>`).join('');
