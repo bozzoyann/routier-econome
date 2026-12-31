@@ -655,6 +655,7 @@ body #a-carte .leaflet-control-zoom{display:block}body #a-carte .leaflet-bottom{
 .a-fiche{position:absolute;left:12px;bottom:32px;z-index:800;width:min(360px,100% - 24px);padding:6px 6px 14px 14px;border-radius:var(--r-m);background:var(--surf);box-shadow:var(--ombre-pt);font-size:var(--t-s)}
 .a-tete{display:flex;align-items:center;gap:8px}.a-tete h3{margin:0;font-size:var(--t-m);line-height:1.25}.a-tete .icone{margin-left:auto;background:none}
 .a-serv{margin:4px 8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.a-ens{display:flex;align-items:center;gap:8px;font-weight:600}.a-ens .pic{color:var(--bleu-txt)}
 .a-serv li{display:flex;align-items:center;gap:8px}.a-serv .pic{color:var(--bleu-txt)}
 .a-fiche p{margin:8px 0 0;font-size:var(--t-xs);color:var(--mut)}
 .a-fiche .maps{min-height:44px;margin:12px 8px 0 0;border-radius:var(--r-m)}

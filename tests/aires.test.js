@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { lireAires, airesAvecStation, arrets, attente, attenteDe } from '../aires.js';
 import { AIRES, DEUX_SENS, STATIONS } from '../aires-data.js';
 import { FICHES } from '../aires-fiches.js';
+import { ENSEIGNES } from '../enseignes-data.js';
+import { lireEnseignes } from '../stations.js';
 import { lireFiche, viser, SERVICES } from '../carte-peages.js';
 import { vraieAire, avecStation, servicesDesAires, routesPres, routeDe, nomAire } from '../outils/aires.mjs';
 
@@ -92,7 +94,7 @@ test('routesPres, routeDe, nomAire : la route devant l\'aire, un nom court', () 
 });
 
 test('aires-fiches.js : une fiche par aire avec station, nom, route, services', () => {
-  const l = FICHES.map(lireFiche);
+  const noms = lireEnseignes(ENSEIGNES), l = FICHES.map(x => lireFiche(x, noms));
   assert.equal(l.length, STATIONS.length, 'même ordre, même nombre');
   assert.ok(l.every(f => f.nom && !/[<>&"]/.test(f.nom) && /^[ANDM]\d+[A-Z]?$/.test(f.route)), l.find(f => !/^[ANDM]\d+[A-Z]?$/.test(f.route))?.nom);
   assert.ok(l.filter(f => f.services.length).length > 0.7 * l.length, 'services connus sur trois aires sur quatre environ');
@@ -101,6 +103,9 @@ test('aires-fiches.js : une fiche par aire avec station, nom, route, services', 
   assert.equal(`${c.nom} ${c.route}`, 'Aire du Chavanon A89'); assert.ok(c.services.some(([, n]) => n === 'Douches'));
   assert.equal(c.maps, 'https://www.google.com/maps/search/?api=1&query=Aire%20du%20Chavanon%20A89');
   assert.equal(new Set(SERVICES.map(([x]) => x)).size, SERVICES.length);
+  assert.ok(l.filter(f => f.enseigne).length > 0.7 * l.length, 'enseigne connue sur trois aires sur quatre environ (3.131.0)');
+  const e = new Map([[1, 'Esso'], [2, 'Esso'], [3, 'Avia']]), lue = x => lireFiche(x, e).enseigne;
+  assert.deepEqual([lue('A|A1|T|1'), lue('A|A1|T|1 2'), lue('A|A1|T|1 3'), lue('A|A1|T|1 9'), lue('A|A1|T|'), lireFiche('A|A1|T|1').enseigne], ['Esso', 'Esso', '', '', '', ''], 'deux stations possibles : seulement si elles ont la même');
 });
 
 test('viser : l\'aire la plus proche du doigt, à 24 px au plus, puis celle d\'en face', () => {

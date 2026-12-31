@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'enseigne partout : **3.131.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : l'enseigne dans tous les endroits possibles. Ajoutée à l'onglet Station (fiche, liste, carte), à l'étape du plein (« plein Avia à … »), à la lecture vocale du bouton Maps et à la fiche des aires de la carte des péages.
+- **Aires** : `aires-fiches.js` porte le numéro des stations possibles (`stationsDesAires`, la règle des services) ; l'enseigne se lit dans `enseignes-data.js`. Connue pour 410 aires sur 514 ; deux stations possibles de noms différents : rien d'écrit.
+
 ### Petit trajet : la plus rentable et la plus rapide, avec leur enseigne : **3.130.0 (31 décembre 2026)**
 
 - **Demande de l'auteur**, pour les petits trajets : les trois stations les plus rentables, plus la plus rapide, étiquetées ; l'enseigne écrite ; une pompe sur la carte. Il doutait que la station proposée soit la plus rentable.
