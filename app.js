@@ -1,6 +1,6 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
 import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2, decode, auCentime } from './cost.js';
-import { fetchDelai, traceSegments, geocode, route, routeLieux, routePar, detourPar, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES, LIBRE, DELAI_VALHALLA, VALHALLA_TEMPS } from './routing.js';
+import { fetchDelai, traceSegments, geocode, route, routeLieux, routePar, detourPar, detoursPar, LOT_DETOURS, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES, LIBRE, DELAI_VALHALLA, VALHALLA_TEMPS } from './routing.js';
 import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
 import { lireAutoroutes, attributs } from './autoroutes.js';
@@ -16,7 +16,7 @@ import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle,
 import { prixDuJour, prixSaisis } from './carburant.js';
 import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, detailRegle, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
-import { chercherStations, stationsProposees, passagesAvec, autour, nbPleins, reserve, PLEIN_MIN, PLEIN_MINS, MARGE as MARGE_L, ouverture } from './stations.js';
+import { chercherStations, stationsProposees, petitTrajet, lireEnseignes, passagesAvec, autour, nbPleins, reserve, PLEIN_MIN, PLEIN_MINS, MARGE as MARGE_L, ouverture } from './stations.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
 import { ICI, lireTrajets, noterTrajet, basculerFavori, trouver, aProposer, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
 import { ventPrevu, lireVent } from './meteo.js';
@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.129.2';
+export const VERSION = '3.130.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -1246,6 +1246,7 @@ function voirEtape(j) {
 
 // ---------- Le plein le moins cher sur la route (3.67.0, stations.js) ----------
 // Un bouton entre « Étapes » et « Maps » ; ouvert, une station tous les 200 km environ, trois au moins ; en toucher une l'ajoute au trajet Maps.
+// Sous 100 km (3.130.0) : les trois plus rentables et la plus rapide, étiquetées, une fois toutes mesurées.
 const POMPE = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.5 20h12M7.5 8h4M14 11h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9.5L17 6.5"/></svg>';
 const lusPlein = new WeakMap();   // tracé → {carbu, l: stations lues, cle, utiles: candidates, detours: id → {km, min} mesuré ou null, bonnes}
 const MESURES = 16;
@@ -1263,7 +1264,7 @@ function plein(r, s, c) {
   if (v.cle !== cle) {
     v.cle = cle; Object.assign(v, stationsProposees(r.src || r, v.l, { prixRef: s.prix, kmCout, seuil, litres: Math.max(1, s.litres), arret, quand: t0 && (km => t0 + brutMin(r) * 6e4 * Math.min(1, km / r.km)), detours: v.detours }));   // seules les mesurées se montrent : elles arrivent une à une
   }
-  if (v.detours.size < MESURES && v.utiles.some(x => !v.detours.has(x.id))) mesurerDetours(r, v);
+  if ((v.detours.size < MESURES || petitTrajet((r.src || r).pts)) && v.utiles.some(x => !v.detours.has(x.id))) mesurerDetours(r, v);
   if (aPrendre && r.pause && v.bonnes.length && !v.mesure && v.utiles.every(x => v.detours.has(x.id))) { aPrendre = false; pleinPris = [...v.bonnes].sort((a, b) => b.note - a.note)[0].id; }   // un plein à faire : la meilleure, déjà cochée
   return v.bonnes;
 }
@@ -1272,9 +1273,13 @@ let aPrendre = false;
 async function mesurerDetours(r, v) {
   if (v.mesure) return;
   v.mesure = true;
-  for (const x of v.utiles) {
+  const pts = (r.src || r).pts, parti = () => pleinVu !== r.pts || enCours(), entre = x => [...autour(pts, x.km, x.sortie ? 8 : 3), x.p];
+  if (petitTrajet(pts)) for (let l; !parti() && (l = v.utiles.filter(x => !v.detours.has(x.id)).slice(0, LOT_DETOURS)).length;) {   // cinq à la fois : quatre requêtes
+    const d = await detoursPar(l.map(entre));
+    for (const [i, x] of l.entries()) { if (!d && parti()) break; v.detours.set(x.id, d ? d[i] : await detourPar(...entre(x))); }   // une station refusée faisait perdre les quatre autres
+  } else for (const x of v.utiles) {
     if (v.detours.has(x.id) || v.detours.size >= MESURES) continue;
-    const parti = () => pleinVu !== r.pts || enCours(), mesurer = () => detourPar(...autour((r.src || r).pts, x.km, x.sortie ? 8 : 3), x.p);
+    const mesurer = () => detourPar(...entre(x));
     if (parti()) break;
     let d = await mesurer();
     if (!d) { if (parti()) break; d = await mesurer(); }   // serveur occupé : une seconde chance, la bonne station se perdait (3.67.6)
@@ -1291,9 +1296,13 @@ async function mesurerDetours(r, v) {
 async function lirePlein(pts, carbu) {
   const v = { carbu, l: null, detours: new Map() };
   lusPlein.set(pts, v);
-  v.l = await chercherStations(carbu, pts); v.lu = true;
+  const [l] = await Promise.all([chercherStations(carbu, pts), lireLesEnseignes()]);
+  for (const s of l || []) s.enseigne = enseignes?.get(+s.id);
+  v.l = l; v.lu = true;
   render();
 }
+let enseignes = null;   // numéro de station → enseigne (3.130.0) ; sans le fichier, la ville seule
+const lireLesEnseignes = async () => { try { enseignes ||= lireEnseignes((await charger('enseignes-data.js')).ENSEIGNES); } catch (e) { /* la ville seule */ } };
 const stationPrise = r => (pleinPris && lusPlein.get(r.pts)?.bonnes?.find(s => s.id === pleinPris)) || null;
 const prixLitre = p => `${p.toFixed(2).replace('.', ',')} €`;
 /** La pompe tient sa place, grisée, tant que les prix se lisent : elle ne pousse pas Maps sous le doigt. */
@@ -1302,8 +1311,10 @@ function pleinAttendu(r, s) {
   return s.carbu !== ELEC && navigator.onLine && (enCours() || !v || v.carbu !== s.carbu || !v.lu || !!v.mesure);
 }
 const boutonPlein = (l, attendu, n = 0) => { const pret = n > 0 || niveau < 1 || !!l && l.length > 0; return !pret && !attendu ? '' : `<button type="button" class="plein-b" id="plein" aria-expanded="${pret && pleinOuvert}" aria-label="${n ? `${n} plein${pluriel(n)} en route, stations` : 'Stations sur la route'}"${pret ? '' : ' disabled'}>${POMPE}${n ? `<span>${n} plein${pluriel(n)}</span>` : ''}</button>`; };   // l'icône seule (demande de l'auteur, 3.102.0) : les prix sont dans la liste et sur la carte
+/** Sur la carte : une pompe dans un rond, toujours visible, et l'enseigne avec son prix s'il y a la place (3.130.0, demande de l'auteur). */
+const repereSta = s => `<span class="etape-p">${POMPE}</span><span class="etape-t">${s.enseigne ? `<span>${esc(s.enseigne)}</span>` : ''}${prixLitre(s.prix)}</span>`;
 // Le titre dit la règle (3.84.1) : à partir de 500 km, trois stations et plus, tous les 200 km environ ; plus court, elles sont plus serrées.
-const titrePlein = (n, km) => (km >= 500 ? 'Stations les plus rentables, tous les 200 km' : n > 1 ? `Les ${n} stations les plus rentables` : 'La station la plus rentable');
+const titrePlein = (n, km, petit) => (petit ? 'Les plus rentables, détour et temps compris' : km >= 500 ? 'Stations les plus rentables, tous les 200 km' : n > 1 ? `Les ${n} stations les plus rentables` : 'La station la plus rentable');
 /** Le réservoir au départ, puis, s'il faut un plein : la route, jusqu'où l'on peut aller, et les stations dessus (3.116.0). */
 const NIVEAUX = [[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'Plein']];
 function reglePlein(l, r, c) {
@@ -1312,7 +1323,7 @@ function reglePlein(l, r, c) {
     + (a ? `<div class="res-l"><span>${a.n > 1 ? `${a.n} pleins à faire en route` : 'Plein à faire en route'}</span><small>avant ${Math.floor(a.max / 10) * 10} km</small></div><div class="regle-p" aria-hidden="true"><i class="rp-l" style="width:${x(a.max)}"></i><i class="rp-m" style="left:${x(a.max)}"></i>${l.map(s => `<i class="rp-s${s === pris ? ' pris' : ''}" style="left:${x(s.km)}"></i>`).join('')}</div>` : '');
 }
 const listePlein = (l, r, c) => reglePlein(l, r, c) + (l.length ? listeStations(l, r) : `<p class="pl-tit">${pleinAttendu(r, settings()) ? 'Lecture des stations…' : lusPlein.get(r.pts)?.l?.length ? 'Aucune station ouverte trouvée sur cette route.' : 'Prix des stations indisponibles.'}</p>`);
-const listeStations = (l, r) => `<p class="pl-tit" id="pl-tit">${r.pause ? 'La mieux placée est cochée. Toucher pour changer.' : titrePlein(l.length, r.km)}</p><ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pleinPris}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}</span><span class="pl-n"><b>${esc(s.ville)}</b><small>${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`
+const listeStations = (l, r) => `<p class="pl-tit" id="pl-tit">${r.pause ? 'La mieux placée est cochée. Toucher pour changer.' : titrePlein(l.length, r.km, l[0].rentable)}</p><ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pleinPris}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}</span><span class="pl-n">${s.rentable || s.rapide ? `<span class="pl-et">${s.rentable ? '<span class="pil pil-rec">La plus rentable</span>' : ''}${s.rapide ? '<span class="pil pil-vite">La plus rapide</span>' : ''}</span>` : ''}<b>${esc(s.enseigne || s.ville)}</b><small>${s.enseigne ? `${esc(s.ville)} · ` : ''}${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`
   + `<span class="pl-p">${prixLitre(s.prix)}<small>${s.min < 0.5 ? 'sur la route' : `+${Math.round(s.min)} min`}</small></span>${s.id === pleinPris ? trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : trace('<path d="M12 5v14M5 12h14"/>')}</button></li>`).join('')}</ul>`;
 /** Ajoute la station à Maps, ou l'en retire. Ajoutée, une pompe part de `depuis` et se pose sur le bouton Maps (3.87.0, demande de l'auteur). */
 const VOL_MS = 550;
@@ -1570,18 +1581,19 @@ function draw() {
   // Stations du plein : toutes tant que leur liste est ouverte, sinon celle ajoutée au trajet.
   const pompes = suivi ? (lusPlein.get(suivi.pts)?.bonnes || []).filter(s => pleinOuvert || s.id === pleinPris) : [];
   for (const s of pompes) {
-    s.ps = [s.p];
-    s.m = L.marker(s.p, { keyboard: false, icon: L.divIcon({ className: `etape pompe${s.id === pleinPris ? ' pris' : ''}`, iconSize: [10, 10], html: `<span class="etape-p"></span><span class="etape-t">${POMPE}${prixLitre(s.prix)}</span>` }) })
+    s.ps = [s.p]; s.pompe = true;
+    s.m = L.marker(s.p, { keyboard: false, icon: L.divIcon({ className: `etape pompe${s.id === pleinPris ? ' pris' : ''}${s.rentable ? ' rentable' : s.rapide ? ' rapide' : ''}`, iconSize: [10, 10], html: repereSta(s) }), zIndexOffset: s.rentable || s.id === pleinPris ? 500 : 0 })
       .on('click', e => prendreStation(s.id, e.target.getElement()?.querySelector('.pic'))).addTo(calque);
   }
-  reperes = [...pompes, ...villes];
+  const nommee = s => +!!(s.rentable || s.rapide);   // leurs étiquettes d'abord, si la place manque
+  reperes = [...[...pompes].sort((a, b) => nommee(b) - nommee(a)), ...villes];
   requestAnimationFrame(placerEtapes);
   montrerIci();
   const A = routes[0].pts[0], B = routes[0].pts.at(-1);
   const [nomA, nomB] = [ends.a.name, ends.b.name].map(surDeuxLignes);
   // On recadre quand de nouveaux trajets élargissent la zone, pas à chaque sélection (pour garder ton zoom).
   // Cadrage sur les trajets dessinés.
-  const tous = L.latLngBounds([...visibles.keys()].flatMap(r => [r.pts[0], r.pts.at(-1), ...allege(r.pts).filter((_, j) => j % 20 === 0)]));
+  const tous = L.latLngBounds([...pompes.map(s => s.p), ...[...visibles.keys()].flatMap(r => [r.pts[0], r.pts.at(-1), ...allege(r.pts).filter((_, j) => j % 20 === 0)])]);
   // Leurs noms : là où ils cachent le moins le trajet et le laissent grand (cadrerNoms). Le côté le plus naturel d'abord, il gagne à égalité.
   const [ouest, nord] = [A[1] <= B[1] ? A : B, A[0] >= B[0] ? A : B];
   const bouts = [[A, nomA], [B, nomB]].map(([p, nom]) => {
@@ -1640,16 +1652,19 @@ function placerEtapes() {
   const zone = document.getElementById('carte'), boite = el => el.getBoundingClientRect();
   const touche = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   // Obstacles : départ et arrivée, panneaux 110, attribution et zoom, ce qui recouvre la carte (en-tête, recherche, panneau des trajets), puis chaque repère placé.
-  const pris = [...zone.querySelectorAll('.etiquette, .panneau110, .coupe-carte, .leaflet-control'), ...document.querySelectorAll(ecranLarge() ? 'main, #vignette' : '#f, .poignee')].map(boite);
+  const dessus = [...document.querySelectorAll(ecranLarge() ? 'main, #vignette' : '#f, .poignee')].map(boite);
+  const pris = [...zone.querySelectorAll('.etiquette, .panneau110, .coupe-carte, .leaflet-control')].map(boite).concat(dessus);
   const cadre = boite(zone), dedans = r => r.left >= cadre.left && r.right <= cadre.right && r.top >= cadre.top && r.bottom <= cadre.bottom;
-  const libre = r => dedans(r) && !pris.some(p => touche(r, p));
-  const bouts = [...zone.querySelectorAll('.bout')].map(boite), lisible = r => libre(r) && !bouts.some(p => touche(r, p));   // un texte ne cache ni le départ ni l'arrivée
+  const libre = (r, e = null) => dedans(r) && !pris.some(p => (!e || p.de !== e) && touche(r, p));
+  const bouts = [...zone.querySelectorAll('.bout')].map(boite), lisible = (r, e) => libre(r, e) && !bouts.some(p => touche(r, p));   // un texte ne cache ni le départ ni l'arrivée
   // Ce que cache une étiquette : les points des trajets qu'elle recouvre, ceux du trajet choisi comptés trois fois.
   const [chemin, voisins] = pointsVisibles(cadre), sur = (l, r) => l.reduce((n, [x, y]) => n + (x > r.left - 4 && x < r.right + 4 && y > r.top - 4 && y < r.bottom + 4), 0);
   const cache = r => 3 * sur(chemin, r) + sur(voisins, r), trop = Math.max(6, 0.3 * chemin.length);   // un dixième du trajet choisi
   const place = p => { const c = carte.latLngToContainerPoint(p); return { x: c.x + cadre.left, y: c.y + cadre.top }; };
   const autour = (g, P) => ({ left: g.left + P.x, right: g.right + P.x, top: g.top + P.y, bottom: g.bottom + P.y });
-  const point = P => ({ left: P.x - 5, right: P.x + 5, top: P.y - 5, bottom: P.y + 5 });   // .etape-p, 10 px
+  const point = (P, r = 5) => ({ left: P.x - r, right: P.x + r, top: P.y - r, bottom: P.y + r });   // .etape-p, 10 px ; 26 px pour une pompe
+  // Une pompe se voit toujours (3.130.0) : sa place est prise d'avance, seule son étiquette peut manquer.
+  for (const e of reperes) if (e.pompe) pris.push({ ...point(place(e.ps[0]), 13), de: e });
   // « et- » : .haut est l'en-tête de la page (3.63.1). Sans place, pas d'étiquette.
   const tourner = (el, cote) => { el.classList.remove(...COTES.map(c => `et-${c}`), 'muet'); el.classList.add(cote ? `et-${cote}` : 'muet'); };
   for (const e of reperes) {
@@ -1664,10 +1679,10 @@ function placerEtapes() {
       const g = gabarit(`${el.classList.contains('pris') ? 'P' : el.classList.contains('pompe') ? 'p' : court ? 'c' : ''}${t.innerHTML}`, el, t);
       chercher: for (const p of e.ps) {
         const P = place(p), n = point(P);
-        if (!libre(n)) continue;
+        if (e.pompe ? !dedans(n) || dessus.some(x => touche(n, x)) : !libre(n)) continue;
         for (const cote of COTES) {
           const r = autour(g[cote], P);
-          if (!lisible(r)) continue;
+          if (!lisible(r, e)) continue;
           const gene = cache(r);
           if (!ok || gene < ok.gene) ok = { p, cote, gene, n, r };
           if (!gene) break chercher;
@@ -2374,7 +2389,7 @@ function dessinerSta(x, l) {
   if (cle !== cadrage) { cadrage = cle; if (!cadrageLibre) carte.fitBounds(zone, { ...marges(), animate: false }); }
   for (const [o, gros] of [[autres[0], false], [x, true]]) if (o?.s.trace) for (const [color, weight] of gros ? [['--carte-terre', 14], ['--bord-0', 9.5], ['--cran-0', 6.5]] : [['--carte-terre', 8], ['--bord-1', 4.5], ['--cran-1', 3]]) L.polyline(allege(o.s.trace), { color: couleurCSS(color), weight, interactive: false, lineJoin: 'round', smoothFactor: 0.4 }).addTo(calque);
   L.circleMarker(ici, { radius: 7, color: couleurCSS('--lisere'), weight: 3, fillColor: couleurCSS('--ink'), fillOpacity: 1, interactive: false, className: 'bout' }).addTo(calque);
-  reperes = [x, ...autres].map(o => ({ ps: [o.s.p], m: L.marker(o.s.p, { keyboard: false, icon: L.divIcon({ className: `etape pompe${o === x ? ' pris' : ''}`, iconSize: [10, 10], html: `<span class="etape-p"></span><span class="etape-t">${POMPE}${prixLitre(o.s.prix)}</span>` }) })
+  reperes = [x, ...autres].map(o => ({ ps: [o.s.p], pompe: true, m: L.marker(o.s.p, { keyboard: false, icon: L.divIcon({ className: `etape pompe${o === x ? ' pris' : ''}`, iconSize: [10, 10], html: repereSta(o.s) }) })
     .on('click', () => { prendreSta(o.s.id); montrerSta(); }).addTo(calque) }));
   requestAnimationFrame(placerEtapes);
 }

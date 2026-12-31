@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.130.0', '2026-12-31', 'Pompe : la plus rentable, la plus rapide'],
   ['3.129.2', '2026-12-29', 'Conso détaillée : les chiffres restent gardés'],
   ['3.129.1', '2026-12-29', 'Conso détaillée : confirmer avant de replier'],
   ['3.129.0', '2026-12-29', 'Conso : moyenne, ou détail si on déplie'],

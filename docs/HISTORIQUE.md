@@ -5,6 +5,17 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Petit trajet : la plus rentable et la plus rapide, avec leur enseigne : **3.130.0 (31 décembre 2026)**
+
+- **Demande de l'auteur**, pour les petits trajets : les trois stations les plus rentables, plus la plus rapide, étiquetées ; l'enseigne écrite ; une pompe sur la carte. Il doutait que la station proposée soit la plus rentable.
+- **Il avait raison.** Dix trajets de 9 à 45 km, tous les détours mesurés (14 à 43 stations possibles) : la vraie meilleure n'était à l'écran que 6 fois sur 10, 21 des 30 du vrai trio, et la première de la liste n'était la meilleure que 2 fois, la liste suivant la route.
+- **Trois causes** : le détour estimé avant la mesure (6,7 min par km à vol d'oiseau) écartait de bonnes stations sans les mesurer ; une station voisine d'une autre devait rapporter 3 € de plus ; l'ordre de la route ne disait pas laquelle gagne.
+- **La règle, sous 100 km** (`stationsPetit`) : vingt stations mesurées au plus, un tiers les plus près de la route, les autres au détour le plus court possible. Puis les trois plus rentables, plein, km et temps du détour comptés, et la plus rapide à la minute affichée. Après : 10 sur 10, 30 sur 30, en tête 10 fois sur 10 ; pareil avec un plein de 28 ou 60 L, et de 1 à 10 min par euro (29 sur 30 au plus bas).
+- **Autant de requêtes qu'avant** : cinq détours par requête (`detoursPar`, 100 couples), quatre au plus contre 4,3 en moyenne. La liste attend la dernière : elle ne change pas sous le doigt.
+- **Horaires inconnus** : le handicap de 1 € (3.103.0) tombe sous 100 km. Il donnait l'étiquette à une station plus chère de 1 € en tout ; « Horaires à vérifier » reste écrit.
+- **L'enseigne** : l'État ne la donne pas. Référentiel de Chiffrex d'après OpenStreetMap, sur data.gouv.fr (ODbL), 24 Ko compressés, lu avec les prix. 98,3 % des stations ; sinon la ville seule. Contrôle par le prix moyen du SP95-E10 hors autoroute : TotalEnergies Access 1,866 €, E.Leclerc 1,873, Intermarché 1,879, TotalEnergies 1,906, Esso 1,947, Avia 1,988. L'ordre attendu : les noms tombent sur les bonnes stations.
+- **La carte** : une étiquette sans place emportait la station avec elle. La pompe est maintenant dans un rond, toujours visible ; l'étiquette (enseigne, prix) vient s'il y a la place. La carte s'élargit si une station en sort. Même repère dans l'onglet Station.
+
 ### La confirmation dit que rien ne se perd : **3.129.2 (29 décembre 2026)**
 
 - **Choix de l'auteur** : « Revenir à la conso moyenne ? Les chiffres réglés restent gardés. » La question revient à chaque repli d'une conso réglée à la main.
