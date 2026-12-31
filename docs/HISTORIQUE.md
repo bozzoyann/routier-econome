@@ -13,6 +13,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Au départ, le réservoir à moitié : **3.137.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : à partir de 100 km, le réservoir est compté à moitié plein au départ, et non plus plein. La jauge, sous la pompe, le change toujours.
+- **Effet** : un arrêt (10 min) dès que le trajet entame la réserve depuis la moitié, soit vers 230 km pour 50 L, 10 L de réserve et 6,5 L/100 ; avant, vers 600 km. Les durées et le classement le comptent.
+- **Inchangé** : sous 100 km, la jauge part de la réserve, pour chiffrer le plein habituel ; un calcul repris en route ne compte aucun plein.
+
 ### Le plein, une étape à lui : **3.136.0 (31 décembre 2026)**
 
 - **Demande de l'auteur** : dans les étapes, l'arrêt au plein se perdait en petit gris (« plein, 10 min ») sur la ligne de la route.

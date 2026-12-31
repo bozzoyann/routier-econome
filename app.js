@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.136.0';
+export const VERSION = '3.137.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -82,7 +82,7 @@ let limiteAuto = true;     // détour choisi par l'appli (detourAuto) tant qu'au
 // Le trajet lancé dans Maps (3.109.0, lance.js) : `lancee`, ce qui en est gardé sur l'appareil ; `lanceR`, le trajet de cette recherche qui le suit ;
 // `enRoute` : cette recherche part de la route (il reste alors le conseil de sa pastille) ; `autreMieux` : le trajet proposé à la place.
 let lancee = null, lanceR = null, enRoute = false, autreMieux = null;
-let niveau = null;   // réservoir au départ, en % (3.116.0, la jauge depuis la 3.133.0) ; null, à chaque recherche : plein, ou la réserve pour un petit trajet (niveauDe)
+let niveau = null;   // réservoir au départ, en % (3.116.0, la jauge depuis la 3.133.0) ; null, à chaque recherche : à moitié, ou la réserve pour un petit trajet (niveauDe)
 let choixMain = -1, recoId = -1;   // trajet choisi à la main (graphique, carte ou liste ; -1 : aucun) ; trajet recommandé
 let limiteLien = false;    // détour reçu par un lien de partage : il vaut pour la recherche suivante
 let pleinMin = PLEIN_MIN;  // minutes comptées par plein en route, attente comprise (3.117.0)
@@ -212,7 +212,8 @@ let pro = false;
 function settings() { const s = { rembourse: pro, carbu: $('carbu').value, gabarit: $('gabarit').value }; for (const k of KEYS) s[k] = num(k); s.litres = Math.max(1, partage(s.cuve, s.reste)[1]); s.prix = prixPour(s.carbu); s.peage = DEF.peage; return { ...s, jour: Math.floor(+(depart || Date.now()) / 864e5), vignette: vignetteAJour(), sansBac, niveau, sansPlein: enRoute }; }
 // Le plein en route (3.116.0) : `pleinMin` par arrêt, comprises dans `r.min` tant que `r.pause` les dit. Repris de la route, le réservoir est inconnu : rien n'est compté.
 const sous100 = r => petitTrajet(r.src || r);
-const niveauDe = (r, s) => s.niveau ?? (sous100(r) ? s.reste : 100);
+const AU_DEPART = 50;   // % : personne ne part toujours le plein fait (3.137.0, demande de l'auteur ; plein avant)
+const niveauDe = (r, s) => s.niveau ?? (sous100(r) ? s.reste : AU_DEPART);
 /** Le réservoir au départ, en litres : sa taille, la réserve, ce qu'il contient. */
 const cuveDe = (r, s) => ({ cuve: s.cuve, bas: Math.max(0, s.cuve - s.litres), la: Math.max(0, s.cuve - partage(s.cuve, niveauDe(r, s))[1]) });
 // Petit trajet : la jauge part de la réserve pour chiffrer le plein, pas pour imposer un arrêt (3.133.0).
