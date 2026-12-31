@@ -387,7 +387,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 /* Le trait, d'un point au suivant, de la couleur de la route : plein ; un filet blanc sur l'autoroute, blanc cerné sans numéro, pointillé en bac (3.108.0) */
 .fr li:not(.fin)::before{content:"";position:absolute;z-index:1;pointer-events:none;left:calc(var(--g) + 14px);top:18px;height:100%;width:12px;background:var(--k)}
 .fr li.auto::before{background:linear-gradient(90deg,var(--k) 5px,#fff 5px 7px,var(--k) 7px)}
-.fr li:not([class])::before,.fr li[class=""]::before{background:var(--surf);border-inline:2px solid var(--bord)}
+.fr li:not([class])::before,.fr li[class=""]::before,.fr li[class=plein]::before{background:var(--surf);border-inline:2px solid var(--bord)}
 .fr li.bac::before{background:none;border-left:4px dotted var(--mut);width:0;margin-left:4px}
 .ici-pt{width:22px;height:22px;border:4px solid #fff;border-radius:50%;background:var(--bleu);box-shadow:0 0 0 1px var(--bleu),0 0 0 8px color-mix(in srgb,var(--bleu) 28%,transparent)}
 .fr .ici-pt{position:absolute;z-index:3;left:calc(var(--g) + 9px);top:calc(7px + var(--f));pointer-events:none}   /* sur le trait, à la part de l'étape déjà faite */
@@ -415,6 +415,10 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 @container(max-width:380px){.fr-km{flex-direction:column;align-items:flex-end;gap:1px}}
 @media(max-width:399px){.fr-pan{font-size:var(--t-s)}}   /* le nom entier, plutôt qu'une ligne de plus */
 .fr-ic{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:2px;justify-self:center}.fr-ic svg{display:block}
+/* Le plein : une bande du bleu de l'appli (3.136.0) */
+.fr .plein>:is(button,.fr-b){background:var(--bleu);color:#fff;border-radius:var(--r-m);padding-bottom:4px}.fr .plein :is(button,.fr-b) :is(.fr-h,.fr-km){color:#fff}.fr .plein .fr-h.faite{opacity:.75}
+.fr .plein .fr-pt{width:26px;height:26px;margin:0 -2px;border:0;background:#fff;color:var(--bleu);display:grid;place-items:center}.fr .plein .fr-pt .pic{width:17px;height:17px}
+.fr-sta{display:flex;align-items:center;gap:8px;font-size:var(--t-s);line-height:1.25}.fr-sta b{font-weight:600}.fr-sta small{display:block;font-size:var(--t-s)}.fr-sta .logo{width:30px;height:30px}
 .fr-ci{display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--surf);color:var(--ink)}
 .suit{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--t-s);color:var(--mut)}.suit:empty{display:none}.suit .pic{flex:none;width:18px;height:18px}
 .fr-pe{padding:0 5px;border-radius:4px;background:var(--peage);color:var(--sur-clair);font-size:var(--t-s);line-height:17px}

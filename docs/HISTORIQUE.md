@@ -13,6 +13,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Le plein, une étape à lui : **3.136.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : dans les étapes, l'arrêt au plein se perdait en petit gris (« plein, 10 min ») sur la ligne de la route.
+- **Changé** : « Faire le plein » a sa ligne, une bande du bleu de l'appli, avec son heure et les km jusqu'à la suite ; l'enseigne, son logo, la commune et le prix si une station est cochée. La toucher ouvre la liste des stations, comme la pompe.
+- **Comment** : `poserArrets` (`etapes.js`) coupe en deux l'étape où l'arrêt tombe ; péages, sorties-rentrées, villes et « puis » vont chacun de leur côté. Le suivi en route, la feuille gardée et la notification le comptent donc comme les autres lignes.
+- **Refusés sur maquette** : violet, rose, orange (« trop moche ») ; une étiquette bleue, trop proche des panneaux d'autoroute.
+
 ### Samsung Internet, essai annulé : **3.135.3 (31 décembre 2026)**
 
 - **Vu par l'auteur** : couleurs grises et éteintes dans Samsung Internet, téléphone en sombre. Ce navigateur transforme lui-même les couleurs des pages.

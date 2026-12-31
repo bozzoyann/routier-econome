@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
-import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap, villesEtape } from '../etapes.js';
+import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap, villesEtape, poserArrets } from '../etapes.js';
 import { joindre } from '../mixtes.js';
 import { reseau, transitsTrajet } from '../tickets.js';
 
@@ -491,4 +491,35 @@ test('villesEtape : les plus peuplées, dans l\'ordre, sur départementale seule
   for (const ref of ['N1', 'M6', 'Périph']) assert.deepEqual(noms({ ...e, ref }), []);
   assert.deepEqual(noms({ ...e, auto: true }), []);
   assert.equal(noms(e, { villes: [10, 20, 30, 40, 50, 60].map(k => v(`V${k}`, k, k)), bourgs: [] }).join(), 'V30,V40,V50,V60');
+});
+
+test('poserArrets : le plein a sa ligne, la même route continue après lui (3.136.0)', () => {
+  const r = trajet([[null, 5], ['D1', 45], ['A3', 100, { sortie: '12' }], ['N5', 50, { vers: 'Cap' }]]), kmA = i => 5 * i;   // un point tous les 5 km
+  const peages = [{ i: 12, texte: 'Un', prix: 2 }, { i: 28, texte: 'Deux', prix: 3 }], coupes = [{ i: 14, nom: 'Bourg' }, { i: 26, nom: 'Pont' }];
+  const l = feuilleRoute(r, { villes: [], peages, coupes }), somme = l => l.reduce((s, e) => s + e.km, 0), arret = { km: 100, nom: 'Station', prix: 1.7 };
+  assert.deepEqual(l.map(e => e.ref), ['D1', 'A3', 'N5']);
+  const f = poserArrets(l, [arret], r.pts, kmA, { coupes, villes: [] });
+  assert.deepEqual(f.map(e => [e.ref, e.arret?.nom || null, e.i0, e.i1, Math.round(e.km)]), [['D1', null, 0, 10, 50], ['A3', null, 10, 20, 50], ['A3', 'Station', 20, 30, 50], ['N5', null, 30, 40, 50]]);
+  assert.equal(Math.round(somme(f)), Math.round(somme(l)), 'pas un km de perdu');
+  assert.deepEqual(f.slice(1, 3).map(e => [e.peages.map(p => p.prix), e.coupes, e.sortie?.n || null]), [[[2], ['Bourg'], null], [[3], ['Pont'], '12']], 'chaque péage et chaque sortie de son côté');
+  // Deux pleins, dont deux dans la même étape.
+  assert.deepEqual(poserArrets(l, [{ km: 70 }, { km: 120 }], r.pts, kmA, { coupes, villes: [] }).map(e => [e.i0, e.i1, !!e.arret]), [[0, 10, false], [10, 14, false], [14, 24, true], [24, 30, true], [30, 40, false]]);
+  assert.equal(poserArrets(l, [], r.pts, kmA).length, 3); assert.deepEqual(poserArrets([], [arret], r.pts, kmA), []);
+});
+test('poserArrets : un plein avant la première grande route vient entre « Départ » et elle ; juste à un changement, chaque ligne garde sa place', () => {
+  const r = trajet([[null, 10], ['A3', 90], ['N5', 50, { vers: 'Cap' }]]), l = feuilleRoute(r, { villes: [] }), kmA = i => 5 * i;
+  assert.equal(l[0].rues.i1, 2);
+  const f = poserArrets(l, [{ km: 7 }], r.pts, kmA, { villes: [] });
+  assert.deepEqual(f.map(e => [e.ref, !!e.arret, e.i0, e.i1, Math.round(e.km)]), [[null, true, 1, 2, 10], ['A3', false, 2, 20, 90], ['N5', false, 20, 30, 50]]);
+  assert.deepEqual([f[0].rues.i1, f[0].rues.km, f[1].rues], [1, 5, null]);
+  for (let km = 0; km <= 149; km++) {
+    const g = poserArrets(l, [{ km }], r.pts, kmA, { villes: [] }), d = [0, ...(g[0].rues ? [g[0].rues.i1] : []), ...g.slice(1).map(e => e.i0), 30];
+    assert.equal(g.filter(e => e.arret).length, 1); assert.ok(d.every((x, k) => !k || x > d[k - 1]), `plein à ${km} km : ${d}`); assert.equal(Math.round(g.reduce((s, e) => s + e.km, 0)), 150);
+  }
+});
+test('poserArrets : « puis » s\'écrit du bon côté de la pompe ; jamais d\'arrêt sur un bac', () => {
+  const r = trajet([['A3', 100], ['N5', 50]]), e = (i0, i1, x = {}) => ({ ref: 'N7', i0, i1, km: i1 - i0, vers: null, puis: ['D9'], suite: 'D9', iPuis: 60, ensuite: null, sortie: null, peages: [], coupes: [], ...x });
+  const s = km => poserArrets([e(0, 150)], [{ km }], r.pts, i => i, { villes: [] }).map(x => x.suite);
+  assert.deepEqual([s(40), s(90)], [['', 'D9'], ['D9', '']]);
+  assert.deepEqual(poserArrets([e(0, 80), e(80, 90, { bac: 'Bac' }), e(90, 150)], [{ km: 85 }], r.pts, i => i, { villes: [] }).map(x => [x.i0, !!x.arret, !!x.bac]), [[0, false, false], [79, true, false], [80, false, true], [90, false, false]]);
 });

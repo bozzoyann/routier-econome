@@ -94,6 +94,7 @@ test('reperes : une ligne par étape, sans le départ, sept au plus (3.119.0)', 
   const d = { l: [e('A1', 'Lyon', { n: '4' }), e('D2', 'Mende')], tard: {}, min: [0, 5, 60, 90], depart: 0 };
   assert.deepEqual(reperes(d, heure), { corps: '5  A1, Lyon\n60  sortie 4, D2, Mende', arrivee: '90' });
   assert.equal(reperes({ ...d, tard: null, min: [0, 60, 90] }, heure).corps, '60  sortie 4, D2, Mende');
+  assert.equal(reperes({ l: [e('A1', 'Lyon'), { ...e('A1', 'Lyon', { n: '4' }), arret: { nom: 'Station' } }, e('D2', 'Mende')], tard: null, min: [0, 30, 60, 90], depart: 0 }, heure).corps, '30  plein, Station\n60  sortie 4, D2, Mende');
   const long = { l: Array.from({ length: 10 }, () => e('D1', 'X')), tard: {}, min: Array(12).fill(1), depart: 0 };
   assert.equal(reperes(long, heure).corps.split('\n').length, 7);
 });
