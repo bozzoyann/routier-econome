@@ -87,8 +87,18 @@ form.replie .onglets,form.station :is(.swap,.od>.ac+.swap+.ac,.quand,.trajets,.v
 form.station .od{grid-template-columns:minmax(0,1fr)}
 .sta-t{font:500 var(--t-m)/1.2 var(--police);color:var(--mut)}#sta .cadre{padding-top:12px}#sta .synth{margin:8px 0 12px}
 .sta-tit{display:flex;justify-content:space-between;gap:12px;padding:0 4px;font-size:var(--t-s);color:var(--mut)}
-.duo.quatre{grid-template-columns:repeat(4,1fr)}.duo.quatre button{min-height:44px}
-.res-t,.res-l{padding:0 4px;font-weight:600}.res-l{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.res-l small{font-size:var(--t-s);font-weight:500;color:var(--mut)}
+/* La jauge du plein (3.133.0, jauge.js) : `--v`, ce qui reste. Le vrai curseur, transparent, ne sert qu'au clavier et aux lecteurs d'écran : le doigt est suivi par app.js. */
+.jg{display:flex;flex-direction:column;gap:6px;padding:4px 4px 0;color:var(--ink)}.jg-t{font-weight:600}
+.jg-m{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:var(--t-s);color:var(--mut)}.jg-m b{font:700 var(--t-xl)/1 var(--chiffres);color:var(--bleu-txt)}
+.jg-b{position:relative;height:50px;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}.jg-b::before{content:"";position:absolute;inset:-8px -12px -4px}.jg-c{position:absolute;inset:0 0 14px;border-radius:var(--r-m);background:linear-gradient(90deg,var(--bleu) var(--v),var(--bleu-pale) 0);box-shadow:inset 0 0 0 1.5px var(--bleu)}
+.jg-h{position:absolute;top:-5px;left:var(--v);width:18px;height:46px;margin-left:-9px;border:4px solid var(--bleu);border-radius:var(--r-s);background:#fff;box-shadow:0 2px 8px rgb(17 24 39/.35)}
+.jg-b s{position:absolute;bottom:0;left:calc(var(--i)*(100% - 1.5px));width:1.5px;height:5px;background:var(--bord)}.jg-b s.q{height:10px;background:var(--ink)}
+.jg-b input{position:absolute;inset:0 0 14px;height:auto;min-height:0;margin:0;padding:0;opacity:0;pointer-events:none}.jg-b:has(input:focus-visible) .jg-h{outline:3px solid var(--jaune);outline-offset:2px}
+#sta-j{padding:4px 0 10px}#pl-corps{display:contents}
+.rsv{display:grid;gap:12px}.rsv .jg{padding:0}.rsv label{display:flex;align-items:center;justify-content:space-between;font:600 var(--t-m) var(--police);color:var(--ink)}
+.rsv .u{padding:0 12px;border:1.5px solid var(--bord);border-radius:var(--r-m);background:var(--surf);font-weight:500}.rsv .u:focus-within{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}
+.rsv .u input{flex:none;width:2.4em;min-height:43px;padding:0;border:0;box-shadow:none;background:none;text-align:right;font:700 var(--t-l) var(--chiffres);-moz-appearance:textfield;appearance:textfield}.rsv .u input::-webkit-inner-spin-button{display:none}
+.res-l{padding:0 4px;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}.res-l small{font-size:var(--t-s);font-weight:500;color:var(--mut)}
 .regle-p{position:relative;height:8px;margin:10px 12px;border-radius:4px;background:var(--line)}.regle-p i{position:absolute;top:0}
 .rp-l{left:0;height:8px;border-radius:4px;background:var(--usure)}.regle-p .rp-m{top:-6px;width:3px;height:20px;margin-left:-1px;background:var(--ink)}.regle-p .rp-s{top:-2px;width:12px;height:12px;margin-left:-6px;border:2px solid var(--bleu);border-radius:50%;background:var(--surf)}.regle-p .rp-s.pris{top:-5px;width:18px;height:18px;margin-left:-9px;background:var(--bleu)}
 .sta-l{list-style:none;margin:0;padding:0}.sta-l li+li{border-top:1px solid var(--line)}
@@ -363,11 +373,14 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .plein-b{flex:none;width:64px;min-height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);cursor:pointer}
 .plein-b:has(span){width:auto;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font:600 var(--t-m) var(--police);white-space:nowrap}
 .plein-b .pic{width:26px;height:26px}.plein-b[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--bleu-txt)}
-.pl-tit{margin:0;padding:4px 4px 0;font-size:var(--t-s);color:var(--mut)}
+.pl-tit{margin:0;padding:4px 4px 0;font-size:var(--t-s);color:var(--mut)}.pl-tit.deux{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+/* Une station : son logo, son enseigne, sa ville (3.132.0). Fond blanc même en sombre : les logos sont dessinés pour lui. */
+.ens{display:flex;align-items:center;gap:8px;min-width:0}.ens b{font-weight:600;overflow-wrap:anywhere}.ens small{display:block}.cadre>.ens{margin-bottom:4px;font-size:var(--t-m)}.cadre>.ens small{font-size:var(--t-s);color:var(--mut)}
+.logo{flex:none;display:grid;place-items:center;width:40px;height:40px;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;box-sizing:border-box}.logo img{display:block;width:100%;height:100%}.logo .pic,.pl .logo .pic{width:20px;height:20px;color:var(--bleu)}
 .pl{list-style:none;margin:0;padding:0}
-.pl button{width:100%;min-height:48px;display:grid;grid-template-columns:52px minmax(0,1fr) auto 18px;gap:0 10px;align-items:center;padding:4px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
+.pl button{width:100%;min-height:48px;display:grid;grid-template-columns:58px minmax(0,1fr) auto 18px;gap:0 8px;align-items:center;padding:4px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .pl li+li{border-top:1px solid var(--line)}.pl button[aria-pressed=true]{background:var(--bleu-pale)}.pl .pic{color:var(--bleu-txt)}
-.pl-km{white-space:nowrap;font:600 var(--t-m) var(--chiffres);color:var(--mut)}.pl-n b{font-weight:600;line-height:1.2}.pl-n small{display:block}.pl small{font-size:var(--t-xs);color:var(--mut)}
+.pl-km small{display:block;font:500 var(--t-xs)/1.3 var(--police)}.pl-km{white-space:nowrap;font:600 var(--t-m) var(--chiffres);color:var(--mut)}.pl-et{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 3px}.pl-n b{line-height:1.2}.pl-n small{display:block}.pl small{font-size:var(--t-xs);color:var(--mut)}
 .pl-p{display:grid;justify-items:end;font:600 var(--t-l)/1.1 var(--chiffres);font-variant-numeric:tabular-nums}.pl .pl-p small{font:500 var(--t-xs)/1.3 var(--police)}
 .fr{list-style:none;margin:0;padding:0;container-type:inline-size;--g:100px}
 .fr li{position:relative;--k:var(--bord)}.fr .auto,.fr .rA,.fr .rN{--k:var(--rouge)}.fr .rD{--k:var(--jaune)}.fr .rM{--k:var(--metropole)}.fr .rE{--k:var(--dir-vert)}
@@ -502,6 +515,7 @@ body.resultats{overflow-anchor:none}   /* la place de ce qu'on lit est gardée p
 /* Distinctions : pastilles (rôle dans le classement) */
 .pil{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:var(--r-s);font:600 var(--t-xs) var(--police);white-space:nowrap;background:var(--champ);color:var(--ink)}
 .pil-rec{background:var(--bleu);color:#fff}
+.pil-vite{background:var(--cran-0);color:var(--sur-clair)}
 /* Trajet quotidien (bêta, 3.28.0) : bandeau en tête du volet, montants « /mois » */
 .pil-beta{background:var(--bleu-pale);color:var(--bleu-txt)}
 .quot-li{display:flex;flex-direction:column;gap:6px;padding:2px 2px 0;font-size:var(--t-s);color:var(--mut)}
@@ -707,7 +721,12 @@ body.resultats .tete{display:none}
 .etape.et-haut .etape-t{top:auto;bottom:16px;left:50%;transform:translateX(-50%)}.etape.et-bas .etape-t{top:16px;left:50%;transform:translateX(-50%)}
 .etape-p{display:block;width:10px;height:10px;border-radius:50%;background:var(--bleu);border:2px solid var(--lisere);box-sizing:border-box;box-shadow:var(--ombre-pt)}
 .etape-t{position:absolute;top:50%;left:16px;transform:translateY(-50%);display:flex;align-items:center;gap:5px;font:600 var(--t-xs) var(--police);padding:3px 8px;border-radius:var(--r-m);background:var(--surf);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.25);white-space:nowrap}
-.pompe .etape-t{cursor:pointer;pointer-events:auto}.pompe .etape-t{gap:3px;padding:3px 8px 3px 5px;color:var(--bleu-txt)}.pompe .pic{width:16px;height:16px}.pompe.pris .etape-t{background:var(--bleu);color:#fff}
+/* Une station : son logo dans un rond (3.132.0), sinon la pompe, toujours visible, puis l'enseigne et le prix. La plus rentable en bleu, la plus rapide en bleu clair, comme dans la liste. */
+.pompe .etape-t,.pompe .etape-p{cursor:pointer;pointer-events:auto}.pompe .etape-t{left:24px;gap:5px;color:var(--bleu-txt)}.pompe .etape-t span{color:var(--ink)}.pompe .pic{width:16px;height:16px}
+.pompe.et-gauche .etape-t{right:24px}.pompe.et-haut .etape-t{bottom:24px}.pompe.et-bas .etape-t{top:24px}.etape.pompe.muet{visibility:visible}.pompe.muet .etape-t{visibility:hidden}
+.pompe .etape-p{width:30px;height:30px;margin:-10px;display:grid;place-items:center;background:var(--surf);color:var(--bleu-txt)}.pompe.rapide .etape-p{background:var(--cran-0);color:var(--sur-clair)}.pompe.rentable .etape-p{background:var(--bleu);color:#fff}
+.pompe.pris .etape-t,.pompe.pris .etape-p{background:var(--bleu);color:#fff}.pompe.pris .etape-t span{color:#fff}
+.pompe .etape-p.avec{background:#fff;overflow:hidden}.pompe .etape-p img{display:block;width:100%;height:100%}.pompe.rapide .avec{border:3px solid var(--cran-0)}.pompe.rentable .avec,.pompe.pris .avec{border:3px solid var(--bleu)}
 .etape-t:has(>.c){padding-left:3px}.etape.court .etape-t{padding-left:8px}.etape.court .etape-t>.c{display:none}
 /* Départ et arrivée : à l'encre, comme leur point */
 .etiquette{font:600 var(--t-s) var(--police);padding:3px 8px;border-radius:var(--r-s);border:0;background:var(--ink);color:var(--surf);box-shadow:0 2px 8px rgb(0 0 0/.25)}

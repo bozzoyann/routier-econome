@@ -104,11 +104,11 @@ function ressemblance(nom, adresse) {
   const n = mots(nom), m = mots(adresse), k = n.filter(x => x.length > 2 && !VIDES.has(x) && m.includes(x)).length, a = cote(n), b = cote(m);
   return k && a && b ? k + (a === b ? 0.5 : -0.5) : k;
 }
-/** Les services de chaque aire (lettres de SERVICES), '' s'ils ne sont pas connus. Deux aires se font souvent face, et la station la plus
+/** Les stations possibles de chaque aire : une si elle est sûre, plusieurs dans le doute, aucune sinon. Deux aires se font souvent face, et la station la plus
  *  proche est alors celle d'en face 1 fois sur 13. D'abord, l'aire nommée dans l'adresse ; puis, par élimination, la seule qui reste ;
- *  sinon les services communs à toutes les stations possibles. `stations` : [{p, auto, adresse, services}]. */
+ *  sinon toutes les stations possibles. `stations` : [{p, auto, adresse}]. */
 const FACE = 1;   // km : au-delà, pas d'hésitation entre deux aires
-export function servicesDesAires(aires, stations) {
+export function stationsDesAires(aires, stations) {
   const sures = new Map(), floues = new Map(), retenir = (a, s) => { const d = dist(s.p, a.lieu); if (!(sures.get(a)?.d <= d)) sures.set(a, { s, d }); };
   const l = stations.map(s => ({ s, l: aires.map(a => ({ a, d: dist(s.p, a.lieu) })).filter(x => x.d <= (s.auto ? PRES_POMPE : SUR_AIRE)).sort((x, y) => x.d - y.d) })).filter(x => x.l.length);
   const reste = l.filter(({ s, l }) => {
@@ -122,18 +122,17 @@ export function servicesDesAires(aires, stations) {
     if (proches.length === 1) retenir(proches[0].a, s);
     else for (const { a } of proches) (floues.get(a) || floues.set(a, []).get(a)).push(s);
   }
-  return aires.map(a => {
-    const s = sures.has(a) ? [sures.get(a).s] : floues.get(a)?.length > 1 ? floues.get(a) : [];
-    return s.length && s.every(x => x.services) ? [...s[0].services].filter(c => s.every(x => x.services.includes(c))).join('') : '';
-  });
+  return aires.map(a => (sures.has(a) ? [sures.get(a).s] : floues.get(a)?.length > 1 ? floues.get(a) : []));
 }
+/** Les services de chaque aire (lettres de SERVICES) : ceux que toutes ses stations possibles ont en commun, '' s'ils ne sont pas connus. */
+export const servicesDesAires = (aires, stations) => stationsDesAires(aires, stations).map(s => (s.length && s.every(x => x.services) ? [...s[0].services].filter(c => s.every(x => x.services.includes(c))).join('') : ''));
 /** « Aire de Service de Beaune » → « Aire de Beaune ». Sans nom : la commune de la station la plus proche. */
 export const nomAire = (nom, ville) => nom.replace(/^Aires? de (Service|Repos) /i, 'Aire ') || (ville ? `Aire de service, ${ville}` : 'Aire de service');
 
-async function lirePompes() {
-  const q = new URLSearchParams({ select: 'geom,pop,adresse,ville,services_service' }), rep = await fetch(`${POMPES}?${q}`, { signal: AbortSignal.timeout(60000) });
+export async function lirePompes() {
+  const q = new URLSearchParams({ select: 'id,geom,pop,adresse,ville,services_service' }), rep = await fetch(`${POMPES}?${q}`, { signal: AbortSignal.timeout(60000) });
   if (!rep.ok) throw new Error(`Prix des carburants : ${rep.status}`);
-  const l = (await rep.json()).filter(x => x.geom).map(x => ({ p: [x.geom.lon, x.geom.lat], auto: x.pop === 'A', adresse: x.adresse || '', ville: x.ville || '',
+  const l = (await rep.json()).filter(x => x.geom).map(x => ({ id: +x.id, p: [x.geom.lon, x.geom.lat], auto: x.pop === 'A', adresse: x.adresse || '', ville: x.ville || '',
     services: SERVICES.filter(([, , officiel]) => x.services_service?.includes(officiel)).map(([c]) => c).join('') }));
   if (l.length < 8000) throw new Error(`${l.length} stations seulement : réponse tronquée`);
   return l;
@@ -174,12 +173,12 @@ export const DEUX_SENS = ${ecrire(l.filter(x => x.deux))};
 /** Celles qui ont une station : leur rang dans AIRES puis DEUX_SENS. Station connue de l'État (prix des carburants, Licence Ouverte 2.0). */
 export const STATIONS = [${ordre.flatMap((x, i) => (pompes.has(x) ? [i] : [])).join(',')}];
 `);
-  const f = ordre.filter(x => pompes.has(x)), services = servicesDesAires(f, stations), proche = (p, max) => stations.reduce((m, s) => { const d = dist(s.p, p); return d < m.d ? { d, s } : m; }, { d: max, s: null }).s;
+  const f = ordre.filter(x => pompes.has(x)), services = servicesDesAires(f, stations), siennes = stationsDesAires(f, stations), proche = (p, max) => stations.reduce((m, s) => { const d = dist(s.p, p); return d < m.d ? { d, s } : m; }, { d: max, s: null }).s;
   for (const x of f) x.route = routeDe(x.routes, proche(x.lieu, SUR_AIRE)?.adresse);
   await writeFile(FICHES, `// Fichier généré par outils/aires.mjs : ne pas modifier à la main.
-// Les aires avec station, dans l'ordre de STATIONS (aires-data.js) : nom|route|services (lettres de SERVICES, carte-peages.js ; rien : inconnus).
-// Sources, Licence Ouverte 2.0 : noms et routes, IGN, BD TOPO ; services, prix des carburants en France, ministère de l'Économie.
-export const FICHES = \`${f.map((x, i) => [nomAire(x.nom, proche(x.lieu, PRES_POMPE)?.ville), x.route, services[i]].join('|')).join('\n')}\`.split('\\n');
+// Les aires avec station, dans l'ordre de STATIONS (aires-data.js) : nom|route|services (lettres de SERVICES, carte-peages.js ; rien : inconnus)|numéros des stations possibles.
+// Sources, Licence Ouverte 2.0 : noms et routes, IGN, BD TOPO ; services et stations, prix des carburants en France, ministère de l'Économie.
+export const FICHES = \`${f.map((x, i) => [nomAire(x.nom, proche(x.lieu, PRES_POMPE)?.ville), x.route, services[i], siennes[i].map(s => s.id).join(' ')].join('|')).join('\n')}\`.split('\\n');
 `);
   console.log(`services connus : ${services.filter(Boolean).length} aires sur ${f.length} ; sans route : ${f.filter(x => !x.route).length} ; sans nom : ${f.filter(x => !x.nom).length}`);
   if (process.env.REVUE) await writeFile(process.env.REVUE, JSON.stringify(l.map(x => [x.lieu[1], x.lieu[0], x.nom, x.deux])));

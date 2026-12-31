@@ -446,6 +446,9 @@ test('minutesA : les heures de passage suivent les temps de chaque portion et fi
   const bouche = minutesA({ ...r, min: 180 });   // plus de trafic : tout s'étire, l'arrivée reste juste
   assert.ok(Math.abs(bouche(100) - 180) < 1e-6);
   assert.ok(Math.abs(minutesA({ pts, min: 60 })(50) - 30) < 0.5);   // aucun temps par portion : au prorata
+  // La ville rue par rue (3.135.0) : une sortie de petite ville en 10 min, une grande ville en 50 min ; avant, 30 min chacune.
+  const villes = minutesA({ pts, min: 90, air: [{ i0: 20, i1: 80, L: 60 * km, tc: 1800 }], rv: [{ i0: 0, i1: 20, L: 20 * km, c: 'ville', tc: 600 }, { i0: 20, i1: 80, L: 60 * km, c: 'route' }, { i0: 80, i1: 100, L: 20 * km, c: 'ville', tc: 3000 }] });
+  assert.ok(Math.abs(villes(20) - 10) < 0.1 && Math.abs(villes(80) - 40) < 0.1 && Math.abs(villes(100) - 90) < 1e-6);
   const lent = minutesA({ ...r, min: 100, jumeau: true, src: r, a110: { s: 600 }, air: [{ ...r.air[0], auto: true }] });   // à 110 : dix minutes de plus, toutes sur l'autoroute
   assert.ok(Math.abs(lent(50) - 40) < 0.5 && Math.abs(lent(100) - 100) < 1e-6);
   const bac = minutesA({ pts, min: 120, bacs: [{ i0: 0, i1: 10, km: 10 * km, min: 40 }] });

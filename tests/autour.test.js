@@ -61,15 +61,15 @@ test('trafic : la gagnante de chaque mode d\'abord, et les autres suivent le mê
   assert.equal(aSuivre(chiffrer(l, o), vues).id, 1); for (const i of [1, 3]) vues.add(i); assert.equal(aSuivre(chiffrer(l, o), vues), null);
 });
 
-test('rentable : le temps compte, au seuil d\'économie (3.117.0)', () => {
-  const l = [{ s: { id: 1 }, eur: 50, min: 10, ouv: { etat: 'ouvert' } }, { s: { id: 2 }, eur: 49.88, min: 14, ouv: { etat: 'ouvert' } }, { s: { id: 3 }, eur: 45, min: 20, ouv: { etat: 'ouvert' } }], ids = n => classer(l, 'rentable', n).map(x => x.s.id);
-  assert.deepEqual(ids(Infinity), [3, 2, 1]); assert.deepEqual(ids(4), [3, 1, 2]); assert.deepEqual(ids(1), [1, 2, 3]);
+test('rentable : le prix du plein et du détour ; à quelques centimes, la plus rapide (3.133.0)', () => {
+  const l = [{ s: { id: 1 }, eur: 50, min: 10, ouv: { etat: 'ouvert' } }, { s: { id: 2 }, eur: 50.04, min: 8, ouv: { etat: 'ouvert' } }, { s: { id: 3 }, eur: 45, min: 20, ouv: { etat: 'ouvert' } }], ids = m => classer(l, m).map(x => x.s.id);
+  assert.deepEqual(ids('rentable'), [3, 2, 1]); assert.deepEqual(classer(l.slice(0, 2), 'rentable').map(x => x.s.id), [2, 1]); assert.deepEqual(ids('rapide'), [2, 1, 3]);
 });
 
 test('plus chère et plus loin que la plus rapide ouverte à l\'arrivée : pas montrée, sauf une seule ouverte 24 h/24 (3.118.0)', () => {
-  const x = (id, eur, min, ouv = { etat: 'ouvert', fin: null }) => ({ s: { id }, eur, min, ouv }), tard = { etat: 'ouvert', fin: 9e12 }, ids = l => utiles(l, 4).map(o => o.s.id);
+  const x = (id, eur, min, ouv = { etat: 'ouvert', fin: null }) => ({ s: { id }, eur, min, ouv }), tard = { etat: 'ouvert', fin: 9e12 }, ids = l => utiles(l).map(o => o.s.id);
   assert.deepEqual(ids([x(1, 50, 5), x(2, 51, 9), x(3, 48, 12), x(4, 50, 5)]), [1, 3]);
-  assert.deepEqual(ids([x(1, 50, 5, tard), x(2, 51, 9, tard), x(3, 52, 12), x(4, 52.5, 9)]), [1, 4]);   // 1 € toutes les 4 min
+  assert.deepEqual(ids([x(1, 50, 5, tard), x(2, 51, 9, tard), x(3, 52, 12), x(4, 52.5, 9)]), [1, 3]);   // une ouverte 24 h/24 : la moins chère
   assert.deepEqual(ids([x(1, 50, 5, tard), x(2, 51, 9), x(3, 48, 12)]), [1, 3]);                      // déjà une
   assert.deepEqual(ids([x(1, 50, 5, { etat: 'inconnu' }), x(2, 51, 9), x(3, 52, 12)]), [1, 2]);
 });

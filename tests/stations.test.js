@@ -1,8 +1,12 @@
 // Le plein le moins cher sur la route (stations.js), sans réseau : un trajet droit vers l'est, au 45e parallèle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, autour, nomVille, PLEIN_L } from '../stations.js';
-import { detourPar } from '../routing.js';
+import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L } from '../stations.js';
+import { detourPar, detoursPar } from '../routing.js';
+import { parEnseigne, ecrire, places, ecrirePlaces } from '../outils/enseignes.mjs';
+import { ENSEIGNES, PLACES } from '../enseignes-data.js';
+import { LOGOS } from '../logos-data.js';
+import { cadrer } from '../outils/logos.mjs';
 
 const KM = 1 / (111.2 * Math.cos(45 * Math.PI / 180)), pts = Array.from({ length: 1001 }, (_, i) => [45, i * 0.2 * KM]);   // 200 km, un point tous les 200 m
 const st = (id, km, nord, prix, plus = {}) => ({ id, ville: `V${id}`, auto: false, h24: true, prix, p: [45 + nord / 111.2, km * KM], ...plus });
@@ -27,7 +31,7 @@ test('plus de cent stations : toutes les pages ; une page ratée ne fait pas per
   assert.equal((await chercherStations('Gazole', pts, ff())).length, 250); assert.deepEqual(vues, [0, 100, 200]);
   assert.equal((await chercherStations('Gazole', pts, ff(100))).length, 150); assert.equal(await chercherStations('Gazole', pts, ff(0)), null);
 });
-const ids = l => l.map(s => s.id), court = pts.slice(0, 451);   // 90 km
+const ids = l => l.map(s => s.id), court = pts.slice(0, 551), petit = pts.slice(0, 201);   // 110 km ; 40 km
 test('une station par portion, la meilleure, dans l\'ordre de la route ; plus chère que la moyenne s\'il le faut', () => {
   const l = [st(1, 100, 0.5, 1.7), st(2, 103, 0.2, 1.75), st(3, 160, 0.3, 1.75), st(4, 30, 0.1, 1.8), st(5, 60, 5, 1.5), st(6, 175, 0.1, 1.95)];
   const u = stationsUtiles({ pts }, l, { prixRef: 1.95 });
@@ -37,7 +41,7 @@ test('une station par portion, la meilleure, dans l\'ordre de la route ; plus ch
   const long = Array.from({ length: 4501 }, (_, i) => [45, i * 0.2 * KM]), partout = Array.from({ length: 90 }, (_, i) => st(i, i * 10 + 5, 0.2, 1.9));
   assert.equal(stationsUtiles({ pts: long }, partout, { prixRef: 1.9 }).length, 5);   // 900 km : quatre portions, et le départ
 });
-test('sous 100 km : les trois meilleures, même sans gain, dans l\'ordre de la route (3.102.1)', () => {
+test('un peu plus de 100 km : les trois meilleures, même sans gain, dans l\'ordre de la route (3.102.1)', () => {
   const l = [st(1, 20, 0.2, 1.7), st(2, 50, 0.1, 1.95), st(3, 80, 0.4, 1.91), st(4, 45, 0.1, 2.2)];   // 4 : au milieu, mais très chère
   assert.deepEqual(ids(stationsUtiles({ pts: court }, l, { prixRef: 1.95, seuil: 4 })), [1, 2, 3]);
 });
@@ -94,14 +98,96 @@ test('candidates : à gain égal ou presque, celle du bord de la route', () => {
   assert.deepEqual(ids(stationsUtiles({ pts }, [st(1, 100, 1.2, 1.7), st(2, 103, 0.05, 1.71), st(3, 20, 0.1, 1.6), st(4, 180, 0.1, 1.6)], { prixRef: 1.95, seuil: 4 })), [3, 2, 4]);
 });
 
-test('plein en route : 20 % de marge, réservoir entamé, et entre quels km s\'arrêter (3.116.0)', () => {
-  assert.deepEqual([[20, 1], [24, 1], [47, 1], [20, 0.5], [0, 1]].map(([l, niveau]) => nbPleins(l, { plein: 28, niveau })), [0, 1, 2, 1, 0]);
-  const v = reserve(24, 400, { plein: 28 }); assert.equal(v.n, 1); assert.ok(Math.abs(v.max - 388.9) < 0.1 && Math.abs(v.min - 11.1) < 0.1);
-  assert.equal(reserve(10, 200, { plein: 28 }).max, 200);
+test('plein en route : avant d\'entamer la réserve, et entre quels km s\'arrêter (3.133.0)', () => {
+  assert.deepEqual([[25, 30], [26, 30], [51, 30], [20, 20], [0, 30], [10, 5], [26, 2]].map(([l, la]) => nbPleins(l, { cuve: 30, bas: 5, la })), [0, 1, 2, 1, 0, 1, 2]);
+  assert.deepEqual([19, 21, 41].map(l => nbPleins(l, { cuve: 40, bas: 20 })), [0, 1, 2]);   // qui ne descend jamais sous la moitié s'arrête deux fois plus souvent
+  const v = reserve(30, 400, { cuve: 30, bas: 5 }); assert.equal(v.n, 1);
+  for (const [k, x] of [['max', 25 / 0.075], ['min', 400 - 25 / 0.075], ['plein', 25 / 0.075]]) assert.ok(Math.abs(v[k] - x) < 0.01, k);
+  assert.equal(reserve(10, 200, { cuve: 30, bas: 5 }).max, 200);
+  assert.deepEqual([5, 2].map(la => Math.round(reserve(10, 200, { cuve: 30, bas: 5, la }).max)), [30, 20]);   // parti sur la réserve : tout de suite, ou à mi-chemin de la panne
+});
+test('ce qu\'il reste en arrivant à une station : la jauge moins la route, le plein d\'avant compris (3.134.0)', () => {
+  const o = { cuve: 50, la: 40 }, r = (x, plus) => +resteA(x, 30, 500, { ...o, ...plus }).toFixed(2);
+  assert.deepEqual([0, 100, 500].map(x => r(x)), [40, 34, 10]); assert.equal(r(100, { detour: 5 }), 33.7);
+  assert.equal(r(400, { arrets: [100, 300] }), 44); assert.equal(r(100, { arrets: [100] }), 34);   // la station où l'on s'arrête : avant de faire le plein
+  assert.equal(r(500, { la: 10 }), 0); assert.equal(resteA(5, 0, 0, o), 40);
+});
+test('le prix range les stations ; à moins de 20 centimes de la première, la plus proche passe devant (3.133.0)', () => {
+  const t = l => parPrix(l.map(([id, eur, min]) => ({ id, eur, min })), x => x.eur, x => x.min).map(x => x.id);
+  assert.deepEqual(t([[1, 62.42, 2], [2, 62.47, 0], [3, 63.4, 6]]), [2, 1, 3]);
+  assert.deepEqual(t([[1, 55.4, 9], [2, 55.61, 0], [3, 55.55, 5]]), [3, 1, 2]);   // 21 centimes : le prix compte
+  assert.deepEqual(t([[1, 50, 1], [2, 60.04, 8], [3, 60.02, 9], [4, 59.96, 7]]), [1, 4, 2, 3]);   // même prix affiché : la plus proche
+  assert.deepEqual(t([[1, 50.1, 2.3], [2, 50, 1.8]]), [2, 1]);   // même minute affichée : la moins chère
+  assert.deepEqual(t([]), []); assert.equal(dixieme(62.47).toFixed(2), '62.50');
 });
 test('plein en route : la station est à portée, et ouverte à l\'heure du passage (3.116.0)', () => {
   const pts = Array.from({ length: 401 }, (_, i) => [43 + i / 111.2, 1]), a = (id, km, o = {}) => ({ id, ville: 'X', prix: 1.7, h24: true, p: [43 + km / 111.2, 1.002], ...o });
   const o = { prixRef: 1.95, arret: { n: 1, max: 250, min: 50 }, quand: () => +new Date(2026, 5, 15, 10) };
   assert.deepEqual(stationsUtiles({ pts }, [a(1, 20), a(2, 150), a(3, 200, { h24: false, jours: { 1: [] } }), a(4, 330)], o).map(s => s.id), [2]);
   assert.deepEqual(stationsUtiles({ pts }, [a(4, 330)], o).map(s => s.id), [4]);   // rien à portée : mieux vaut la montrer
+});
+
+test('petit trajet : rien avant la dernière mesure, puis les trois plus rentables, la première en tête, et la plus rapide (3.130.0)', () => {
+  assert.ok(petitTrajet({ pts: petit }) && !petitTrajet({ pts: court }) && petitTrajet({ pts: court, km: 99 }));
+  const l = [st(1, 5, 1, 1.80), st(2, 20, 1, 1.75), st(3, 21, 1, 1.76), st(4, 22, 1, 1.77), st(5, 30, 0.1, 1.95)], o = { prixRef: 1.9, seuil: 4 };
+  const m = (...min) => new Map(min.map((x, i) => [i + 1, x === null ? null : { km: 1, min: x }])), p = d => stationsProposees({ pts: petit }, l, { ...o, detours: d });
+  assert.deepEqual(ids(p(new Map()).utiles).sort(), [1, 2, 3, 4, 5]); assert.deepEqual(p(new Map()).bonnes, []); assert.deepEqual(p(m(4, 4, 4, 4)).bonnes, []);
+  const b = p(m(4, 4, 4, 4, 0)).bonnes;   // 2, 3 et 4 voisines : gardées, ce sont les plus rentables
+  assert.deepEqual(b.map(s => [s.id, s.rentable, s.rapide]), [[2, true, false], [3, false, false], [4, false, false], [5, false, true]]);
+  assert.deepEqual(p(m(4, 0.4, 4, 4, 0)).bonnes.map(s => [s.id, s.rentable, s.rapide]), [[2, true, true], [3, false, false], [4, false, false]]);   // même minute affichée : la plus rentable ; les deux étiquettes sur la même
+  assert.deepEqual(ids(p(m(4, null, 4, 4, 0)).bonnes), [3, 4, 1, 5]);   // détour inconnu : écartée
+  assert.deepEqual(stationsProposees({ pts: petit }, [], o), { utiles: [], bonnes: [] });
+});
+test('petit trajet : rangées par le prix du plein, détour compris, sans le temps ni les horaires inconnus ; une fermée est écartée (3.132.0)', () => {
+  const o = { prixRef: 1.9, seuil: 4, detours: new Map([[1, { km: 1, min: 12 }], [2, { km: 1, min: 2 }], [3, { km: 1, min: 2 }]]) }, p = (l, plus) => stationsProposees({ pts: petit }, l, { ...o, ...plus }).bonnes;
+  assert.deepEqual(ids(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8), st(3, 30, 1, 1.81)])), [1, 2, 3]);   // 2 € de moins sur le plein, pour 10 min de plus : à chacun de voir
+  assert.deepEqual(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)], { litres: 55, kmCout: 0.3 }).map(s => +s.eur.toFixed(2)), [96.55, 99.3]);   // le plein du véhicule, plus 1 km
+  const loin = new Map([[1, { km: 10, min: 9 }], [2, { km: 0, min: 0 }]]), l = [st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)];
+  assert.deepEqual([30, 60].map(litres => p(l, { litres, detours: loin })[0].id), [2, 1]);   // un gros plein paie le détour, pas un petit
+  assert.equal(p([st(2, 20, 1, 1.81), st(3, 30, 1, 1.8, { h24: false })])[0].id, 3); assert.equal(p([st(3, 30, 1, 1.8, { h24: false })])[0].horaires, true);
+  assert.deepEqual(ids(p([st(2, 20, 1, 1.81), st(3, 30, 1, 1.8, { h24: false, jours: { 1: [] } })], { quand: () => +new Date(2026, 5, 15, 10) })), [2]);
+});
+test('petit trajet : la jauge change le prix, pas les stations à mesurer ; réservoir plein, rien à mettre (3.133.0)', () => {
+  const l = Array.from({ length: 40 }, (_, i) => st(i + 1, 1 + i, (i * 7 % 40) / 12, 1.7 + (i * 13 % 40) / 200)), tous = new Map(l.map(s => [s.id, { km: 1, min: 2 }]));
+  const p = (litres, detours = tous) => stationsProposees({ pts: petit }, l, { prixRef: 1.9, plein: 30, litres, detours });
+  assert.deepEqual(ids(p(5, new Map()).utiles), ids(p(30, new Map()).utiles)); assert.equal(p(5).utiles.length, 20);
+  assert.ok(Math.abs(p(30).bonnes[0].eur - p(5).bonnes[0].eur - 25 * p(30).bonnes[0].prix) < 1e-9);
+  assert.deepEqual(p(0).bonnes, []);
+});
+test('petit trajet : vingt stations mesurées au plus, dont les plus proches de la route (3.130.0)', () => {
+  const l = [...Array.from({ length: 40 }, (_, i) => st(i, 1 + i * 0.9, 2, 1.7)), ...Array.from({ length: 5 }, (_, i) => st(100 + i, 5 + i * 6, 0.1, 2))], u = ids(stationsProposees({ pts: petit }, l, { prixRef: 1.9, seuil: 4 }).utiles);
+  assert.equal(u.length, 20); for (let i = 100; i < 105; i++) assert.ok(u.includes(i));
+  const b = stationsProposees({ pts: petit }, l, { prixRef: 1.9, seuil: 4, detours: new Map(u.map(id => [id, { km: 9, min: 30 }])) }).bonnes;
+  assert.ok(b.length >= 3 && b.every(s => u.includes(s.id)));   // jamais une station au détour seulement estimé
+});
+test('détours groupés : chaque station entre ses deux points, en une requête ; une inconnue ne perd qu\'elle (3.130.0)', async () => {
+  const x = (time, distance) => ({ time, distance }), rep = async url => {
+    const q = JSON.parse(decodeURIComponent(url.split('json=')[1])); assert.deepEqual([q.sources.length, q.targets.length], [4, 4]); assert.equal(q.targets[1].lat, 46); assert.equal(q.sources[3].lat, 46);
+    return new Response(JSON.stringify({ sources_to_targets: [[x(100, 2), 0, x(120, 3), 0], [0, x(null, null), 0, x(60, 1)], [0, 0, x(140, 2.5), 0], [0, 0, 0, x(50, 1)]] }));
+  };
+  assert.deepEqual(await detoursPar([[pts[0], pts[9], pts[5]], [pts[20], pts[29], [46, 1]]], rep), [{ km: 1.5, min: 2 }, null]);
+  assert.equal(await detoursPar([[pts[0], pts[9], pts[5]]], async () => new Response('', { status: 429 })), null);
+});
+test('places : celle d\'OpenStreetMap si l\'État se trompe de plus de 20 m, sauf au-delà de 3 km (3.135.0)', () => {
+  const csv = 'id_station_officiel,nom_normalise,latitude_osm,longitude_osm\n1000002,A,45.00201,-1.5\n1000001,B,45.0001,3\n1000003,C,45.1,3\n1000009,D,,\n1000005,E,46.12344,2.98765\n1000006,F,45,3\n';
+  const flux = [[1000001, 45, 3], [1000002, 45, -1.5], [1000003, 45, 3], [1000005, 46.12, 2.98], [1000009, 45, 3], [1000010, 45, 3]].map(([id, lat, lon]) => ({ id: String(id), geom: { lat, lon } })).concat({ id: '1000006', geom: null });
+  const l = places(csv, flux); assert.deepEqual(l, [[1000002, 45.00201, -1.5], [1000005, 46.12344, 2.98765]]);
+  assert.deepEqual([...lirePlaces(ecrirePlaces(l))], [[1000002, [45.002, -1.5]], [1000005, [46.1234, 2.9877]]]); assert.equal(lirePlaces('').size, 0);
+  const vrai = lirePlaces(PLACES), noms = lireEnseignes(ENSEIGNES); assert.ok(vrai.size > 5000);
+  assert.ok([...vrai].every(([id, [la, lo]]) => id > 1e6 && id < 1e8 && la > 41 && la < 51.2 && lo > -5.3 && lo < 9.7)); assert.ok([...vrai.keys()].filter(x => noms.has(x)).length > 0.95 * vrai.size);
+});
+test('enseignes : une seule écriture par nom, les noms vagues retirés, relues telles quelles (3.130.0)', () => {
+  const l = parEnseigne('\uFEFFid_station_officiel,nom_normalise,adresse\n1000007,Esso,x\n1000002,"Esso","1, rue"\n75001001,ESSO,\n5,Station Service,\n6,"Système U;Super U",\n7,,\n8,Station communale,\n');
+  assert.deepEqual(l, [['Esso', [1000002, 1000007, 75001001]], ['Station communale', [8]], ['Système U', [6]]]);
+  const m = lireEnseignes(ecrire(l)); assert.deepEqual([m.size, m.get(1000007), m.get(75001001), m.get(6), m.get(5)], [5, 'Esso', 'Esso', 'Système U', undefined]);
+  const connue = parEnseigne(`id_station_officiel,nom_normalise\n${Array.from({ length: 30 }, (_, i) => `${i + 1},Carrefour\n${i + 101},Carrefour Market`).join('\n')}\n500,Station essence Carrefour Centre\n501,carrefour market du Port\n502,Garage du Carrefourneau\n`);
+  assert.deepEqual(connue.map(([n, l]) => [n, l.length]), [['Carrefour', 31], ['Carrefour Market', 31], ['Garage du Carrefourneau', 1]]);   // un mot entier, le nom le plus long
+  const vrai = lireEnseignes(ENSEIGNES); assert.ok(vrai.size > 9000); assert.ok([...vrai.keys()].every(x => Number.isInteger(x) && x > 1e6 && x < 1e8));
+});
+test('logos des stations : une image par enseigne connue, sans rien chercher ailleurs, pour la plupart des stations (3.132.0)', () => {
+  const vrai = [...lireEnseignes(ENSEIGNES).values()], connues = new Set(vrai), noms = LOGOS.flatMap(x => x[0]);
+  assert.equal(new Set(noms).size, noms.length); assert.deepEqual(noms.filter(n => !connues.has(n)), []);
+  for (const [n, image] of LOGOS) { const svg = decodeURIComponent(image.replace(/^data:image\/svg\+xml,/, '')); assert.match(svg, /^<svg [^>]*viewBox=.*<\/svg>$/s, n[0]); assert.doesNotMatch(svg, /<script|<image|href=|url\(|\son\w+=/i, n[0]); assert.ok(!image.includes('"')); }
+  assert.ok(vrai.filter(n => noms.includes(n)).length > 0.85 * vrai.length);
+  assert.equal(cadrer('<svg viewBox="0 0 24 12"></svg>', { marge: 12, fond: '#e00' }), '<svg viewBox="-12 -18 48 48"><path fill="#e00" d="M-12 -18h48v48h-48z"/></svg>');   // au milieu d'un carré, sa marge autour
 });

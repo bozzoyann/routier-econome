@@ -221,14 +221,20 @@ export const routePar = (locations, fetchFn = fetchValhalla) => routeLieux(locat
 
 /** Entre `a` et `b`, points du trajet [lat, lon], passer par `s` : ce que ça ajoute, {km, min}, ou null. Une seule requête (tableau des temps). La
  *  station se rejoint par une vraie rue : visée sur son parking, le calcul y roulait à 8 km/h (jusqu'à 7 min de trop, 3.67.5). */
-export async function detourPar(a, b, s, fetchFn = fetchValhalla) {
-  const p = ([lat, lon]) => ({ lat: +lat.toFixed(5), lon: +lon.toFixed(5) }), st = { ...p(s), search_filter: { min_road_class: 'residential' } };
-  const q = { sources: [p(a), st], targets: [st, p(b)], costing: 'auto', costing_options: { auto: MODERE.auto }, units: 'kilometers' };
+export const detourPar = async (a, b, s, fetchFn = fetchValhalla) => (await detoursPar([[a, b, s]], fetchFn))?.[0] ?? null;
+/** Pareil pour plusieurs stations proches, [[a, b, s], …], en une requête (3.130.0) : `LOT_DETOURS` au plus, le serveur refuse au-delà de 100 couples. Null s'il ne répond pas. */
+export const LOT_DETOURS = 5;
+export async function detoursPar(l, fetchFn = fetchValhalla) {
+  const p = ([lat, lon]) => ({ lat: +lat.toFixed(5), lon: +lon.toFixed(5) }), st = l.map(([, , s]) => ({ ...p(s), search_filter: { min_road_class: 'residential' } })), n = l.length;
+  const q = { sources: [...l.map(([a]) => p(a)), ...st], targets: [...st, ...l.map(([, b]) => p(b))], costing: 'auto', costing_options: { auto: MODERE.auto }, units: 'kilometers' };
   try {
     const r = await fetchFn(VALHALLA_TEMPS + encodeURIComponent(JSON.stringify(q)));
     if (!r.ok) return null;
-    const [[aller, direct], [, retour]] = (await r.json()).sources_to_targets, plus = k => Math.max(0, aller[k] + retour[k] - direct[k]);
-    return [aller, retour, direct].every(x => x.time >= 0 && x.distance >= 0 && x.time !== null) ? { km: plus('distance'), min: plus('time') / 60 } : null;
+    const t = (await r.json()).sources_to_targets;
+    return l.map((_, i) => {
+      const aller = t[i][i], direct = t[i][n + i], retour = t[n + i][n + i], plus = k => Math.max(0, aller[k] + retour[k] - direct[k]);
+      return [aller, retour, direct].every(x => x.time >= 0 && x.distance >= 0 && x.time !== null) ? { km: plus('distance'), min: plus('time') / 60 } : null;
+    });
   } catch (e) { return null; }
 }
 

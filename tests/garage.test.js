@@ -1,8 +1,9 @@
 // Véhicules (garage.js) : conso d'après le type ou la moyenne, ordre de la liste, raccourcis.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, detailRegle, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, lienVoiture, voitureDuLien, MELANGE, CONSOS } from '../garage.js';
+import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, detailRegle, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, reprendreReservoir, lienVoiture, voitureDuLien, MELANGE, CONSOS } from '../garage.js';
 import { PROFILS_TYPES, DEF } from '../cost.js';
+import { partage } from '../jauge.js';
 
 const T = Object.fromEntries(PROFILS_TYPES.map(t => [t.nom, t]));
 test('véhicule moyen : les profils types se retrouvent', () => {
@@ -62,4 +63,11 @@ test('moyenne ou détail : déplier et replier choisissent, sans rien perdre (3.
   const vieux = { gabarit: 'compacte', carbu: 'SP95-E10', cville: 7.7, croute: 5.7, cauto: 9 }, avant = v(vieux);
   assert.equal(enDetail(vieux), true); assert.equal(detailRegle(vieux), true); assert.deepEqual(v(vieux), avant); const m = consoMoyenne(vieux);
   basculerDetail(vieux); assert.ok(estimeDe(vieux)); assert.ok(Math.abs(consoMoyenne(vieux) - m) < 0.06); basculerDetail(vieux); assert.deepEqual(v(vieux), avant);
+});
+
+test('réservoir : l\'ancien « Un plein » reste le même, dans un réservoir un peu plus grand (3.133.0)', () => {
+  const p = x => { reprendreReservoir(x); return x; };
+  assert.deepEqual(p({ litres: 40 }), { cuve: DEF.cuve, reste: DEF.reste }); assert.deepEqual(p({ litres: 30 }), { cuve: 38, reste: 20 });
+  for (const litres of [12, 30, 40, 55, 70]) { const { cuve, reste } = p({ litres }); assert.equal(partage(cuve, reste)[1], litres); }
+  assert.deepEqual(p({ cuve: 60, reste: 50 }), { cuve: 60, reste: 50 }); assert.deepEqual(p({ nom: 'X' }), { nom: 'X' });
 });

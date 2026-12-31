@@ -5,6 +5,75 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Un plan du code, pour lire moins : **31 décembre 2026**, sans nouvelle version
+
+- **Demande de l'auteur** : le contexte de Claude se remplissait dès le début de chaque conversation. Mesuré : 21 % avant toute lecture, 47 % après une quinzaine.
+- **`outils/plan.mjs`** : le plan des fichiers et des sections, la recherche d'un sujet (fonctions, style, documents, chantiers), le code d'une seule fonction, ses usages. Calculé à la demande, donc jamais en retard ; `tests/plan.test.js` vérifie que chaque fonction sort entière. `app.js` gagne quinze titres de section, rien d'autre.
+- **Consignes** : plus de document à lire en entier avant de commencer.
+- **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
+- **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
+
+### Relecture avant la mise en ligne : **3.135.0 (31 décembre 2026)**
+
+Dix trajets relus, trois défauts, tous plus vieux que cette version :
+
+- **« Max » plus cher qu'« Économe »** (« −9 € » à côté de « −10 € ») : les aires départageaient Économe, pas Max, et la règle de la 3.76.0 laissait passer une pastille plus chère si elle était plus rapide d'une minute. Maintenant, une pastille plus chère que la précédente prend son trajet (`classerCrans`).
+- **Heures de passage** : le temps passé en ville était étalé à la même allure sur toutes les villes du trajet. Les mêmes 3 km de sortie de ville prenaient 13 min dans une pastille, 5 min dans une autre, qui traverse aussi des villages ; le serveur dit 13. Chaque rue garde maintenant son temps (`rv[].tc`, `minutesA`). L'heure d'arrivée ne change pas.
+- **« 1,11 € » de péage** : deux petites estimations additionnées perdaient leur « ≈ ». C'est leur somme qui compte (`environ`, feuille de route).
+
+### La vraie place des stations : **3.135.0 (31 décembre 2026)**
+
+- **Vu par l'auteur** : la route vers une station traversait le terrain d'une entreprise. L'État la plaçait 220 m trop loin, de l'autre côté d'un carrefour ; le GPS s'accrochait à l'allée la plus proche, privée.
+- **L'ampleur** : 5 809 des 9 846 stations de l'État ont une place arrondie à trois décimales ; 24 % sont à plus de 100 m de leur place dans OpenStreetMap, 7 % à plus de 500 m.
+- **Qui a raison** : 623 stations à plus de 100 m d'écart, dont l'adresse a un numéro, situées par le service d'adresses de l'IGN. OpenStreetMap est le plus près 70 % du temps entre 100 et 200 m, 82 % jusqu'à 500 m, 90 % au-delà, à 30 à 50 m de l'adresse. Trois erreurs franches d'OpenStreetMap.
+- **La règle** (`places`, `outils/enseignes.mjs`) : celle d'OpenStreetMap remplace celle de l'État de 20 m à 3 km d'écart, 6 669 stations ; au-delà, le rapprochement est douteux, l'État reste. Même source que les enseignes, au dix-millième de degré : 37 Ko de plus, chargés avec les prix.
+- **Ce que ça change** : la carte, la route, le lien vers Maps, les détours, donc le classement. Pour cette station, l'aller et retour passe de 5,9 à 2,7 km, de 22 à 11 min : elle devient la plus rapide et le meilleur choix.
+- **Reste** : une station mal placée dans OpenStreetMap aussi, ou ouverte depuis la dernière mise à jour du fichier.
+
+### Le meilleur choix, et ce qu'il reste dans le réservoir : **3.134.0 (31 décembre 2026)**
+
+- **« Le meilleur choix »** remplace « La plus rentable » (choix de l'auteur) : à moins de 20 centimes, la plus proche passe devant, et la première coûte parfois un peu plus que la deuxième.
+- **« reste 12 L »** sous le km de chaque station, à partir de 100 km (`resteA` ; en dessous, le même chiffre partout : caché, choix de l'auteur) : la jauge, moins ce que le trajet brûle jusque-là, détour compris ; après la réserve, le plein d'avant est compté. Rien quand le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
+- **Long trajet** : réservoir plein au départ tant qu'on ne touche pas la pompe ; la jauge n'apparaît qu'à ce moment-là, comme un réglage avancé (confirmé par l'auteur).
+- **Corrigé au passage** : « La mieux placée est cochée » s'affichait même sans station cochée (voiture changée pompe ouverte, ou station décochée).
+
+### La jauge du plein : **3.133.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : « Un plein » se lisait comme la taille du réservoir. Il voulait les deux, la taille et ce qu'on met d'habitude, et un curseur gradué qui vibre à la place de ¼ ½ ¾ Plein. Dessin validé sur maquette, posée dans de vraies captures.
+- **Une seule jauge, trois endroits** (`jauge.js`) : la fiche du véhicule, l'onglet Station, la pompe d'un trajet. En litres, sans pourcentage : à gauche ce qui reste, à droite ce qu'on met. Un vrai curseur, transparent, sous le dessin, pour le clavier et les lecteurs d'écran.
+- **La réserve remplace les 20 % de marge** (`nbPleins`, `reserve`) : l'arrêt se fait avant de l'entamer. Quelques litres pour l'un, la moitié du réservoir pour l'autre. Sur un long trajet de référence, un petit réservoir descendu à 5 L passe d'une traite ; un moyen jamais sous la moitié : un plein, avant 340 km.
+- **Moins de 100 km** : la jauge part de la réserve, il manque le plein habituel. Aucun arrêt n'est ajouté à la durée : la jauge dit combien mettre, pas qu'il faut s'arrêter. Au-delà : réservoir plein au départ, comme avant.
+- **Les vingt candidates se choisissent pour le plein habituel**, pas pour la jauge : la bouger ne redemande aucun détour au serveur.
+- **À moins de 20 centimes de la moins chère, la plus proche passe devant** (`parPrix`, trajets et onglet Station), et les prix d'un plein s'arrondissent à 10 centimes. Celle qui a l'étiquette peut donc afficher 10 ou 20 centimes de plus que la deuxième.
+- **Sous le doigt** : seuls les litres et les prix changent ; refaire la liste ferait perdre le curseur. Le reste suit quand on lâche. Un affichage venu d'ailleurs (trafic, péages) attend aussi.
+- **Reprise** : l'ancien « Un plein » reste le même, les quatre cinquièmes du réservoir (40 L deviennent 40 L dans 50). À chacun de corriger la taille.
+- **Le doigt est suivi par l'appli** : le curseur du navigateur sautait dès qu'on posait le doigt dessus pour faire défiler la page. Un toucher ou une glissade de côté le déplacent, un défilement non.
+- **Écueil trouvé à l'essai** : sur un trajet quotidien, les litres sont au mois ; la portée du réservoir s'y divisait par vingt et cachait des stations.
+- **Logos** : Eni, Dyneff et Vito (Wikimedia Commons, domaine public), puis Elan, Match et Netto, retracés d'après des images trouvées par l'auteur (contours simplifiés, 1 à 5 Ko, sans dégradé) ; attention, le « Netto » de Commons est l'enseigne allemande ; Eni en jaune uni : un dégradé demande un `url(`, interdit dans un logo. 95 % des stations. Commons répond avec un contact dans l'en-tête (accord de l'auteur), un fichier toutes les dix minutes au mieux.
+
+### Logos des stations, et le prix du plein : **3.132.0 (31 décembre 2026)**
+
+- **Choix de l'auteur, sur maquettes** : le logo devant le nom ; sous 100 km, le prix d'un plein complet, détour compris, avec les litres de la fiche du véhicule ; stations rangées par ce prix. « L'utilisateur choisira si le détour vaut le coût en temps » : les minutes s'affichent, elles ne classent plus, dans l'onglet Station non plus (elles comptaient depuis la 3.117.0). Au-delà de 100 km, rien ne change : dans l'ordre de la route.
+- **Contrôle** : dix petits trajets, tous les détours mesurés. La moins chère en tête 10 fois sur 10, les trois premières 30 sur 30, la plus rapide montrée 10 sur 10, à 28, 40 et 60 L.
+- **Ce que ça change** : la première est parfois loin (16 min de plus pour 6 centimes, une fois sur dix). Le classement dépend des litres : 1 centime au litre vaut 40 centimes sur 40 L, le détour, lui, coûte toujours pareil.
+- **Logos** (`outils/logos.mjs`, dans le skill `maj-annuelle`, demande de l'auteur) : Intermarché, Système U, Carrefour, E.Leclerc, Auchan, Shell et Monoprix (simple-icons, CC0), Avia et Esso (Wikimedia Commons, domaine public), TotalEnergies (theSVG ; symbole non libre de droits, montré pour reconnaître la station, choix de l'auteur). 89 % des stations. Des pastilles à initiales, « TE », « U », ont vécu quelques heures : « c'est affreux ». Sans vrai logo, la pompe : Eni, Netto, Elan, Dyneff, Vito, Match. Commons refuse les robots sans contact : rien n'y est automatisé.
+
+### L'enseigne partout : **3.131.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : l'enseigne dans tous les endroits possibles. Ajoutée à l'onglet Station (fiche, liste, carte), à l'étape du plein (« plein Avia à … »), à la lecture vocale du bouton Maps et à la fiche des aires de la carte des péages.
+- **Aires** : `aires-fiches.js` porte le numéro des stations possibles (`stationsDesAires`, la règle des services) ; l'enseigne se lit dans `enseignes-data.js`. Connue pour 410 aires sur 514 ; deux stations possibles de noms différents : rien d'écrit.
+
+### Petit trajet : la plus rentable et la plus rapide, avec leur enseigne : **3.130.0 (31 décembre 2026)**
+
+- **Demande de l'auteur**, pour les petits trajets : les trois stations les plus rentables, plus la plus rapide, étiquetées ; l'enseigne écrite ; une pompe sur la carte. Il doutait que la station proposée soit la plus rentable.
+- **Il avait raison.** Dix trajets de 9 à 45 km, tous les détours mesurés (14 à 43 stations possibles) : la vraie meilleure n'était à l'écran que 6 fois sur 10, 21 des 30 du vrai trio, et la première de la liste n'était la meilleure que 2 fois, la liste suivant la route.
+- **Trois causes** : le détour estimé avant la mesure (6,7 min par km à vol d'oiseau) écartait de bonnes stations sans les mesurer ; une station voisine d'une autre devait rapporter 3 € de plus ; l'ordre de la route ne disait pas laquelle gagne.
+- **La règle, sous 100 km** (`stationsPetit`) : vingt stations mesurées au plus, un tiers les plus près de la route, les autres au détour le plus court possible. Puis les trois plus rentables, plein, km et temps du détour comptés, et la plus rapide à la minute affichée. Après : 10 sur 10, 30 sur 30, en tête 10 fois sur 10 ; pareil avec un plein de 28 ou 60 L, et de 1 à 10 min par euro (29 sur 30 au plus bas).
+- **Autant de requêtes qu'avant** : cinq détours par requête (`detoursPar`, 100 couples), quatre au plus contre 4,3 en moyenne. La liste attend la dernière : elle ne change pas sous le doigt.
+- **Horaires inconnus** : le handicap de 1 € (3.103.0) tombe sous 100 km. Il donnait l'étiquette à une station plus chère de 1 € en tout ; « Horaires à vérifier » reste écrit.
+- **L'enseigne** : l'État ne la donne pas. Référentiel de Chiffrex d'après OpenStreetMap, sur data.gouv.fr (ODbL), 24 Ko compressés, lu avec les prix. 98,3 % des stations ; sinon la ville seule. Contrôle par le prix moyen du SP95-E10 hors autoroute : TotalEnergies Access 1,866 €, E.Leclerc 1,873, Intermarché 1,879, TotalEnergies 1,906, Esso 1,947, Avia 1,988. L'ordre attendu : les noms tombent sur les bonnes stations.
+- **La carte** : une étiquette sans place emportait la station avec elle. La pompe est maintenant dans un rond, toujours visible ; l'étiquette (enseigne, prix) vient s'il y a la place. La carte s'élargit si une station en sort. Même repère dans l'onglet Station.
+
 ### La confirmation dit que rien ne se perd : **3.129.2 (29 décembre 2026)**
 
 - **Choix de l'auteur** : « Revenir à la conso moyenne ? Les chiffres réglés restent gardés. » La question revient à chaque repli d'une conso réglée à la main.

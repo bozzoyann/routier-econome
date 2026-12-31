@@ -325,13 +325,15 @@ function auDela(ref, pts, i, lues) {
 export const numSortie = s => { const x = /^(?:sortie )?(\d+(?:\.\d+)?) ?([a-z])?$/i.exec((s || '').trim()); return x ? x[1] + (x[2] || '').toLowerCase() : null; };
 
 export const ETAPES_FEUILLE = 12;
-/** Minutes roulées depuis le départ, à chaque indice du tracé (3.108.0) : les temps par portion (r.air, bacs), le reste de l'estimation sans trafic en ville,
+/** Minutes roulées depuis le départ, à chaque indice du tracé (3.108.0) : les temps par portion (r.air, ville dans r.rv, bacs), le reste de l'estimation sans trafic au prorata,
  *  puis tout à l'échelle de la durée affichée (le trafic s'étale donc sur le trajet). Renvoie une fonction indice → minutes. */
 export function minutesA(r) {
   const n = r.pts.length, d = r.pts.map((p, i) => (i ? dkm(r.pts[i - 1], p) : 0)), parKm = new Float64Array(n);
   // À 110, le temps en plus est sur l'autoroute, pas en ville.
   const o = r.src || r, plus = r.jumeau ? r.a110?.s || 0 : 0, auto = (r.air || []).reduce((s, p) => s + (p.auto ? p.tc || 0 : 0), 0), lent = auto ? 1 + plus / auto : 1;
   for (const p of r.air || []) if (p.tc > 0 && p.L > 0) parKm.fill(p.tc / 60 / p.L * (p.auto ? lent : 1), p.i0 + 1, p.i1 + 1);
+  // La ville, rue par rue : avec une seule moyenne, les mêmes 3 km prenaient 13 min ou 5 min selon les autres villes du trajet.
+  for (const p of r.rv || []) if (p.tc > 0 && p.L > 0) parKm.fill(p.tc / 60 / p.L, p.i0 + 1, p.i1 + 1);
   for (const b of r.bacs || []) if (b.min > 0 && b.km > 0) parKm.fill(b.min / b.km, b.i0 + 1, b.i1 + 1);
   let su = auto ? -plus / 60 : 0, reste = 0;
   for (let i = 1; i < n; i++) if (parKm[i]) su += d[i] * parKm[i]; else reste += d[i];

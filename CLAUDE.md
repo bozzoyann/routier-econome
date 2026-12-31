@@ -4,9 +4,12 @@ Réponds et commente en français.
 
 ## Avant de commencer
 
-1. `docs/IDEES.md` : ce qui est ouvert, ce qui est écarté (ne pas reproposer), les principes tenus.
-2. `docs/BRIEF.md` : ce que l'appli fait aujourd'hui, l'architecture, la feuille de route.
-3. `docs/HISTORIQUE.md` : seulement pour retrouver une raison ou un chiffre (chercher un mot, ne pas tout lire).
+Ne lire que ce que la demande touche ; aucun document ni `app.js` en entier.
+
+1. `node outils/plan.mjs` : chaque fichier et son rôle, chaque section d'`app.js` (5 Ko).
+2. `node outils/plan.mjs <mot>` (« station », « graphique »…) : les fonctions, le style, et ce que `docs/BRIEF.md` (ce que l'appli fait) et `docs/IDEES.md` (ouvert, écarté : ne pas reproposer) en disent, avec les chantiers de `docs/HISTORIQUE.md`. Lire ensuite les lignes utiles.
+3. `node outils/plan.mjs =fonction` : son code ; `@fonction` : ses usages.
+4. Avant de toucher à l'interface : « Principes tenus », en tête de `docs/IDEES.md`.
 
 ## Règles absolues
 
@@ -20,6 +23,7 @@ Réponds et commente en français.
 ## Technique
 
 - HTML, CSS et JavaScript simples : ni framework, ni dépendance, ni compilation. Publiable telle quelle sur GitHub Pages.
+- `app.js` : une section par sujet (`// ---------- Titre ----------`) et une phrase au-dessus de chaque fonction : `outils/plan.mjs` s'en sert.
 - Tests : `node --test`. Le modèle de coût, le moteur de recherche et le classement doivent rester testés.
 - Appli installable : `sw.js` reste sans cache (on veut toujours la dernière version).
 - Conso, usure et péage s'affichent par 100 km, les indemnités km en €/km ; le calcul reste en €/km.

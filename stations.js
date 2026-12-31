@@ -16,14 +16,31 @@ const KMH = 25;                  // sur ce détour, en ville : 2 à 4 min par km
 const AIRE_KM = 0.6;             // une aire d'autoroute borde la chaussée
 const JOURS = 4;                 // prix plus vieux : ignorés
 
-/** Faut-il un plein en route (3.116.0) ? `litres` : ceux du trajet, au calcul ; `plein` : ceux du réservoir ; `niveau` : sa part remplie au départ. */
-export const MARGE = 1.2;        // 20 % de carburant de plus que le calcul
+/** Faut-il un plein en route (3.116.0) ? `litres` : ceux du trajet, au calcul ; `cuve` : ceux du réservoir ; `la` : ceux qu'il contient au départ ; `bas` : la réserve
+ *  qu'on n'entame pas (3.133.0 ; elle remplace les 20 % de marge : chacun a la sienne, de quelques litres à la moitié du réservoir). */
+const CUVE = 50, BAS = 10;
+const VITE_KM = 30;              // parti sur la réserve : le plein se fait dans ces premiers km, ou à mi-chemin de la panne sèche
 export const PLEIN_MIN = 10, PLEIN_MINS = [5, 10, 15, 20];   // minutes par plein, attente comprise (réglage, 3.117.0 ; 16 avant, trop long pour l'auteur)
-export const nbPleins = (litres, { plein = PLEIN_L, niveau = 1 } = {}) => Math.max(0, Math.ceil((litres * MARGE - plein * niveau) / plein - 1e-9));
-/** Où s'arrêter, en km depuis le départ : {n, max : avant de tomber à sec, min : assez loin pour finir avec le plein suivant}. */
-export function reserve(litres, km, { plein = PLEIN_L, niveau = 1 } = {}) {
-  const n = nbPleins(litres, { plein, niveau }), parKm = litres * MARGE / Math.max(1, km);
-  return { n, max: Math.min(km, plein * niveau / parKm), min: n === 1 ? Math.max(0, km - plein / parKm) : 0, plein: plein / parKm };
+export const nbPleins = (litres, { cuve = CUVE, bas = BAS, la = cuve } = {}) => Math.max(0, Math.ceil((litres - Math.max(0, la - bas)) / Math.max(1, cuve - bas) - 1e-9));
+/** Où s'arrêter, en km depuis le départ : {n, max : avant d'entamer la réserve, min : assez loin pour finir avec le plein suivant, plein : km d'un plein}. */
+export function reserve(litres, km, { cuve = CUVE, bas = BAS, la = cuve } = {}) {
+  const n = nbPleins(litres, { cuve, bas, la }), parKm = Math.max(1e-6, litres / Math.max(1, km)), plein = Math.max(1, cuve - bas) / parKm;
+  return { n, max: Math.min(km, Math.max((la - bas) / parKm, Math.min(VITE_KM, la / parKm / 2))), min: n === 1 ? Math.max(0, km - plein) : 0, plein };
+}
+/** Ce qu'il reste dans le réservoir en arrivant à une station, à `x` km du départ, `detour` (km) compris pour y aller : le plein est fait aux `arrets` (km) d'avant (3.134.0, demande de
+ *  l'auteur). `litres` : ceux du trajet entier. À vide, 0 : il aurait fallu s'arrêter plus tôt. */
+export function resteA(x, litres, km, { cuve = CUVE, la = cuve, arrets = [], detour = 0 } = {}) {
+  const avant = arrets.filter(a => a < x).at(-1), parKm = litres / Math.max(1, km);
+  return Math.max(0, (avant === undefined ? la : cuve) - (x - (avant ?? 0) + detour) * parKm);
+}
+
+/** De la moins chère à la plus chère (3.132.0), aux 10 centimes affichés, puis la plus proche. Mais à moins de `PAREIL` de la première, la plus proche passe devant : deux
+ *  minutes de détour ne valent pas 5 centimes (3.133.0, accord de l'auteur). `eur` : le plein, détour compris ; `min` : les minutes. */
+const PAREIL = 0.2;
+export const dixieme = v => Math.round(v * 10) / 10;
+export function parPrix(l, eur, min) {
+  const m = x => Math.round(min(x)), bas = Math.min(...l.map(eur)), pareil = x => eur(x) - bas < PAREIL - 1e-9;
+  return [...l].sort((a, b) => pareil(b) - pareil(a) || (pareil(a) && m(a) - m(b)) || dixieme(eur(a)) - dixieme(eur(b)) || min(a) - min(b));
 }
 
 const minutes = h => { const m = /^(\d{1,2})[.:h](\d{2})$/.exec(String(h || '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
@@ -70,6 +87,18 @@ export function urlStations(carbu, pts, debut = 0) {
   const p = new URLSearchParams({ select: `id,ville,pop,geom,horaires,horaires_automate_24_24 as h,${c}_prix as p`,
     where: `${c}_prix > 0 and ${c}_maj >= now(days=-${JOURS}) and (${boites(pts).map(b => `in_bbox(geom,${b.join(',')})`).join(' or ')})`, order_by: 'id', limit: PAGE, offset: debut });
   return `${API_CARBU}?${p}`;
+}
+
+/** L'enseigne de chaque station (enseignes-data.js, 3.130.0) : une ligne par nom, puis ses numéros, chacun écrit par son écart au précédent. → Map numéro → nom */
+export function lireEnseignes(texte) {
+  const out = new Map();
+  for (const l of texte.split('\n')) { const [nom, ids = ''] = l.split('|'); let id = 0; for (const x of ids.split(' ')) if (x) out.set(id += parseInt(x, 36), nom); }
+  return out;
+}
+/** La vraie place des stations que l'État situe mal (enseignes-data.js, 3.135.0) : numéro, latitude, longitude, par écart à la station d'avant. → Map numéro → [lat, lon] */
+export function lirePlaces(texte) {
+  const x = [0, 0, 0];
+  return new Map(texte.split(',').filter(Boolean).map(l => { l.split(' ').forEach((v, k) => { x[k] += parseInt(v, 36); }); return [x[0], [x[1] / 1e4, x[2] / 1e4]]; }));
 }
 
 /** « GIEN », « gien » → « Gien » ; les petits mots restent en minuscules. */
@@ -126,7 +155,7 @@ export function sansInutiles(l, { ouverte, toujours, eur, seuil = Infinity }) {
 }
 /** Une station tous les 200 km environ, trois au moins (demande de l'auteur) : au-delà d'une par portion, les meilleures, où qu'elles soient (3.102.1). */
 const PORTION_KM = 200, MINI = 3, MAXI = 8;
-const LONG_KM = 100, A_SEC_KM = 15;   // trajet long, parti presque à sec : une station dans les premiers km
+const LONG_KM = 100, A_SEC_KM = 15;   // à partir de là, un trajet long ; parti presque à sec : une station dans les premiers km
 const LOIN_MIN = 10;                  // minutes de détour au plus, quand le gain ne les paie pas ; au-delà, seulement s'il manque une station
 const SORTIE_MIN = 3;                 // quitter une voie rapide et y revenir, avant toute mesure
 const INCERTAINE = 1;                 // €: ce que doit rapporter de plus une station sans automate 24 h/24, peut-être fermée (3.103.0)
@@ -137,14 +166,14 @@ function aDroite(pts, i, p) {
   return (b[1] - a[1]) * kx * (p[0] - a[0]) - (b[0] - a[0]) * (p[1] - a[1]) * kx <= 0;
 }
 /**
- * Les stations à proposer, dans l'ordre de la route. La meilleure compte les minutes du détour en euros (`seuil` : minutes par euro). Le gain compte un
+ * Les stations possibles, de la plus rentable à la moins rentable : `note`, en euros. Elle compte les minutes du détour en euros (`seuil` : minutes par euro). Le gain compte un
  * plein de 40 L face au prix du calcul (`prixRef`), moins le détour (`kmCout`, €/km). `detours` : ceux déjà mesurés (id → {km, min}, null si inconnu),
  * les autres sont estimés. `horaires` : sans automate 24 h/24, à vérifier. Écartées : à plus de 4 km, aire d'en face, et celles du bord d'une section à péage,
- * sauf ses aires : on n'en sort pas là. `arret` (reserve) : le plein se fait entre ces km ; `quand(km)` : l'heure de passage (ms), une station fermée à cette heure est écartée. `sortie` : il faut quitter une voie rapide gratuite.
+ * sauf ses aires : on n'en sort pas là. `arret` (reserve) : le plein se fait entre ces km ; `quand(km)` : l'heure de passage (ms), une station fermée à cette heure est écartée. `sortie` : il faut quitter une voie rapide gratuite. `d` : km à vol d'oiseau de la route.
  */
-export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Infinity, detours = new Map(), litres = PLEIN_L, arret = null, quand = null } = {}) {
+function possibles(r, stations, { prixRef, kmCout = 0.2, seuil = Infinity, detours = new Map(), litres = PLEIN_L, quand = null, doute = INCERTAINE } = {}) {
   const pts = r.pts, G = grossier(pts), total = G.at(-1)[2], dans = (l, i) => (l || []).some(h => i >= h.i0 && i <= h.i1);
-  const euros = s => s.gain - s.min / seuil - (s.horaires ? INCERTAINE : 0);
+  const euros = s => s.gain - s.min / seuil - (s.horaires ? doute : 0);
   const vues = stations.map(s => {
     const o = situer(G, s.p), dep = dkm(s.p, pts[0]), auto = dans(r.hw, o.i), m = detours.get(s.id), depart = !s.auto && dep <= DEPART_KM && o.km <= DEPART_KM * 2;
     if (detours.has(s.id) && !m) return null;
@@ -153,14 +182,19 @@ export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Inf
     if (!la) return null;
     const sortie = auto && !s.auto && !depart, km = m ? m.km : la.d * DETOUR, min = m ? m.min : la.d * DETOUR / KMH * 60 + (sortie ? SORTIE_MIN : 0), gain = gainPlein(s, km, { prixRef, kmCout, litres }), ouv = s.auto ? { etat: 'ouvert', fin: null } : quand ? ouverture(s, quand(la.km)) : { etat: s.h24 ? 'ouvert' : 'inconnu', fin: null };
     if (ouv.etat === 'ferme') return null;
-    return { ...s, km: la.km, min, gain, sortie, note: 0, horaires: ouv.etat === 'inconnu', fin: ouv.fin, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
-  }).filter(Boolean).sort((a, b) => euros(b) - euros(a));
+    return { ...s, km: la.km, d: la.d, min, gain, sortie, note: 0, horaires: ouv.etat === 'inconnu', fin: ouv.fin, loin: !!m && min > Math.max(LOIN_MIN, gain * seuil) };
+  }).filter(Boolean);
   for (const s of vues) s.note = euros(s);
+  return { total, euros, vues: vues.sort((a, b) => b.note - a.note) };
+}
+/** Les stations à proposer sur un trajet, dans l'ordre de la route : une par portion, trois au moins. */
+export function stationsUtiles(r, stations, o = {}) {
+  const { total, euros, vues } = possibles(r, stations, o), { arret = null, seuil = Infinity } = o;
   if (arret?.n === 1) { const bon = vues.filter(s => s.km <= arret.max && s.km >= arret.min); if (bon.length) vues.splice(0, Infinity, ...sansInutiles(bon, { ouverte: s => !s.horaires, toujours: s => !s.horaires && !s.fin, eur: s => -s.gain, seuil })); }
   const n = Math.max(1, Math.min(MAXI, Math.round(total / PORTION_KM))), pas = total / n, prises = new Map();
   const ecart = s => Math.min(...[...prises].filter(([k]) => k >= 0).map(([, o]) => Math.abs(o.km - s.km)));
   for (const s of vues.filter(x => !x.loin)) {
-    const k = total >= LONG_KM && s.km <= A_SEC_KM ? -1 : Math.min(n - 1, Math.floor(s.km / pas));
+    const k = s.km <= A_SEC_KM ? -1 : Math.min(n - 1, Math.floor(s.km / pas));
     if (!prises.has(k) && (k < 0 || ecart(s) >= pas * 0.36)) prises.set(k, s);
   }
   for (const pris = new Set(prises.values()); pris.size < MINI;) {
@@ -171,8 +205,32 @@ export function stationsUtiles(r, stations, { prixRef, kmCout = 0.2, seuil = Inf
   }
   return [...prises.values()].sort((a, b) => a.km - b.km);
 }
+/**
+ * Petit trajet, moins de 100 km (3.130.0, demande de l'auteur) : les trois plus rentables, la première en tête, et la plus rapide. `rentable`, `rapide` :
+ * leurs étiquettes, parfois sur la même. Le prix les range (3.132.0, son choix, parPrix) : `eur`, ce qu'on met dans le réservoir (`litres`) et le carburant et l'usure du
+ * détour ; ses minutes s'affichent à côté, à chacun de juger. Les candidates, elles, se choisissent pour un plein habituel (`plein`) : bouger la jauge n'en fait pas mesurer d'autres. Le détour estimé trompe (6 trajets sur 10 seulement montraient la vraie meilleure) : `A_MESURER` stations sont mesurées,
+ * un tiers les plus près de la route, les autres au détour le plus court possible. Rien ne se montre avant la fin : le classement changerait sous le doigt.
+ * Des horaires inconnus ne coûtent rien ici : l'étiquette dirait faux, et « Horaires à vérifier » est écrit dessous.
+ */
+export const petitTrajet = r => (r.km ?? cumul(r.pts).at(-1)) < LONG_KM;
+const A_MESURER = 20, TRIO = 3;
+function stationsPetit(r, lues, { detours, arret, ...reste }) {
+  const o = { ...reste, seuil: Infinity, doute: 0 }, { litres = PLEIN_L, plein = litres, prixRef } = o;
+  const voir = (lues, detours) => {
+    const { vues } = possibles(r, lues, { ...o, detours }), bon = arret?.n === 1 ? vues.filter(s => s.km <= arret.max && s.km >= arret.min) : [];
+    return bon.length ? bon : vues;
+  };
+  const vues = voir(lues, new Map()), court = s => gainPlein(s, 2 * s.d, { ...o, litres: plein });
+  const pres = [...vues].sort((a, b) => a.d - b.d).slice(0, Math.ceil(A_MESURER / 3));
+  const utiles = [...new Set([...pres, ...[...vues].sort((a, b) => court(b) - court(a))])].slice(0, A_MESURER);
+  if (!litres || !utiles.every(s => detours.has(s.id))) return { utiles, bonnes: [] };   // réservoir plein : rien à mettre
+  const l = parPrix(voir(lues.filter(s => detours.has(s.id)), detours).map(s => ({ ...s, eur: litres * prixRef - s.gain })), s => s.eur, s => s.min);
+  const rapide = [...l].sort((a, b) => Math.round(a.min) - Math.round(b.min) || a.eur - b.eur)[0];   // à la minute affichée ; à égalité, la plus rentable
+  return { utiles, bonnes: [...new Set([...l.slice(0, TRIO), ...(rapide ? [rapide] : [])])].map((s, i) => ({ ...s, rentable: !i, rapide: s === rapide })) };
+}
 /** Ce que l'appli montre : `utiles`, les candidates, à mesurer ; `bonnes`, celles qui le sont. */
 export function stationsProposees(r, lues, { detours = new Map(), ...o } = {}) {
+  if (petitTrajet(r)) return stationsPetit(r, lues, { ...o, detours });
   return { utiles: stationsUtiles(r, lues, { ...o, detours }), bonnes: stationsUtiles(r, lues.filter(x => detours.has(x.id)), { ...o, detours }) };
 }
 /** Les points de passage pour Maps, la station comprise : elle prend la place du plus proche quand il y en a déjà `max`. */
