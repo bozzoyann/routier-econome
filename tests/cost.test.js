@@ -881,6 +881,14 @@ test('vehiculePerso : créé, renommé ou réglé ; un profil type intact reste 
   assert.equal(vehiculePerso({ ...t, carbu: 'E85' }), true);
 });
 
+import { replierMax, maxCache, zonesDetour } from '../cost.js';
+test('replierMax : Max caché à moins de 5 € de mieux qu\'Économe, aux prix affichés (3.142.0)', () => {
+  const l = [100, 80, 70, 65.4, 64.6].map((eur, i) => ({ eur, min: 100 + i * 20 })), k = max => [0, 1, 2, max].map(choix => ({ choix, casse: false }));
+  assert.deepEqual(replierMax(k(4), l).map(x => x.choix), [0, 1, 2, 4], '70 et 65 € : 5 € de mieux, montré'); assert.equal(maxCache(replierMax(k(4), l)), false);
+  assert.deepEqual(replierMax(k(3), [...l.slice(0, 3), { eur: 65.6, min: 160 }]).map(x => x.choix), [0, 1, 2, 2], '70 et 66 €'); assert.ok(maxCache(replierMax(k(2), l)));
+  assert.deepEqual(replierMax(k(4), l, true).map(x => x.choix), [0, 1, 2, 2], 'recherche en cours');
+  assert.equal(zonesDetour(replierMax(k(2), l), 400, i => i * 20).length, 3, 'pas de zone pour Max caché'); assert.equal(zonesDetour(k(4), 400, i => i * 20).at(-1), Infinity);
+});
 test('Max (sans limite de temps) : plus loin que le seuil réglé, jusqu\'à 1 € toutes les 10 min', () => {
   // +1 h pour 9 € (1 € toutes les 6,7 min), puis +1 h 43 pour 3 € : hors seuil, même pour Max.
   const t = [{ min: 300, eur: 100 }, { min: 330, eur: 80 }, { min: 390, eur: 71 }, { min: 493, eur: 68 }];
@@ -1092,9 +1100,9 @@ test('parts : au centime, les additions tombent juste', async () => {
   assert.equal(Math.round((p.conso + p.usure + p.peage) * 100), 517);
 });
 
-test('zonesDetour : les quatre zones du graphique, dans l\'ordre, jusqu\'au recommandé de chaque pastille (3.106.0)', async () => {
-  const { zonesDetour, classerCrans, detourAuto } = await import('../cost.js');
-  const t = [[180, 74], [196, 61], [228, 44], [270, 41]].map(([min, eur]) => ({ min, eur, attente: 0, petites: 0 })), plus = i => t[i].min - 180;
+test('zonesDetour : les zones du graphique, quatre avec Max, dans l\'ordre, jusqu\'au recommandé de chaque pastille (3.106.0)', async () => {
+  const { classerCrans, detourAuto } = await import('../cost.js');
+  const t = [[180, 74], [196, 61], [228, 44], [262, 35]].map(([min, eur]) => ({ min, eur, attente: 0, petites: 0 })), plus = i => t[i].min - 180;
   const l = classerCrans(t, 180, 4, undefined, 0), z = zonesDetour(l, 180, plus);
   assert.equal(z.length, 4); assert.equal(z[3], Infinity, 'Max : sans limite');
   z.forEach((v, i) => { assert.ok(v >= plus(l[i].choix), `le recommandé de la pastille ${i} est dans sa zone`); assert.ok(!i || v >= z[i - 1], 'jamais à l\'envers'); });

@@ -1,5 +1,5 @@
 // Interface : saisie, réglages, liste des trajets, carte schématique, exports.
-import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2, decode, auCentime } from './cost.js';
+import { DEF, versChamp, depuisChamp, PROFILS_TYPES_VERSION, vehiculePerso, majProfilsTypes, majAssistants, assistantPour, usureParKm, sansJumeaux, enLice, petitesKm, cost, along, classer, classerCran, classerCrans, replierMax, maxCache, zonesDetour, lignesListe, ecartT, parts, LIMITE_DEF, CRANS, CRAN_DEF, detourAuto, lignesDetour, MIN_PAR_EURO, SEUIL_MAX, SEUILS, PRES, PRES_DEF, margePro, jumeau110, a110Limites, segmentsTrace, peagesExacts, refsExactes, decoupe, encode, MIN_KM_110, ventKm, V_110, classerRefs, GABARITS, gabaritDe, minutesBouchon, MEME_TEMPS, estQuotidien, QUOTIDIEN_MAX, estPetit, dureeRef, regles, auMois, villeLimites, SEUIL_QUOTIDIEN, JOURS_MOIS, PEAGE_CLASSE2, decode, auCentime } from './cost.js';
 import { fetchDelai, traceSegments, geocode, route, routeLieux, routePar, detourPar, detoursPar, LOT_DETOURS, suggest, lienMaps, lireTrajet, parseLatLon, PROFILES, LIBRE, DELAI_VALHALLA, VALHALLA_TEMPS } from './routing.js';
 import { pointsDePassage, auCalme, toutesAuCalme, libreDevant, DEGAGE_KM, plusProche, dkm, cumul } from './mixtes.js';
 import { lireAires, attenteDe } from './aires.js';
@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.141.0';
+export const VERSION = '3.142.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -78,6 +78,8 @@ let defileAppli = 0;              // fin d'un défilement lancé par l'appli (de
 let limite = LIMITE_DEF;   // temps en plus accepté (minutes), Infinity : peu importe
 let grandAngle = false;    // pastille contenant Max touchée : tous les trajets sur le graphique
 let cran = CRAN_DEF;       // détour accepté : Pressé, Équilibré, Économe, Max (cost.js CRANS)
+let sansMax = false;       // Max caché sur ce trajet (replierMax) : qui l'avait choisi voit Économe, et le retrouve au trajet suivant (3.142.0)
+const cranVu = () => (cran === 3 && sansMax ? 2 : cran);
 let limiteAuto = true;     // détour choisi par l'appli (detourAuto) tant qu'aucun trajet n'est choisi à la main
 // Le trajet lancé dans Maps (3.109.0, lance.js) : `lancee`, ce qui en est gardé sur l'appareil ; `lanceR`, le trajet de cette recherche qui le suit ;
 // `enRoute` : cette recherche part de la route (il reste alors le conseil de sa pastille) ; `autreMieux` : le trajet proposé à la place.
@@ -440,7 +442,7 @@ function chiffrer(s, liste) {
   const rows = montrables.filter((r, i) => !la || la.has(i) || r.id === choixMain || (r.src || r) === lanceR).map(r => lignes.get(r));
   const seuilVu = mois ? SEUIL_QUOTIDIEN : seuil, rapide = rows.reduce((a, x) => (a && a.r.min <= x.r.min ? a : x), null), cents = auCentime(rapide?.c.eur, mois), g = regles({ mois, cents, seuil, pres });   // quotidien : 4 €/mois pour 3 min de plus par trajet ; Max, 1,60 €
   const points = l => l.map(x => ({ min: x.r.min, eur: x.c.eur * g.ech, get attente() { return mois ? 0 : attenteAire(x.r.src || x.r); }, petites: mois ? 0 : petitesKm(x.r.src || x.r) }));
-  const ranges = l => (cran < 2 ? classerCrans(points(l), minRapide, g.n, g.nMax, g.pres)[cran] : classerCran(points(l), minRapide, cran, g.n, g.nMax, g.pres));   // Pressé et Équilibré dépendent des autres
+  const ranges = l => { const p = points(l); return cran === 2 ? classerCran(p, minRapide, cran, g.n, g.nMax, g.pres) : replierMax(classerCrans(p, minRapide, g.n, g.nMax, g.pres), p)[cran]; };   // Pressé, Équilibré et Max dépendent des autres
   return { minRapide, court, petit, mois, cents, trajets, montrables, cout, lignes, rows, seuilVu, regle: g, points, ranges };
 }
 // Rien n'est refait sous un doigt ou une souris posés : l'élément visé disparaissait, et le clic avec lui (3.67.1 : 22 % des clics
@@ -472,7 +474,7 @@ function lancer(x) {
   if (depart || mois || !ends) return;
   const etapes = plus && plus.passages && plus.cle === cleEtapes(m) ? plus.passages : m.sansPlein;
   let feuille = null; try { feuille = donneesFeuille(x, Date.now()); } catch (e) { reportError(e); }   // sans ses étapes, le trajet lancé reste noté
-  store.set(LKEY, lance.noter({ r: x.r, etapes, vers: ends.b, cran, refus: r === lanceR && lancee ? lancee.refus : [], lien: { sansPeage: m.sansPeage, sansBac: m.sansBac, station: m.station ? m.station.p : null }, feuille }));
+  store.set(LKEY, lance.noter({ r: x.r, etapes, vers: ends.b, cran: cranVu(), refus: r === lanceR && lancee ? lancee.refus : [], lien: { sansPeage: m.sansPeage, sansBac: m.sansBac, station: m.station ? m.station.p : null }, feuille }));
   lancee = lance.lire(store.get(LKEY)); lanceR = lancee && r;
   majReprise();
   if (lancee) rappeler(lancee);
@@ -631,20 +633,21 @@ function render(dessin = true) {
   affiches = rows.map(x => x.r);
   // Le rangement (escalier, variantes, trajets écartés, choix) : cost.js classer, testé sous Node.
   // Détour accepté : selon le cran choisi et la durée du plus rapide. L'escalier est toujours celui de ce détour : choisir un trajet à la main (graphique, carte, liste) déplace le choix, jamais les marches (3.35.0).
-  const detour = detourAuto(minRapide, cran);
-  const parCran = classerCrans(points(rows), minRapide, regle.n, regle.nMax, regle.pres), iLance = rangLance(rows), avantLance = enRoute && iLance >= 0 ? parCran[lancee.cran].choix : -1;
+  const pts = points(rows), parCran = replierMax(classerCrans(pts, minRapide, regle.n, regle.nMax, regle.pres), pts, cran !== 3 && etatResultat() !== 'fini'), iLance = rangLance(rows), avantLance = enRoute && iLance >= 0 ? parCran[lancee.cran].choix : -1;
   if (avantLance >= 0) {
-    const c = parCran[lancee.cran], sans = l => l.filter(j => j !== iLance);
+    const c = parCran[lancee.cran], sans = l => l.filter(j => j !== iLance), suit = lancee.cran === 2 && maxCache(parCran);
     parCran[lancee.cran] = { ...c, choix: iLance, ...(c.escalier.includes(iLance) || c.variantes.includes(iLance) ? {} : { variantes: [...c.variantes, iLance], masques: sans(c.masques), retires: sans(c.retires), front: c.front.includes(iLance) ? c.front : [...c.front, iLance] }) };
+    if (suit) parCran[3] = parCran[2];   // Max caché suit Économe
   }
-  const k = parCran[cran];
+  sansMax = maxCache(parCran);
+  const detour = detourAuto(minRapide, cranVu()), k = parCran[cranVu()];
   recoId = rows[k.choix].id; k.minRapide = minRapide;
   const recos = parCran.map(x => rows[x.choix]);
   proposes = recos.map(x => x.id);
   k.crans = recos.map(x => rows.indexOf(x));   // leurs prix, écrits en priorité sur le graphique
   // Max ouvre le graphique sur tous les trajets, au lieu de le resserrer sur les marches (3.39.0, retour de l'auteur) ; l'étendue
   // suit la pastille, pas le trajet touché. Fondu dans une autre pastille, il l'ouvre quand on la touche, et la retoucher resserre.
-  k.tout = cran === 3 || (grandAngle && recos[cran] === recos[3]);
+  k.tout = cranVu() === 3 || (grandAngle && recos[cran] === recos[3]);
   k.detour = k.tout ? detourAuto(minRapide, 2) : detour;
   const plus = j => rows[j].r.min - rows[k.rapide].r.min;
   k.zones = zonesDetour(parCran, minRapide, plus);
@@ -850,7 +853,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const reprise = deRetour ? `<li class="suivi"${feuilleOuverte && suiviVu?.etat !== 'hors' ? ' hidden' : ''}>${repriseHtml(false)}</li>` : '';
   // Les pastilles, au-dessus et hors de la carte du trajet : on choisit, puis on lit le résultat (3.40.1, demande de l'auteur).
   const reprendre = garderVise();
-  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide, Math.min(...rows.map(x => x.c.eur)))}</li><li class="synth">${synth}</li>` + html;
+  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide)}</li><li class="synth">${synth}</li>` + html;
   montrerIci() + pli + `<li class="bilan-li">${blocBilan()}</li>`;
   // Écran étroit : dès qu'une étape passe à la ligne, le mot « direction » disparaît partout, le panneau suffit (choix de l'auteur, 3.108.0).
   serrer($('list'));
@@ -883,19 +886,20 @@ const etatResultat = () => (!enCours() ? 'fini' : rech.etat === 'encours' && (co
 /** Le détour accepté : quatre pastilles en tête des résultats (3.38.0 ; avant, dans les réglages), chacune avec ce qu'elle rapporte
  *  sur la recherche en cours, face au plus rapide. `recos` : le recommandé de chaque cran ; `vu` : le trajet affiché (choisi
  *  à la main, aucune pastille n'est active). Des crans voisins qui donnent le même trajet n'en font qu'une, large comme eux
- *  tous : « Pressé (idem Équilibré et Économe) » (3.40.0). Max garde toujours la sienne (3.96.0, accord de l'auteur) : au même trajet que les
- *  autres, elle dit « Déjà le moins cher », ou « Rien de mieux » si l'on voit moins cher ailleurs. `bas` : le prix le plus bas de toutes les pistes. La toucher garde le cran en cours s'il en fait partie, sinon celui par défaut.
+ *  tous : « Pressé (idem Équilibré et Économe) » (3.40.0). Max, seulement s'il fait gagner 5 € de plus qu'Économe
+ *  (3.142.0, replierMax), et une fois la recherche finie, sauf si on l'avait choisi. La toucher garde le cran en cours s'il en fait partie, sinon celui par défaut.
  *  Tant que ça cherche, les quatre restent séparées : fusionnées, elles passaient pour un résultat définitif (3.50.0). Au tout
  *  début, leurs noms seuls : les premiers montants bougent trop (3.51.0). */
-const pastilles = (recos, rapide, vu, minRapide, bas) => {
+const pastilles = (recos, rapide, vu, minRapide) => {
   const groupes = [], etat = etatResultat(), prov = etat !== 'fini';
-  recos.forEach((x, i) => { if (!prov && i && i < 3 && x === recos[i - 1]) groupes.at(-1).push(i); else groupes.push([i]); });
-  return `<div class="crans" id="crans" data-etat="${etat}" role="group" aria-label="${prov ? 'Provisoire. ' : ''}Détour accepté : gain${mois ? ' par mois' : ''} et temps en plus sur le trajet le plus rapide">${groupes.map(g => {
-    const x = recos[g[0]], c = [cran, CRAN_DEF].find(i => g.includes(i)) ?? g[0], n = g.length;
+  const cache = recos[3] === recos[2], ici = cran === 3 && cache ? 2 : cran;   // Max caché : trois pastilles (3.142.0)
+  recos.slice(0, cache ? 3 : 4).forEach((x, i) => { if (!prov && i && x === recos[i - 1]) groupes.at(-1).push(i); else groupes.push([i]); });
+  return `<div class="crans${cache ? ' trois' : ''}" id="crans" data-etat="${etat}" role="group" aria-label="${prov ? 'Provisoire. ' : ''}Détour accepté : gain${mois ? ' par mois' : ''} et temps en plus sur le trajet le plus rapide">${groupes.map(g => {
+    const x = recos[g[0]], c = [ici, CRAN_DEF].find(i => g.includes(i)) ?? g[0], n = g.length;
     // Sans détour utile : « Rien sous 30 min » si le suivant est plus loin, « Aucun détour rentable » s'il est là, mais rapporte trop peu (3.67.1).
     const sous = detourAuto(minRapide, g.at(-1)), apres = recos[g.at(-1) + 1], rien = apres && ecartT(rapide.r.min, apres.r.min) > sous ? `Rien sous ${fmtT(sous)}` : 'Aucun détour rentable';
     const trait = g.map((i, j) => `var(--cran-${i}) ${j / n * 100}% ${(j + 1) / n * 100}%`).join(',');
-    return `<button type="button" data-c="${c}"${g.includes(3) ? ' data-max' : ''} style="--trait:${trait};--teinte:var(--cran-${g[0]});grid-column:span ${n}" aria-pressed="${g.includes(cran) && x === vu}"><span>${CRANS[g[0]]}${n > 1 ? ` <i>(idem ${g.slice(1).map(i => CRANS[i]).join(', ').replace(/, ([^,]*)$/, ' et $1')})</i>` : ''}</span>${etat === 'noms' ? '<b class="vide">&nbsp;</b><small class="vide">&nbsp;</small>' : !prov && g[0] === 3 && x === recos[2] ? `<b class="mot rien">${ecartE(x.c.eur, bas) > 0 ? 'Rien de mieux' : 'Déjà le moins cher'}</b>` : x === rapide ? `<b class="mot">Le plus rapide</b>${n > 1 ? `<small>${rien}</small>` : ''}` : `<b>−${prixE(ecartE(rapide.c.eur, x.c.eur))}${mois ? '<small class="mois">/mois</small>' : ''}</b><small>+${fmtT(ecartT(rapide.r.min, x.r.min))}</small>`}</button>`;
+    return `<button type="button" data-c="${c}"${g.includes(cache ? 2 : 3) ? ' data-max' : ''} style="--trait:${trait};--teinte:var(--cran-${g[0]});grid-column:span ${n}" aria-pressed="${g.includes(ici) && x === vu}"><span>${CRANS[g[0]]}${n > 1 ? ` <i>(idem ${g.slice(1).map(i => CRANS[i]).join(', ').replace(/, ([^,]*)$/, ' et $1')})</i>` : ''}</span>${etat === 'noms' ? '<b class="vide">&nbsp;</b><small class="vide">&nbsp;</small>' : x === rapide ? `<b class="mot">Le plus rapide</b>${n > 1 ? `<small>${rien}</small>` : ''}` : `<b>−${prixE(ecartE(rapide.c.eur, x.c.eur))}${mois ? '<small class="mois">/mois</small>' : ''}</b><small>+${fmtT(ecartT(rapide.r.min, x.r.min))}</small>`}</button>`;
   }).join('')}</div>`;
 };
 
@@ -950,7 +954,7 @@ function depenses(c, ref, remb, motP = 'Péage') {
 let nuageArgs = null;
 let dejaVus = new Set();   // points déjà dessinés : les nouvelles pistes apparaissent une à une pendant la recherche
 /** `n` : le seuil ; `reco` : identifiant du recommandé ; `zone` : la pastille choisie, -1 pour un trajet choisi à la main. */
-function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limiteAuto ? cran : -1 } = {}) {
+function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limiteAuto ? cranVu() : -1 } = {}) {
   const G = 38, HT = 16, B = 26;   // marges (gauche, haut, bas)
   const rapide = rows[k.rapide], t0 = rapide.r.min, p0 = rapide.c.eur;
   const montres = [...k.escalier, ...k.variantes], choix = rows[k.choix], gris = k.gris || [], seul = k.escalier.length === 1;
@@ -1070,7 +1074,7 @@ function tableauDetour(min) {
 }
 function exemple() {
   const rows = EXEMPLE.map(([min, eur], id) => ({ id, r: { min }, c: { eur, fuel: eur * 0.38, wear: eur * 0.32, toll: eur * 0.3 } })), t = EXEMPLE[0][0];
-  const parCran = classerCrans(rows.map(x => ({ min: x.r.min, eur: x.c.eur, attente: 0, petites: 0 })), t, seuil, undefined, 0), k = parCran[cran];
+  const items = rows.map(x => ({ min: x.r.min, eur: x.c.eur, attente: 0, petites: 0 })), parCran = replierMax(classerCrans(items, t, seuil, undefined, 0), items), k = parCran[cran];
   return [rows, Object.assign(k, { minRapide: t, crans: parCran.map(x => x.choix), zones: zonesDetour(parCran, t, j => rows[j].r.min - t) }), () => 'Exemple'];
 }
 // ---------- Fenêtre des réglages : exemple, essai, méthode ----------
@@ -1131,7 +1135,7 @@ function majMethode() {
   const ex = !nuageArgs, auMois = !ex && mois, [rows, k, nom] = nuageArgs || exemple(), x = rows[k.choix], recos = k.crans.map(j => rows[j]);
   $('regle-m').textContent = auMois ? regleMois() : `1\u00a0€ toutes les ${seuilTxt(seuil)}`;
   // En haut, toujours visible : les pastilles, le trajet, et ce qu'il était avant les essais.
-  const h = pastilles(recos, rows[k.rapide], x, k.minRapide, Math.min(...rows.map(y => y.c.eur))).replace(' id="crans"', '');
+  const h = pastilles(recos, rows[k.rapide], x, k.minRapide).replace(' id="crans"', '');
   if ($('m-crans').vu !== h) $('m-crans').innerHTML = $('m-crans').vu = h;   // inchangé : rien ne disparaît sous le doigt
   $('m-cadre').classList.toggle('lie', x === recos[cran]);
   const change = enEssai(), dit = y => `${prixE(y.c.eur)}, ${fmtT(y.r.min)}`;
@@ -1142,7 +1146,7 @@ function majMethode() {
     + (a ? `<span class="m-av">${a.id === x.id && a.txt === dit(x) ? 'rien ne change' : `avant : ${a.txt}`}</span>` : '');
   $('m-barre').hidden = !change;
   const f = $('m-nuage'), W = Math.max(240, f.clientWidth);
-  glisser(f, svgNuage(rows, k, nom, W, Math.round(ecranLarge() ? Math.min(W * 0.85, innerHeight - 310) : Math.min(Math.max(150, innerHeight * 0.22), 230)), ex ? { n: seuil, reco: x.id, zone: cran } : {}));
+  glisser(f, svgNuage(rows, k, nom, W, Math.round(ecranLarge() ? Math.min(W * 0.85, innerHeight - 310) : Math.min(Math.max(150, innerHeight * 0.22), 230)), ex ? { n: seuil, reco: x.id, zone: cran === 3 && k.zones.length < 4 ? 2 : cran } : {}));
   // Dessous, les réglages : au quotidien, le seuil et l'autoroute n'ont pas d'effet, les jours par mois en ont un.
   $('m-exemple').hidden = !ex; $('m-plus').hidden = ex; $('m-seuil').hidden = auMois; $('m-pres').hidden = $('m-plein').hidden = ex || auMois; $('m-quot').hidden = !auMois;
   $('m-quot').textContent = `Trajet quotidien : le seuil est fixe, ${regleMois()}.`;
@@ -1608,7 +1612,7 @@ function draw() {
   if (duel) visibles.set(duel, 2);
   else for (let c = CRANS.length - 1; c >= 0; c--) { const r = trace(proposes[c]); if (r) { visibles.delete(r); visibles.set(r, c); } }
   const choisi = trace(focus);
-  if (choisi) { const c = proposes[cran] === focus ? cran : visibles.get(choisi) ?? -1; visibles.delete(choisi); visibles.set(choisi, c); }
+  if (choisi) { const c = proposes[cranVu()] === focus ? cranVu() : visibles.get(choisi) ?? -1; visibles.delete(choisi); visibles.set(choisi, c); }
   for (const [r, c] of visibles) {
     const pts = allege(r.pts), enAvant = r === choisi;
     // Le trajet choisi domine (3.67.0) : large, bordé d'une teinte de sa couleur, détaché du reste par un halo. Les autres, plus fins,
@@ -2944,7 +2948,7 @@ for (const id of ['list', 'm-crans']) $(id).addEventListener('click', e => {
   const b = e.target.closest('button[data-c]'); if (!b) return;
   grandAngle = 'max' in b.dataset && !(grandAngle && b.getAttribute('aria-pressed') === 'true');
   prendreCran(+b.dataset.c);
-  $(id).querySelector(`[data-c="${cran}"]`).focus({ preventScroll: id !== 'list' });
+  $(id).querySelector(`[data-c="${b.dataset.c}"]`)?.focus({ preventScroll: id !== 'list' });
 });
 $('seuil').addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b) return;
@@ -3110,7 +3114,7 @@ $('wapp').addEventListener('click', () => {
 });
 
 // Départs vers Maps : comptés sans rien dire du trajet ; le trajet, lui, est retenu sur cet appareil seulement (lance.js).
-$('list').addEventListener('click', e => { const id = e.target.closest('a.maps')?.dataset.parti; const x = id && dernierClassement?.rows?.find(x => x.id === +id); if (x) { compter('maps', CRANS[cran]); lancer(x); } });
+$('list').addEventListener('click', e => { const id = e.target.closest('a.maps')?.dataset.parti; const x = id && dernierClassement?.rows?.find(x => x.id === +id); if (x) { compter('maps', CRANS[cranVu()]); lancer(x); } });
 $('list').addEventListener('click', e => { if (e.target.closest('#garder-l')) garderLance(); });
 
 // ---------- Suggestions d'adresses ----------

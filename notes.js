@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.142.0', '2026-12-31', 'Max affiché à partir de 5 € de plus'],
   ['3.141.0', '2026-12-31', 'Un bouton « Plein déjà fait » sur la carte'],
   ['3.140.0', '2026-12-31', 'La station cochée suit le seuil d\'économie'],
   ['3.139.0', '2026-12-31', 'Détour vers la station compté dans l\'arrivée'],

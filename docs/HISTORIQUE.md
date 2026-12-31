@@ -13,6 +13,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Max, seulement s'il apporte quelque chose : **3.142.0 (31 décembre 2026)**
+
+- **Critique des pastilles demandée par l'auteur**, dix trajets, trois voitures. Une heure de route de plus rapporte 109 € avec Pressé, 37 € avec Équilibré, 24 € avec Économe et 13 € avec Max, pour un seuil à 15 € (1 € pour 4 min).
+- **Max répétait Économe 6 trajets sur 10** (« Déjà le moins cher », « Rien de mieux »). Choix de l'auteur : il se montre à partir de 5 € de plus qu'Économe (`replierMax`, `MAX_EUR`), aux prix affichés. Sinon, trois pastilles plus larges. Sous 10 € de trajet, où toutes les règles en euros sont quatre fois plus fines, 1,25 €.
+- **Pendant la recherche**, trois pastilles ; Max arrive à la fin, sur deux de ces dix trajets. Qui l'avait choisi le garde en mémoire et voit Économe quand il est caché.
+- **Écarté** : une pastille « Rapide » à sa place (le plus rapide n'est sous aucune pastille 8 fois sur 10). « Pressé » garde son nom, Équilibré reste le choix de départ.
+
 ### « Plein déjà fait », et une seule règle : **3.141.0 (31 décembre 2026)**
 
 - **Suite de la critique** ; l'auteur a laissé le choix (« fais ce que tu penses être le mieux »), maquette montrée avant.
