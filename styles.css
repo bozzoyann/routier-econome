@@ -339,6 +339,9 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .synth .duree{font:600 var(--t-xl)/1 var(--chiffres);font-variant-numeric:tabular-nums;color:var(--mut)}
 .synth .ecart{align-self:center;margin-left:auto;font-size:var(--t-s);font-weight:600;color:var(--vert);background:var(--vert-pale);border-radius:var(--r-s);padding:4px 10px;font-variant-numeric:tabular-nums}
 .trafic-h{font-size:var(--t-s);color:var(--mut)}.dep-arr{display:flex;flex-wrap:wrap;gap:0 14px}.dep-arr span{white-space:nowrap}   /* au quotidien, l'heure de départ, sous la durée */
+.fait-l{display:flex;align-items:center;justify-content:space-between;gap:10px}.fait-l .trafic-h{min-width:0}
+.fait{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--bleu);border-radius:var(--r-l);background:none;color:var(--bleu-txt);font:600 var(--t-s) var(--police);cursor:pointer}.fait .pic{width:18px;height:18px}
+.fait[aria-pressed=true]{background:var(--bleu);color:#fff}   /* « Plein déjà fait » (3.141.0) */
 .dist{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.synth .dist{gap:6px 8px}
 /* Seuil d'économie : une barre segmentée ; le titre passe au-dessus si la place manque */
 .temps{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}

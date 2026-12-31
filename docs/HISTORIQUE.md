@@ -13,6 +13,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### « Plein déjà fait », et une seule règle : **3.141.0 (31 décembre 2026)**
+
+- **Suite de la critique** ; l'auteur a laissé le choix (« fais ce que tu penses être le mieux »), maquette montrée avant.
+- **« Plein déjà fait »** (`faitHtml`) : il part le plus souvent à moitié plein, « mais ça varie ». Avant, il fallait ouvrir la pompe et pousser la jauge. Une touche sur la carte, à côté de « dont 10 min de plein » : plus d'arrêt, plus de station dans Maps ; une autre touche l'annule. Écarté : la jauge entière sur la carte, trop haute.
+- **« Le meilleur choix » suit le seuil d'économie partout** (`ranger`) : sous 100 km et dans l'onglet Station, il ne regardait que le prix. Les autres stations restent rangées par prix, la moins chère en deuxième quand ce n'est pas elle.
+- **« reste 12 L »** : caché tant que le départ n'est pas dit. C'était un chiffre précis tiré d'une supposition.
+
 ### La station cochée, au seuil d'économie : **3.140.0 (31 décembre 2026)**
 
 - **Critique demandée par l'auteur**, mesures à l'appui : quatre longs trajets, toutes les stations possibles mesurées (14 à 41 chacun). La station cochée était bien la moins chère à 10 min au plus, 4 fois sur 4, mais une fois elle coûtait 6 min de détour pour 0,94 €, contre 1 € pour 4 min entre deux trajets.

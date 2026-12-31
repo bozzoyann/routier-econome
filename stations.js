@@ -42,6 +42,12 @@ export function parPrix(l, eur, min) {
   const m = x => Math.round(min(x)), bas = Math.min(...l.map(eur)), pareil = x => eur(x) - bas < PAREIL - 1e-9;
   return [...l].sort((a, b) => pareil(b) - pareil(a) || (pareil(a) && m(a) - m(b)) || dixieme(eur(a)) - dixieme(eur(b)) || min(a) - min(b));
 }
+/** « Le meilleur choix » en tête : le prix, plus 1 € par `seuil` minutes de détour, comme entre deux trajets (3.141.0, partout). Puis les autres, par prix : la moins chère
+ *  reste sous les yeux. `sur` : celles qui peuvent être en tête, s'il y en a. */
+export function ranger(l, eur, min, seuil = Infinity, sur = () => true) {
+  const bon = l.filter(sur), un = parPrix(bon.length ? bon : l, x => eur(x) + min(x) / seuil, min)[0];
+  return un ? [un, ...parPrix(l, eur, min).filter(x => x !== un)] : [];
+}
 
 const minutes = h => { const m = /^(\d{1,2})[.:h](\d{2})$/.exec(String(h || '').trim()); return m ? +m[1] * 60 + +m[2] : null; };
 /** Les horaires de l'État, texte JSON → { n° du jour (1 : lundi) : [[ouverture, fermeture] en minutes], [] : fermé }. Un jour vide est inconnu : absent. */
@@ -215,15 +221,15 @@ export function stationsUtiles(r, stations, o = {}) {
   return [...prises.values()].sort((a, b) => a.km - b.km);
 }
 /**
- * Petit trajet, moins de 100 km (3.130.0, demande de l'auteur) : les trois plus rentables, la première en tête, et la plus rapide. `rentable`, `rapide` :
- * leurs étiquettes, parfois sur la même. Le prix les range (3.132.0, son choix, parPrix) : `eur`, ce qu'on met dans le réservoir (`litres`) et le carburant et l'usure du
+ * Petit trajet, moins de 100 km (3.130.0, demande de l'auteur) : le meilleur choix, au seuil d'économie (3.141.0), les deux moins chères ensuite, et la plus rapide. `rentable`, `rapide` :
+ * leurs étiquettes, parfois sur la même (ranger). `eur` : ce qu'on met dans le réservoir (`litres`) et le carburant et l'usure du
  * détour ; ses minutes s'affichent à côté, à chacun de juger. Les candidates, elles, se choisissent pour un plein habituel (`plein`) : bouger la jauge n'en fait pas mesurer d'autres. Le détour estimé trompe (6 trajets sur 10 seulement montraient la vraie meilleure) : `A_MESURER` stations sont mesurées,
  * un tiers les plus près de la route, les autres au détour le plus court possible. Rien ne se montre avant la fin : le classement changerait sous le doigt.
  * Des horaires inconnus ne coûtent rien ici : l'étiquette dirait faux, et « Horaires à vérifier » est écrit dessous.
  */
 export const petitTrajet = r => (r.km ?? cumul(r.pts).at(-1)) < LONG_KM;
 const A_MESURER = 20, TRIO = 3;
-function stationsPetit(r, lues, { detours, arret, ...reste }) {
+function stationsPetit(r, lues, { detours, arret, seuil, ...reste }) {
   const o = { ...reste, seuil: Infinity, doute: 0 }, { litres = PLEIN_L, plein = litres, prixRef } = o;
   const voir = (lues, detours) => {
     const { vues } = possibles(r, lues, { ...o, detours }), bon = arret?.n === 1 ? vues.filter(s => s.km <= arret.max && s.km >= arret.min) : [];
@@ -233,7 +239,7 @@ function stationsPetit(r, lues, { detours, arret, ...reste }) {
   const pres = [...vues].sort((a, b) => a.d - b.d).slice(0, Math.ceil(A_MESURER / 3));
   const utiles = [...new Set([...pres, ...[...vues].sort((a, b) => court(b) - court(a))])].slice(0, A_MESURER);
   if (!litres || !utiles.every(s => detours.has(s.id))) return { utiles, bonnes: [] };   // réservoir plein : rien à mettre
-  const l = parPrix(voir(lues.filter(s => detours.has(s.id)), detours).map(s => ({ ...s, eur: litres * prixRef - s.gain })), s => s.eur, s => s.min);
+  const l = ranger(voir(lues.filter(s => detours.has(s.id)), detours).map(s => ({ ...s, eur: litres * prixRef - s.gain })), s => s.eur, s => s.min, seuil);
   const rapide = [...l].sort((a, b) => Math.round(a.min) - Math.round(b.min) || a.eur - b.eur)[0];   // à la minute affichée ; à égalité, la plus rentable
   return { utiles, bonnes: [...new Set([...l.slice(0, TRIO), ...(rapide ? [rapide] : [])])].map((s, i) => ({ ...s, rentable: !i, rapide: s === rapide })) };
 }

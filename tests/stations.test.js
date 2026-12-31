@@ -1,7 +1,7 @@
 // Le plein le moins cher sur la route (stations.js), sans réseau : un trajet droit vers l'est, au 45e parallèle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L, aCocher, LOIN_MIN } from '../stations.js';
+import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L, aCocher, LOIN_MIN, ranger } from '../stations.js';
 import { detourPar, detoursPar } from '../routing.js';
 import { parEnseigne, ecrire, places, ecrirePlaces } from '../outils/enseignes.mjs';
 import { ENSEIGNES, PLACES } from '../enseignes-data.js';
@@ -138,12 +138,13 @@ test('petit trajet : rien avant la dernière mesure, puis les trois plus rentabl
   assert.deepEqual(ids(p(m(4, null, 4, 4, 0)).bonnes), [3, 4, 1, 5]);   // détour inconnu : écartée
   assert.deepEqual(stationsProposees({ pts: petit }, [], o), { utiles: [], bonnes: [] });
 });
-test('petit trajet : rangées par le prix du plein, détour compris, sans le temps ni les horaires inconnus ; une fermée est écartée (3.132.0)', () => {
+test('petit trajet : le meilleur choix au seuil d\'économie, puis par prix du plein, détour compris ; une fermée est écartée (3.132.0, 3.141.0)', () => {
   const o = { prixRef: 1.9, seuil: 4, detours: new Map([[1, { km: 1, min: 12 }], [2, { km: 1, min: 2 }], [3, { km: 1, min: 2 }]]) }, p = (l, plus) => stationsProposees({ pts: petit }, l, { ...o, ...plus }).bonnes;
-  assert.deepEqual(ids(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8), st(3, 30, 1, 1.81)])), [1, 2, 3]);   // 2 € de moins sur le plein, pour 10 min de plus : à chacun de voir
-  assert.deepEqual(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)], { litres: 55, kmCout: 0.3 }).map(s => +s.eur.toFixed(2)), [96.55, 99.3]);   // le plein du véhicule, plus 1 km
+  assert.deepEqual(ids(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8), st(3, 30, 1, 1.81)])), [2, 1, 3]);   // 2 € de moins sur le plein, pour 10 min de plus : pas le meilleur choix à 1 € pour 4 min, mais le premier des autres
+  assert.deepEqual(ids(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8), st(3, 30, 1, 1.81)], { seuil: 10 })), [1, 2, 3]);   // à 1 € pour 10 min, si
+  assert.deepEqual(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)], { litres: 55, kmCout: 0.3, seuil: 10 }).map(s => +s.eur.toFixed(2)), [96.55, 99.3]);   // le plein du véhicule, plus 1 km
   const loin = new Map([[1, { km: 10, min: 9 }], [2, { km: 0, min: 0 }]]), l = [st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)];
-  assert.deepEqual([30, 60].map(litres => p(l, { litres, detours: loin })[0].id), [2, 1]);   // un gros plein paie le détour, pas un petit
+  assert.deepEqual([30, 100].map(litres => p(l, { litres, detours: loin })[0].id), [2, 1]);   // un gros plein paie le détour, pas un petit
   assert.equal(p([st(2, 20, 1, 1.81), st(3, 30, 1, 1.8, { h24: false })])[0].id, 3); assert.equal(p([st(3, 30, 1, 1.8, { h24: false })])[0].horaires, true);
   assert.deepEqual(ids(p([st(2, 20, 1, 1.81), st(3, 30, 1, 1.8, { h24: false, jours: { 1: [] } })], { quand: () => +new Date(2026, 5, 15, 10) })), [2]);
 });
@@ -205,6 +206,11 @@ test('aCocher : sans seuil, la moins chère, détour payé, là où le réservoi
   // Deux pleins : le premier avant la réserve, et les deux doivent suffire pour finir.
   const r = reserve(65, 1000, { cuve: 50, bas: 10, la: 25 }); assert.equal(r.n, 2);
   assert.equal(id([s(1, 150, 1.9), s(2, 600, 1.5)], r, 1000), 1);
+});
+test('ranger : le meilleur choix en tête, la moins chère juste après (3.141.0)', () => {
+  const l = [[1, 74, 12], [2, 75, 2], [3, 74.5, 9]].map(([id, eur, min]) => ({ id, eur, min })), t = (seuil, sur) => ranger(l, x => x.eur, x => x.min, seuil, sur).map(x => x.id);
+  assert.deepEqual(t(4), [2, 1, 3]); assert.deepEqual(t(), [1, 3, 2]); assert.deepEqual(t(4, x => x.id !== 2), [3, 1, 2], 'en tête, une qui le peut');
+  assert.deepEqual(t(4, () => false), [2, 1, 3], 's\'il n\'y en a pas, la meilleure'); assert.deepEqual(ranger([], x => x, x => x, 4), []);
 });
 test('aCocher : les minutes du détour comptent au seuil d\'économie (3.140.0)', () => {
   const s = (id, prix, min) => ({ id, km: 100, min, horaires: false, gain: 40 * (2 - prix) }), arret = { n: 1, min: 0, max: 230, plein: 600 }, id = (l, seuil) => aCocher(l, { arret, km: 640, seuil }).id;

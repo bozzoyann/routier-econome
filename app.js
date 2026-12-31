@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.140.0';
+export const VERSION = '3.141.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -819,7 +819,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <div class="ligne"><span class="prix vide">&nbsp;</span><span class="duree vide">&nbsp;</span></div><div class="vide v-barre"></div>
 <div class="actions">${boutonEtapes(' disabled')}${boutonPlein(null, pleinAttendu(best.r, s))}<button type="button" class="maps" disabled>Maps</button></div>`;
   else synth += `<div class="dist">${estLance ? '<span class="pil pil-rec">Trajet lancé dans Maps</span>' : roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
-<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(tempsDe(best.r))}</span>${mois || depart ? '' : `<span class="arr">arrivée ${heureTxt(arriveeDe(best.r))}</span>`}${h.plein ? '' : bouchonsTxt(best.r)}${ecart}</div>${h.plein ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}${h.detour ? ',' : ' et'}` : 'dont'} ${h.plein} min de plein${h.detour ? ` et ${h.detour} min de détour` : ''}</div>` : ''}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée ${heureTxt(+depart + tempsDe(best.r) * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
+<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(tempsDe(best.r))}</span>${mois || depart ? '' : `<span class="arr">arrivée ${heureTxt(arriveeDe(best.r))}</span>`}${h.plein ? '' : bouchonsTxt(best.r)}${ecart}</div>${faitHtml(best.r, h.plein ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}${h.detour ? ',' : ' et'}` : 'dont'} ${h.plein} min de plein${h.detour ? ` et ${h.detour} min de détour` : ''}</div>` : '')}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée ${heureTxt(+depart + tempsDe(best.r) * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detailSur(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s), h.plein / pleinMin)}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${deRetour && feuilleOuverte ? repriseHtml(false, true) : ''}${boutonMaps(best)}</div>` : ''}<div class="suit" data-suit="${best.r.id}" role="status">${suitHtml(best, rapide.r)}</div>`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
@@ -1363,10 +1363,10 @@ const RIEN = 'Réservoir plein : rien à mettre.';
 /** Petit trajet (`eur`) : ce que coûte ce qu'on met, détour compris, à 10 centimes près (3.133.0), et le prix au litre dessous (3.132.0, demandes de l'auteur). Plus long : le prix au litre. */
 const euros2 = v => `${dixieme(v).toFixed(2).replace('.', ',')} €`;
 /** « reste 12 L » sous le km d'une station (3.134.0) : la jauge, moins ce que le trajet brûle jusque-là. Rien sous 100 km, le même chiffre partout (choix de l'auteur), ni
- *  si le calcul est repris de la route sans toucher la jauge : le réservoir est inconnu.
+ *  tant que le départ n'est pas dit, par la jauge ou « Plein déjà fait » (3.141.0) : ce serait un chiffre précis tiré d'une supposition.
  *  Jusqu'à la réserve, les stations sont des choix, pas des arrêts à la suite ; plus loin, le plein d'avant est fait. */
 function resteTxt(x, r, c) {
-  const s = settings(); if (sous100(r) || (s.sansPlein && s.niveau === null)) return '';
+  const s = settings(); if (sous100(r) || s.niveau === null) return '';
   const o = cuveDe(r, s), litres = c.litres / (c.mois || 1), v = reserve(litres, r.km, o), un = Math.min(v.max, stationPrise(r)?.km ?? v.max);
   const arrets = v.n < 2 || x.km <= v.max ? [] : Array.from({ length: v.n }, (_, i) => un + i * v.plein);
   return `<small>reste ${Math.round(resteA(x.km, litres, r.km, { ...o, arrets, detour: x.min < 0.5 ? 0 : x.d }))} L</small>`;
@@ -1391,7 +1391,10 @@ function prendreStation(id, depuis) {
   pic.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.35)', offset: 0.5 }, { opacity: 1, transform: 'none' }], { duration: 320, delay: VOL_MS - 40, fill: 'backwards' });
   maps.animate([{ transform: 'none' }, { transform: 'scale(1.04)' }, { transform: 'none' }], { duration: 320, delay: VOL_MS - 40 });
 }
+/** « Plein déjà fait » (3.141.0) : sur la carte, dès qu'un plein est compté à partir de 100 km. Il part de la moitié, mais ça varie ; une touche suffit, une autre l'annule. */
+const faitHtml = (r, dont) => (mois || sous100(r) || !(r.pause || niveau === 100) ? dont : `<div class="fait-l">${dont || '<div class="trafic-h">Aucun plein en route</div>'}<button type="button" class="fait" id="fait" aria-pressed="${niveau === 100}">${niveau === 100 ? trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ''}Plein déjà fait</button></div>`);
 $('list').addEventListener('click', e => {
+  if (e.target.closest('#fait')) { niveau = niveau === 100 ? null : 100; pleinPris = null; sansStation = false; render(); $('fait')?.focus({ preventScroll: true }); return; }
   const t = e.target.closest('#plein, [data-plein], [data-stations]'); if (!t) return;
   const b = 'stations' in t.dataset ? $('plein') : t; if (!b) return;   // l'étape du plein : comme la pompe
   if (b.id === 'plein') { pleinOuvert = !pleinOuvert; feuilleOuverte = detailOuvert = false; if (etapeVue !== null) voirEtape(etapeVue); }   // un seul volet à la fois
@@ -2370,7 +2373,7 @@ async function affiner(moi) {
     if (doute.length) { const r = await fetchTT(urlHoraires(moi.de, Math.max(1, ...doute.map(x => dkm(x.s.p, [moi.de.lat, moi.de.lon]) + 0.3))), entetes); if (r.ok) poserHoraires(moi.l, lireLieux(await r.json())); }
   } catch (e) { /* sans réponse : à vérifier */ }
   for (let n = 0; n < 6 && la(); n++) {
-    const s = aSuivre(stationsUtiles(chiffrerStations(moi.l, moi)), moi.vues);
+    const s = aSuivre(stationsUtiles(chiffrerStations(moi.l, moi)), moi.vues, seuil);
     if (!s || (!moi.trafic && n >= 2)) break;
     await mesurerSta(moi, s);
   }
@@ -2390,7 +2393,7 @@ const jourPrix = ms => { const n = Math.round((new Date().setHours(0, 0, 0, 0) -
 const ouvTxt = o => (o.etat === 'inconnu' ? 'Horaires à vérifier' : o.fin === null ? 'Ouvert 24 h/24' : `Ouvert jusqu'à ${heureTxt(o.fin)}`);
 /** Celle de la carte, puis les autres, comparées à elle. */
 function vueSta() {
-  const t = classerStations(stationsUtiles(chiffrerStations(sta.l, sta)), sta.mode), x = t.find(o => o.s.id === sta.pris) || t[0];
+  const t = classerStations(stationsUtiles(chiffrerStations(sta.l, sta)), sta.mode, seuil), x = t.find(o => o.s.id === sta.pris) || t[0];
   const autres = t.filter(o => o !== x).slice(0, MONTREES), nuit = t.find(toujours);   // celle ouverte 24 h/24 reste dans la liste
   if (nuit && ![x, ...autres].some(toujours)) autres.splice(MONTREES - 1, 1, nuit);
   return { t, x, autres };
@@ -2399,7 +2402,7 @@ function vueSta() {
  *  tout calculé ; une station prise dans la liste n'en allume aucun. */
 const minSta = o => Math.max(1, Math.round(o.aller)) + Math.max(1, Math.round(o.retour));   // comme écrit sur la carte : les écarts tombent juste
 function ongletsSta(t, x, eur) {
-  const [v, r] = ['rapide', 'rentable'].map(m => classerStations(t, m)[0]), un = v === r && !sta.encours, trait = (c, a, b) => `var(--cran-${c}) ${a}% ${b}%`;
+  const [v, r] = ['rapide', 'rentable'].map(m => classerStations(t, m, seuil)[0]), un = v === r && !sta.encours, trait = (c, a, b) => `var(--cran-${c}) ${a}% ${b}%`;
   const b = (mode, o, c, lignes) => `<button type="button" data-mode="${mode}" style="--trait:${un ? `${trait(0, 0, 50)},${trait(2, 50, 100)}` : trait(c, 0, 100)};--teinte:var(--cran-${c});grid-column:span ${un ? 4 : 2}" aria-pressed="${o === x && (un || mode === sta.mode)}">${lignes}</button>`;
   const rapide = `<b>${minSta(v)} min</b><small>aller-retour, ${prixLitre(v.s.prix)}</small>`, dm = minSta(r) - minSta(v);
   return `<div class="crans-li"><div class="crans" role="group" aria-label="Choix de la station">${un ? b(sta.mode, v, 0, `<span>${MODES.rapide} <i>et le meilleur choix</i></span>${rapide}`)
@@ -2418,7 +2421,7 @@ function montrerSta(surCarte = true) {
     + `<div class="trafic-h">${[ouvTxt(x.ouv), jourPrix(x.s.maj)].filter(Boolean).join(', ')}</div>${sta.trafic && !sta.encours ? '' : `<div class="trafic-h">${sta.trafic ? 'Lecture du trafic…' : 'Temps sans trafic'}</div>`}`
     + `<div class="actions"><a class="maps" href="${esc(vers)}" target="_blank" rel="noopener">Maps</a></div></div></div>`
     + (autres.length ? `<div class="sta-tit"><span>Autres stations</span><span>Écart, détour compris</span></div><ul class="sta-l">${autres.map(o => `<li><button type="button" data-sta="${esc(String(o.s.id))}"><span class="sta-g"><span class="ens">${logoSta(o.s.enseigne)}<span><b>${o.s.enseigne ? esc(o.s.enseigne) : lieu(o.s)}</b>${o.s.enseigne ? `<small>${lieu(o.s)}</small>` : ''}</span></span><small>${prixLitre(o.s.prix)} le litre${toujours(o) ? ', 24 h/24' : ''}${o.ouv.etat === 'inconnu' ? ', horaires à vérifier' : ''}</small></span><span class="sta-d"><b>${eur(o.eur - x.eur)}</b><small>${dt(minSta(o) - minSta(x))}</small></span></button></li>`).join('')}</ul>` : ''));
-  if (surCarte) dessinerSta(x, [classerStations(t, autre)[0], ...autres]);
+  if (surCarte) dessinerSta(x, [classerStations(t, autre, seuil)[0], ...autres]);
 }
 $('sta').addEventListener('click', e => {
   const b = e.target.closest('[data-mode], [data-sta]'); if (!b || !sta) return;
@@ -2903,7 +2906,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const { id } = e.target, clavier = document.activeElement === e.target;
   if (id === 'niveau') { if (!sous100(enTete.x.r)) { pleinPris = null; sansStation = false; limiteAuto = true; choixMain = -1; } render(); if (clavier) $('niveau')?.focus({ preventScroll: true }); }
-  if (id === 'sta-n' && sta) { montrerSta(); if (!sta.encours && sta.litres && aSuivre(stationsUtiles(chiffrerStations(sta.l, sta)), sta.vues)) { sta.encours = true; affiner(sta); } }
+  if (id === 'sta-n' && sta) { montrerSta(); if (!sta.encours && sta.litres && aSuivre(stationsUtiles(chiffrerStations(sta.l, sta)), sta.vues, seuil)) { sta.encours = true; affiner(sta); } }
 });
 // ---------- Fiche du véhicule : conso moyenne ----------
 // La moyenne de l'ordinateur de bord : ville, route et autoroute suivent, dans le même rapport (3.67.0).
@@ -2945,7 +2948,7 @@ for (const id of ['list', 'm-crans']) $(id).addEventListener('click', e => {
 });
 $('seuil').addEventListener('click', e => {
   const b = e.target.closest('button[data-s]'); if (!b) return;
-  seuil = +b.dataset.s; render();
+  seuil = +b.dataset.s; render(); if (sta) montrerSta();
 });
 $('plein-min').addEventListener('click', e => {
   const b = e.target.closest('button[data-m]'); if (!b) return;
