@@ -13,6 +13,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Le détour dans l'heure d'arrivée : **3.139.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : le détour jusqu'à la station cochée compte dans la durée et l'heure d'arrivée ; la limite de 10 min pour la cocher d'office reste ; sous 100 km, jamais de plein automatique, seulement s'il coche une station.
+- **Changé** (`halte`, `tempsDe`) : durée, arrivée (carte et liste), étapes et suivi en route ; la carte dit « dont 10 min de plein et 7 min de détour ». Une station cochée sans besoin de plein (petit trajet surtout) donne aussi son étape et ses minutes ; avant, elle partait dans Maps sans rien changer à l'heure.
+- **Pas dans le classement ni les écarts** : seules les stations du trajet affiché sont mesurées ; le regarder l'aurait fait reculer.
+
 ### La moins chère, cochée d'office : **3.138.0 (31 décembre 2026)**
 
 - **Demande de l'auteur** : quand il faut un plein, la station la moins chère du trajet est cochée sans ouvrir la liste. Avant, c'était la mieux placée (prix et minutes), à l'ouverture seulement.
