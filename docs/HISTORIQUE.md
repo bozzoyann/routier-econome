@@ -18,7 +18,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 Dix trajets relus, trois défauts, tous plus vieux que cette version :
 
 - **« Max » plus cher qu'« Économe »** (« −9 € » à côté de « −10 € ») : les aires départageaient Économe, pas Max, et la règle de la 3.76.0 laissait passer une pastille plus chère si elle était plus rapide d'une minute. Maintenant, une pastille plus chère que la précédente prend son trajet (`classerCrans`).
-- **Heures de passage** : le temps passé en ville était étalé à la même allure sur toutes les villes du trajet. La sortie d'une ville moyenne prenait l'allure d'une très grande : 13 min pour 3 km. Chaque rue garde maintenant son temps (`rv[].tc`, `minutesA`). L'heure d'arrivée ne change pas.
+- **Heures de passage** : le temps passé en ville était étalé à la même allure sur toutes les villes du trajet. Les mêmes 3 km de sortie de ville prenaient 13 min dans une pastille, 5 min dans une autre, qui traverse aussi des villages ; le serveur dit 13. Chaque rue garde maintenant son temps (`rv[].tc`, `minutesA`). L'heure d'arrivée ne change pas.
 - **« 1,11 € » de péage** : deux petites estimations additionnées perdaient leur « ≈ ». C'est leur somme qui compte (`environ`, feuille de route).
 
 ### La vraie place des stations : **3.135.0 (31 décembre 2026)**

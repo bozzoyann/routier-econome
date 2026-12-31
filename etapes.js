@@ -332,7 +332,7 @@ export function minutesA(r) {
   // À 110, le temps en plus est sur l'autoroute, pas en ville.
   const o = r.src || r, plus = r.jumeau ? r.a110?.s || 0 : 0, auto = (r.air || []).reduce((s, p) => s + (p.auto ? p.tc || 0 : 0), 0), lent = auto ? 1 + plus / auto : 1;
   for (const p of r.air || []) if (p.tc > 0 && p.L > 0) parKm.fill(p.tc / 60 / p.L * (p.auto ? lent : 1), p.i0 + 1, p.i1 + 1);
-  // La ville, rue par rue : une seule moyenne donnait à une ville moyenne l'allure d'une très grande (13 min pour 3 km).
+  // La ville, rue par rue : avec une seule moyenne, les mêmes 3 km prenaient 13 min ou 5 min selon les autres villes du trajet.
   for (const p of r.rv || []) if (p.tc > 0 && p.L > 0) parKm.fill(p.tc / 60 / p.L, p.i0 + 1, p.i1 + 1);
   for (const b of r.bacs || []) if (b.min > 0 && b.km > 0) parKm.fill(b.min / b.km, b.i0 + 1, b.i1 + 1);
   let su = auto ? -plus / 60 : 0, reste = 0;
