@@ -16,7 +16,7 @@ import { reseau, ticketsTrajet, coupesTrajet, choisirCoupes, appuis, lireBoucle,
 import { prixDuJour, prixSaisis } from './carburant.js';
 import { TYPES, vehiculeMoyen, estMoyen, estimeDe, enDetail, detailRegle, basculerDetail, ramener, consoMoyenne, raccourcis, nomLibre, reprendreReservoir, lienVoiture, voitureDuLien, CONSOS } from './garage.js';
 import { silhouette } from './silhouettes.js';
-import { chercherStations, stationsProposees, petitTrajet, lireEnseignes, lirePlaces, passagesAvec, autour, nbPleins, reserve, moinsChere, LOIN_MIN, PLEIN_MIN, PLEIN_MINS, resteA, dixieme, ouverture } from './stations.js';
+import { chercherStations, stationsProposees, petitTrajet, lireEnseignes, lirePlaces, passagesAvec, autour, nbPleins, reserve, aCocher, PLEIN_MIN, PLEIN_MINS, resteA, dixieme, ouverture } from './stations.js';
 import { jauge, partage, poserJauge, cran5, clic, MOTS } from './jauge.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
 import { ICI, lireTrajets, noterTrajet, basculerFavori, trouver, aProposer, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.139.0';
+export const VERSION = '3.140.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -1291,8 +1291,8 @@ function plein(r, s, c) {
     v.cle = cle; Object.assign(v, stationsProposees(r.src || r, v.l, { prixRef: s.prix, kmCout, seuil, litres, plein: s.litres, arret, quand: t0 && (km => t0 + brutMin(r) * 6e4 * Math.min(1, km / r.km)), detours: v.detours }));   // seules les mesurées se montrent : elles arrivent une à une
   }
   if ((v.detours.size < MESURES || court) && v.utiles.some(x => !v.detours.has(x.id))) mesurerDetours(r, v);
-  // Un plein à faire : la moins chère est cochée d'office, une fois toutes mesurées (3.138.0, demande de l'auteur).
-  v.auto = r.pause && !v.mesure && (v.detours.size >= MESURES || v.utiles.every(x => v.detours.has(x.id))) ? moinsChere(v.bonnes, { arret, km: r.km })?.id ?? null : null;
+  // Un plein à faire : une station est cochée d'office, une fois toutes mesurées (3.138.0), au seuil d'économie (3.140.0).
+  v.auto = r.pause && !v.mesure && (v.detours.size >= MESURES || v.utiles.every(x => v.detours.has(x.id))) ? aCocher(v.bonnes, { arret, km: r.km, seuil })?.id ?? null : null;
   return v.bonnes;
 }
 /** Le vrai détour de chaque station (3.67.5) : une requête chacune, `MESURES` au plus par trajet. S'arrête si on passe à un autre trajet, reprend au retour. */
@@ -1348,8 +1348,8 @@ function pleinAttendu(r, s) {
 const boutonPlein = (l, attendu, n = 0) => { const pret = n > 0 || niveau !== null || !!l && l.length > 0; return !pret && !attendu ? '' : `<button type="button" class="plein-b" id="plein" aria-expanded="${pret && pleinOuvert}" aria-label="${n ? `${n} plein${pluriel(n)} en route, stations` : 'Stations sur la route'}"${pret ? '' : ' disabled'}>${POMPE}${n ? `<span>${n} plein${pluriel(n)}</span>` : ''}</button>`; };   // l'icône seule (demande de l'auteur, 3.102.0) : les prix sont dans la liste et sur la carte
 /** Sur la carte : le logo dans un rond (3.132.0), sinon une pompe, toujours visible, et l'enseigne avec son prix s'il y a la place (3.130.0, demande de l'auteur). */
 const repereSta = s => `<span class="etape-p${logos.has(s.enseigne) ? ' avec' : ''}">${logos.has(s.enseigne) ? `<img src="${logos.get(s.enseigne)}" alt="">` : POMPE}</span><span class="etape-t">${s.enseigne ? `<span>${esc(s.enseigne)}</span>` : ''}${prixLitre(s.prix)}</span>`;
-// Le titre dit la règle (3.84.1) : à partir de 500 km, trois stations et plus, tous les 200 km environ ; plus court, elles sont plus serrées.
-const titrePlein = (n, km) => (km >= 500 ? 'Stations les plus rentables, tous les 200 km' : n > 1 ? `Les ${n} stations les plus rentables` : 'La station la plus rentable');
+// Le titre dit la règle (3.84.1), « meilleur choix » partout (3.140.0) : à partir de 500 km, trois stations et plus, tous les 200 km environ ; plus court, elles sont plus serrées.
+const titrePlein = (n, km) => (km >= 500 ? 'Les meilleurs choix, tous les 200 km' : n > 1 ? `Les ${n} meilleurs choix` : MODES.rentable);
 /** La jauge, puis, s'il faut un plein : la route, jusqu'où l'on peut aller, et les stations dessus (3.116.0). */
 function reglePlein(l, r, c) {
   const s = settings(), a = reserveDe(r, c), x = km => `${(100 * Math.min(1, km / r.km)).toFixed(1)}%`, pris = stationPrise(r);
@@ -1372,8 +1372,8 @@ function resteTxt(x, r, c) {
   return `<small>reste ${Math.round(resteA(x.km, litres, r.km, { ...o, arrets, detour: x.min < 0.5 ? 0 : x.d }))} L</small>`;
 }
 /** Dit quelle station est cochée d'office ; touchée une autre, le titre ordinaire. */
-const titreCochee = (s, l, r) => (r.pause && s && s.id === lusPlein.get(r.pts)?.auto ? `Cochée : la moins chère${Math.round(s.min) > LOIN_MIN ? '' : `, à moins de ${LOIN_MIN} min`}` : titrePlein(l.length, r.km));
-const listeStations = (l, r, c, pris = stationPrise(r)) => `${l[0].eur ? `<p class="pl-tit deux" id="pl-tit"><span>Les plus rentables</span><span>Plein de ${partage(settings().cuve, niveauDe(r, settings()))[1]} L, détour compris</span></p>` : `<p class="pl-tit" id="pl-tit">${titreCochee(pris, l, r)}</p>`}<ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pris?.id}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}${resteTxt(s, r, c)}</span><span class="pl-n">${s.rentable || s.rapide ? `<span class="pl-et">${s.rentable ? `<span class="pil pil-rec">${MODES.rentable}</span>` : ''}${s.rapide ? '<span class="pil pil-vite">La plus rapide</span>' : ''}</span>` : ''}<span class="ens">${logoSta(s.enseigne)}<span><b>${esc(s.enseigne || s.ville)}</b>${s.enseigne ? `<small>${esc(s.ville)}</small>` : ''}</span></span><small>${s.eur ? `${prixLitre(s.prix)}/L · ` : ''}${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`
+const titreCochee = (s, l, r) => (r.pause && s && s.id === lusPlein.get(r.pts)?.auto ? `Cochée : le meilleur choix, 1\u00a0€ pour ${seuilTxt(seuil)}` : titrePlein(l.length, r.km));
+const listeStations = (l, r, c, pris = stationPrise(r)) => `${l[0].eur ? `<p class="pl-tit deux" id="pl-tit"><span>Les meilleurs choix</span><span>Plein de ${partage(settings().cuve, niveauDe(r, settings()))[1]} L, détour compris</span></p>` : `<p class="pl-tit" id="pl-tit">${titreCochee(pris, l, r)}</p>`}<ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pris?.id}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}${resteTxt(s, r, c)}</span><span class="pl-n">${s.rentable || s.rapide ? `<span class="pl-et">${s.rentable ? `<span class="pil pil-rec">${MODES.rentable}</span>` : ''}${s.rapide ? '<span class="pil pil-vite">La plus rapide</span>' : ''}</span>` : ''}<span class="ens">${logoSta(s.enseigne)}<span><b>${esc(s.enseigne || s.ville)}</b>${s.enseigne ? `<small>${esc(s.ville)}</small>` : ''}</span></span><small>${s.eur ? `${prixLitre(s.prix)}/L · ` : ''}${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`
   + `<span class="pl-p">${s.eur ? euros2(s.eur) : prixLitre(s.prix)}<small>${s.min < 0.5 ? 'sur la route' : `+${Math.round(s.min)} min`}</small></span>${s.id === pris?.id ? trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : trace('<path d="M12 5v14M5 12h14"/>')}</button></li>`).join('')}</ul>`;
 /** Ajoute la station à Maps, ou l'en retire. Ajoutée, une pompe part de `depuis` et se pose sur le bouton Maps (3.87.0, demande de l'auteur). */
 const VOL_MS = 550;

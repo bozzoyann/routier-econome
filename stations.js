@@ -187,21 +187,21 @@ function possibles(r, stations, { prixRef, kmCout = 0.2, seuil = Infinity, detou
   for (const s of vues) s.note = euros(s);
   return { total, euros, vues: vues.sort((a, b) => b.note - a.note) };
 }
-/** Celle qu'on coche d'office quand il faut un plein (3.138.0, demande de l'auteur : la moins chère, pas la mieux placée) : le prix d'un plein, carburant et usure du détour
- *  compris, à `LOIN_MIN` de détour au plus s'il y en a. Là où le réservoir le permet : avant la réserve, et assez loin pour finir. À 20 centimes près, la plus proche (parPrix). */
-export function moinsChere(l, { arret, km }) {
+/** Celle qu'on coche d'office quand il faut un plein, au seuil d'économie des trajets (3.140.0, choix de l'auteur ; la moins chère en 3.138.0) : le prix d'un plein, carburant et usure
+ *  du détour compris, plus 1 € par `seuil` minutes de détour (Infinity : la moins chère), à `LOIN_MIN` de détour au plus s'il y en a. Là où le réservoir le permet : avant la réserve, et assez loin pour finir. À 20 centimes près, la plus proche (parPrix). */
+export function aCocher(l, { arret, km, seuil = Infinity }) {
   if (!arret?.n) return null;
   const min = arret.n === 1 ? arret.min : Math.max(0, km - arret.n * arret.plein), bon = l.filter(s => s.km <= arret.max && s.km >= min), pres = bon.filter(s => Math.round(s.min) <= LOIN_MIN);
-  return parPrix(pres.length ? pres : bon, s => (s.horaires ? INCERTAINE : 0) - s.gain, s => s.min)[0] || null;
+  return parPrix(pres.length ? pres : bon, s => (s.horaires ? INCERTAINE : 0) - s.gain + s.min / seuil, s => s.min)[0] || null;
 }
-/** Les stations à proposer sur un trajet, dans l'ordre de la route : une par portion, trois au moins ; la moins chère en est toujours. */
+/** Les stations à proposer sur un trajet, dans l'ordre de la route : une par portion, trois au moins ; celle à cocher et la moins chère en sont toujours. */
 export function stationsUtiles(r, stations, o = {}) {
   const { total, euros, vues } = possibles(r, stations, o), { arret = null, seuil = Infinity } = o;
   if (arret?.n === 1) { const bon = vues.filter(s => s.km <= arret.max && s.km >= arret.min); if (bon.length) vues.splice(0, Infinity, ...sansInutiles(bon, { ouverte: s => !s.horaires, toujours: s => !s.horaires && !s.fin, eur: s => -s.gain, seuil })); }
   const n = Math.max(1, Math.min(MAXI, Math.round(total / PORTION_KM))), pas = total / n, prises = new Map();
   const ecart = s => Math.min(...[...prises].filter(([k]) => k >= 0).map(([, o]) => Math.abs(o.km - s.km)));
-  const portion = s => (s.km <= A_SEC_KM ? -1 : Math.min(n - 1, Math.floor(s.km / pas))), chere = moinsChere(vues, { arret, km: total });
-  if (chere) prises.set(portion(chere), chere);
+  const portion = s => (s.km <= A_SEC_KM ? -1 : Math.min(n - 1, Math.floor(s.km / pas)));
+  for (const s of new Set([seuil, Infinity].map(v => aCocher(vues, { arret, km: total, seuil: v })))) if (s) prises.set(prises.has(portion(s)) ? n : portion(s), s);
   for (const s of vues.filter(x => !x.loin)) {
     const k = portion(s);
     if (!prises.has(k) && (k < 0 || ecart(s) >= pas * 0.36)) prises.set(k, s);

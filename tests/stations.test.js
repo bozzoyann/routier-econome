@@ -1,7 +1,7 @@
 // Le plein le moins cher sur la route (stations.js), sans réseau : un trajet droit vers l'est, au 45e parallèle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L, moinsChere, LOIN_MIN } from '../stations.js';
+import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L, aCocher, LOIN_MIN } from '../stations.js';
 import { detourPar, detoursPar } from '../routing.js';
 import { parEnseigne, ecrire, places, ecrirePlaces } from '../outils/enseignes.mjs';
 import { ENSEIGNES, PLACES } from '../enseignes-data.js';
@@ -192,8 +192,8 @@ test('logos des stations : une image par enseigne connue, sans rien chercher ail
   assert.equal(cadrer('<svg viewBox="0 0 24 12"></svg>', { marge: 12, fond: '#e00' }), '<svg viewBox="-12 -18 48 48"><path fill="#e00" d="M-12 -18h48v48h-48z"/></svg>');   // au milieu d'un carré, sa marge autour
 });
 
-test('moinsChere : la moins chère, détour payé, là où le réservoir le permet (3.138.0)', () => {
-  const s = (id, km, prix, min = 0, dkm = 0, horaires = false) => ({ id, km, min, horaires, gain: 40 * (2 - prix) - dkm * 0.2 }), un = { n: 1, min: 50, max: 230, plein: 600 }, id = (l, arret = un, km = 640) => moinsChere(l, { arret, km })?.id ?? null;
+test('aCocher : sans seuil, la moins chère, détour payé, là où le réservoir le permet (3.138.0)', () => {
+  const s = (id, km, prix, min = 0, dkm = 0, horaires = false) => ({ id, km, min, horaires, gain: 40 * (2 - prix) - dkm * 0.2 }), un = { n: 1, min: 50, max: 230, plein: 600 }, id = (l, arret = un, km = 640) => aCocher(l, { arret, km })?.id ?? null;
   assert.equal(id([s(1, 100, 1.9), s(2, 200, 1.8), s(3, 220, 1.85)]), 2);
   assert.equal(id([s(1, 100, 1.9), s(2, 200, 1.8, LOIN_MIN + 1)]), 1, 'un trop long détour passe après');
   assert.equal(id([s(1, 100, 1.9, 25), s(2, 200, 1.8, 20)]), 2, 'sauf s\'il n\'y a que cela');
@@ -205,4 +205,15 @@ test('moinsChere : la moins chère, détour payé, là où le réservoir le perm
   // Deux pleins : le premier avant la réserve, et les deux doivent suffire pour finir.
   const r = reserve(65, 1000, { cuve: 50, bas: 10, la: 25 }); assert.equal(r.n, 2);
   assert.equal(id([s(1, 150, 1.9), s(2, 600, 1.5)], r, 1000), 1);
+});
+test('aCocher : les minutes du détour comptent au seuil d\'économie (3.140.0)', () => {
+  const s = (id, prix, min) => ({ id, km: 100, min, horaires: false, gain: 40 * (2 - prix) }), arret = { n: 1, min: 0, max: 230, plein: 600 }, id = (l, seuil) => aCocher(l, { arret, km: 640, seuil }).id;
+  const l = [s(1, 1.868, 0), s(2, 1.843, 6)];   // 1 € de moins pour 6 min
+  assert.equal(id(l, 4), 1); assert.equal(id(l, 10), 2); assert.equal(id(l), 2);
+  assert.equal(id([s(1, 1.95, 0), s(2, 1.85, 6)], 4), 2, '4 € pour 6 min : ça les vaut');
+  assert.equal(id([s(1, 1.95, 0), s(2, 1.6, LOIN_MIN + 1)], 4), 1, 'jamais plus de 10 min');
+});
+test('stationsUtiles : celle à cocher et la moins chère, même dans la même portion (3.140.0)', () => {
+  const l = [st(1, 60, 0.1, 1.868), st(2, 64, 3, 1.84), st(3, 150, 0.1, 1.95)], arret = { n: 1, min: 0, max: 190, plein: 600 }, d = new Map([[1, { km: 0, min: 0 }], [2, { km: 0.5, min: 7 }], [3, { km: 0, min: 0 }]]);
+  const ids = stationsUtiles({ pts }, l, { prixRef: 1.9, seuil: 4, arret, detours: d }).map(x => x.id); assert.ok(ids.includes(1) && ids.includes(2), String(ids));
 });

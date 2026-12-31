@@ -13,6 +13,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### La station cochée, au seuil d'économie : **3.140.0 (31 décembre 2026)**
+
+- **Critique demandée par l'auteur**, mesures à l'appui : quatre longs trajets, toutes les stations possibles mesurées (14 à 41 chacun). La station cochée était bien la moins chère à 10 min au plus, 4 fois sur 4, mais une fois elle coûtait 6 min de détour pour 0,94 €, contre 1 € pour 4 min entre deux trajets.
+- **Choix de l'auteur** : la station cochée suit le seuil d'économie réglé (`aCocher`), comme les trajets. À 20 centimes près, la plus proche ; 10 min au plus, comme avant. La moins chère reste dans la liste.
+- **Un seul mot, « meilleur choix »**, dans les titres de la liste (« les plus rentables », « la moins chère » avant). Pas « la moins chère » : avec le seuil, ce serait parfois faux.
+- **Gardé, choix de l'auteur** : la réserve de la fiche aussi sur un long trajet, et le réservoir à moitié plein au départ.
+- **Écarté après mesure** : conseiller le plein avant de partir. Moins cher une fois sur quatre, de 1,05 €.
+
 ### Le détour dans l'heure d'arrivée : **3.139.0 (31 décembre 2026)**
 
 - **Demande de l'auteur** : le détour jusqu'à la station cochée compte dans la durée et l'heure d'arrivée ; la limite de 10 min pour la cocher d'office reste ; sous 100 km, jamais de plein automatique, seulement s'il coche une station.
