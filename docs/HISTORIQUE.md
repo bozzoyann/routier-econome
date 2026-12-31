@@ -13,6 +13,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Samsung Internet, les bonnes couleurs : **3.135.2 (31 décembre 2026)**
+
+- **Vu par l'auteur** : grises et éteintes dans Samsung Internet, téléphone en sombre.
+- **La cause** : par défaut, ce navigateur annonce « clair » aux sites, puis inverse la page lui-même. Retrouvé à l'identique avec l'inversion forcée de Chromium sur le thème clair. Il ignore ce que le site déclare, sauf option cachée, et rien ne permet de détecter l'inversion.
+- **Changé** : dans Samsung Internet, l'appli est toujours en sombre (`:root.samsung`). Passé dans la même inversion, le thème sombre ressort presque intact. La balise `color-scheme` est ajoutée aussi, pour les versions qui la lisent.
+- **Le prix** : un téléphone en clair voit aussi l'appli en sombre dans ce navigateur.
+- **Écarté** : une bulle avec les litres au-dessus du doigt sur la jauge, et un son à chaque cran, à la place de la vibration dans Firefox, qui l'a retirée pour tous les sites. La bulle répétait le chiffre déjà affiché et cachait le titre.
+
 ### Une vibration plus longue : **3.135.1 (31 décembre 2026)**
 
 - **Vu par l'auteur** : la jauge du plein ne vibre pas sur son téléphone.

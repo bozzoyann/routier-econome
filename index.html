@@ -6,6 +6,12 @@
 <title>Routier économe</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1c3f94">
+<meta name="color-scheme" content="light dark">
+<script>
+// Samsung Internet, téléphone en sombre : il annonce « clair », puis inverse lui-même la page, en gris et bleus éteints (3.135.2). Rien ne permet de le
+// savoir ni de l'en empêcher ; notre thème sombre, lui, ressort presque intact de son inversion. Il y est donc toujours mis.
+if (/SamsungBrowser/.test(navigator.userAgent)) document.documentElement.classList.add('samsung');
+</script>
 <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Routier économe">

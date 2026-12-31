@@ -36,3 +36,11 @@ test('chaque jeton de couleur ou de taille utilisé est défini', () => {
   const sans = [...new Set([...(styles + app + page).matchAll(/var\((--[\w-]+)\)/g)].map(x => x[1]))].filter(x => !definis.has(x));
   assert.deepEqual(sans, []);
 });
+
+test('Samsung Internet : toujours le thème sombre, avec le même fond de carte (3.135.2)', () => {
+  assert.match(page, /if \(\/SamsungBrowser\/\.test\(navigator\.userAgent\)\) document\.documentElement\.classList\.add\('samsung'\)/);
+  assert.ok(page.indexOf('SamsungBrowser') < page.indexOf('styles.css'), 'avant le style : pas d\'éclair clair');
+  const tuiles = [...styles.matchAll(/--tuiles:(grayscale[^;}]*)/g)].map(m => m[1]);
+  assert.equal(tuiles.length, 3); assert.equal(tuiles[1], tuiles[2]);   // clair, sombre, Samsung
+  assert.match(styles, /:root\.samsung\{color-scheme:only dark;/);
+});

@@ -745,4 +745,5 @@ body.resultats .tete{display:none}
   --carte-ville:light-dark(#e6e8ec,#1d2128);--carte-route:light-dark(#c9d0da,#363e4b);--carte-texte:light-dark(#707989,#8b94a5);
   --tuiles:grayscale(1) brightness(1.04) contrast(.9)}
 @media (prefers-color-scheme: dark){:root{--tuiles:grayscale(1) invert(1) brightness(.85) contrast(.85)}}
+:root.samsung{color-scheme:only dark;--tuiles:grayscale(1) invert(1) brightness(.85) contrast(.85)}   /* toujours en sombre : voir index.html */
 .tuiles:not(.cuites){filter:var(--tuiles)}   /* navigateur sans filtre de canevas ; sinon, voir fondDeCarte (app.js) */
