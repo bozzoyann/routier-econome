@@ -13,6 +13,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### La moins chère, cochée d'office : **3.138.0 (31 décembre 2026)**
+
+- **Demande de l'auteur** : quand il faut un plein, la station la moins chère du trajet est cochée sans ouvrir la liste. Avant, c'était la mieux placée (prix et minutes), à l'ouverture seulement.
+- **La règle** (`moinsChere`) : le prix d'un plein, carburant et usure du détour compris ; à 10 min de détour au plus, sauf s'il n'y a que cela ; à 20 centimes près, la plus proche ; à 1 € près, une station sûrement ouverte. Elle est toujours dans la liste.
+- **Corrigé** : pour deux pleins, la station cochée pouvait être plus loin que ce que permet le réservoir. Elle est maintenant avant la réserve, et assez loin pour finir le trajet.
+- **Aussi** : un chevron sur la bande « Faire le plein », et « horaires à vérifier » quand ils sont inconnus. Une station touchée remplace la cochée ; décochée, aucune ne revient avant la recherche suivante ou un geste sur la jauge.
+
 ### Au départ, le réservoir à moitié : **3.137.0 (31 décembre 2026)**
 
 - **Demande de l'auteur** : à partir de 100 km, le réservoir est compté à moitié plein au départ, et non plus plein. La jauge, sous la pompe, le change toujours.

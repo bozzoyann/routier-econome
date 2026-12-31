@@ -1,7 +1,7 @@
 // Le plein le moins cher sur la route (stations.js), sans réseau : un trajet droit vers l'est, au 45e parallèle.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L } from '../stations.js';
+import { boites, urlStations, chercherStations, lireStations, stationsUtiles, stationsProposees, passagesAvec, gainPlein, nbPleins, reserve, resteA, parPrix, dixieme, autour, nomVille, petitTrajet, lireEnseignes, lirePlaces, PLEIN_L, moinsChere, LOIN_MIN } from '../stations.js';
 import { detourPar, detoursPar } from '../routing.js';
 import { parEnseigne, ecrire, places, ecrirePlaces } from '../outils/enseignes.mjs';
 import { ENSEIGNES, PLACES } from '../enseignes-data.js';
@@ -190,4 +190,19 @@ test('logos des stations : une image par enseigne connue, sans rien chercher ail
   for (const [n, image] of LOGOS) { const svg = decodeURIComponent(image.replace(/^data:image\/svg\+xml,/, '')); assert.match(svg, /^<svg [^>]*viewBox=.*<\/svg>$/s, n[0]); assert.doesNotMatch(svg, /<script|<image|href=|url\(|\son\w+=/i, n[0]); assert.ok(!image.includes('"')); }
   assert.ok(vrai.filter(n => noms.includes(n)).length > 0.85 * vrai.length);
   assert.equal(cadrer('<svg viewBox="0 0 24 12"></svg>', { marge: 12, fond: '#e00' }), '<svg viewBox="-12 -18 48 48"><path fill="#e00" d="M-12 -18h48v48h-48z"/></svg>');   // au milieu d'un carré, sa marge autour
+});
+
+test('moinsChere : la moins chère, détour payé, là où le réservoir le permet (3.138.0)', () => {
+  const s = (id, km, prix, min = 0, dkm = 0, horaires = false) => ({ id, km, min, horaires, gain: 40 * (2 - prix) - dkm * 0.2 }), un = { n: 1, min: 50, max: 230, plein: 600 }, id = (l, arret = un, km = 640) => moinsChere(l, { arret, km })?.id ?? null;
+  assert.equal(id([s(1, 100, 1.9), s(2, 200, 1.8), s(3, 220, 1.85)]), 2);
+  assert.equal(id([s(1, 100, 1.9), s(2, 200, 1.8, LOIN_MIN + 1)]), 1, 'un trop long détour passe après');
+  assert.equal(id([s(1, 100, 1.9, 25), s(2, 200, 1.8, 20)]), 2, 'sauf s\'il n\'y a que cela');
+  assert.equal(id([s(1, 100, 1.803, 1), s(2, 200, 1.8, 8)]), 1, 'à 20 centimes le plein, la plus proche');
+  assert.equal(id([s(1, 100, 1.82), s(2, 200, 1.8, 0, 0, true)]), 1, 'peut-être fermée : il lui faut 1 € de mieux');
+  assert.equal(id([s(1, 100, 1.86), s(2, 200, 1.8, 0, 0, true)]), 2);
+  assert.equal(id([s(1, 20, 1.5), s(2, 300, 1.5), s(3, 100, 2)]), 3, 'ni trop tôt pour finir, ni après la réserve');
+  assert.equal(id([s(1, 300, 1.5)]), null); assert.equal(id([]), null); assert.equal(id([s(1, 100, 1.9)], null), null, 'aucun plein à faire');
+  // Deux pleins : le premier avant la réserve, et les deux doivent suffire pour finir.
+  const r = reserve(65, 1000, { cuve: 50, bas: 10, la: 25 }); assert.equal(r.n, 2);
+  assert.equal(id([s(1, 150, 1.9), s(2, 600, 1.5)], r, 1000), 1);
 });

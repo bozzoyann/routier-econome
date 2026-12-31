@@ -418,6 +418,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 /* Le plein : une bande du bleu de l'appli (3.136.0) */
 .fr .plein>:is(button,.fr-b){background:var(--bleu);color:#fff;border-radius:var(--r-m);padding-bottom:4px}.fr .plein :is(button,.fr-b) :is(.fr-h,.fr-km){color:#fff}.fr .plein .fr-h.faite{opacity:.75}
 .fr .plein .fr-pt{width:26px;height:26px;margin:0 -2px;border:0;background:#fff;color:var(--bleu);display:grid;place-items:center}.fr .plein .fr-pt .pic{width:17px;height:17px}
+.fr .plein>button{position:relative;padding-right:34px}.fr .plein>button>.pic{position:absolute;right:8px;top:50%;width:20px;height:20px;margin-top:-10px}   /* le chevron : elle s'ouvre (3.138.0) */
 .fr-sta{display:flex;align-items:center;gap:8px;font-size:var(--t-s);line-height:1.25}.fr-sta b{font-weight:600}.fr-sta small{display:block;font-size:var(--t-s)}.fr-sta .logo{width:30px;height:30px}
 .fr-ci{display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:var(--surf);color:var(--ink)}
 .suit{display:flex;align-items:center;justify-content:center;gap:6px;font-size:var(--t-s);color:var(--mut)}.suit:empty{display:none}.suit .pic{flex:none;width:18px;height:18px}
