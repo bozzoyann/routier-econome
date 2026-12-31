@@ -145,6 +145,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | « Même durée » à la place de « +0 min » | L'auteur garde « +0 min » (26 décembre 2026) |
 | La taille du réservoir seule | Mauvais critère : certains ne descendent jamais sous la moitié (26 décembre 2026). Elle se demande avec la réserve, ce qui reste quand on refait le plein (3.133.0) |
 | « Un plein », en litres, seul (3.115.0 à 3.132.0) | Il se lisait comme la taille du réservoir (retour de l'auteur, 31 décembre 2026) |
+| Un bouton « Mal placée » pour les stations | L'auteur envoie une capture quand il en voit une (3.135.0, 31 décembre 2026) |
 | La plus rentable au centime près | 5 centimes de moins pour 2 min de détour : à moins de 20 centimes, la plus proche d'abord (3.133.0) |
 | Remettre « Leaflet » et son drapeau sur la carte | Ni la licence ni l'outil ne l'exigent (option prévue pour l'ôter) ; Leaflet reste cité dans « Méthode de calcul » (26 décembre 2026) |
 | Le mot « radin » dans l'appli (retiré en 3.84.0) | Il vexe des utilisateurs : « économe » et sa famille (26 décembre 2026) |
