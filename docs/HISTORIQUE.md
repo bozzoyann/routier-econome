@@ -13,6 +13,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Une vibration plus longue : **3.135.1 (31 décembre 2026)**
+
+- **Vu par l'auteur** : la jauge du plein ne vibre pas sur son téléphone.
+- **Vérifié** : la page demande une vibration à chaque cran (17 sur une glissade lente, 14 sur une vive), et le navigateur les accepte toutes. Les durées étaient très courtes : 8 ms, 22 aux quarts.
+- **Changé** : 20 ms, 45 aux quarts. À confirmer sur le téléphone ; en mode silencieux ou « Ne pas déranger », certains appareils ne vibrent pas du tout.
+
 ### Relecture avant la mise en ligne : **3.135.0 (31 décembre 2026)**
 
 Dix trajets relus, trois défauts, tous plus vieux que cette version :

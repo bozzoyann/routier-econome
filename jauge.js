@@ -26,5 +26,6 @@ export function poserJauge(champ, cuve, v, mots = MOTS.ici) {
 }
 /** Le cran sous le doigt, d'après sa place le long de la jauge (0 à 1). */
 export const cran5 = f => Math.round(Math.min(1, Math.max(0, f)) * 100 / PAS) * PAS;
-/** Un clic sous le doigt à chaque cran, plus fort aux quarts (Android ; l'iPhone ne vibre pas depuis une page). */
-export const clic = v => (v % 25 ? 8 : 22);
+/** Un clic sous le doigt à chaque cran, plus fort aux quarts (Android ; l'iPhone ne vibre pas depuis une page), en ms. À 8 et 22 ms, l'auteur ne sentait
+ *  rien (3.135.1) : le moteur du téléphone met plusieurs millisecondes à démarrer. Une glissade vive laisse 33 ms entre deux crans : 20 ms y tiennent. */
+export const clic = v => (v % 25 ? 20 : 45);
