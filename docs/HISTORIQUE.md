@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Logos des stations, et le prix du plein : **3.132.0 (31 décembre 2026)**
+
+- **Choix de l'auteur, sur maquettes** : le logo devant le nom ; sous 100 km, le prix d'un plein complet, détour compris, avec les litres de la fiche du véhicule ; stations rangées par ce prix. « L'utilisateur choisira si le détour vaut le coût en temps » : les minutes s'affichent, elles ne classent plus, dans l'onglet Station non plus (elles comptaient depuis la 3.117.0). Au-delà de 100 km, rien ne change : dans l'ordre de la route.
+- **Contrôle** : dix petits trajets, tous les détours mesurés. La moins chère en tête 10 fois sur 10, les trois premières 30 sur 30, la plus rapide montrée 10 sur 10, à 28, 40 et 60 L.
+- **Ce que ça change** : la première est parfois loin (16 min de plus pour 6 centimes, une fois sur dix). Le classement dépend des litres : 1 centime au litre vaut 40 centimes sur 40 L, le détour, lui, coûte toujours pareil.
+- **Logos** (`outils/logos.mjs`, dans le skill `maj-annuelle`, demande de l'auteur) : Carrefour, E.Leclerc, Auchan et Shell (simple-icons, CC0), Avia et Esso (Wikimedia Commons, domaine public). Pastille à initiales pour TotalEnergies, dont le symbole n'est pas libre, TotalEnergies Access, Intermarché, dont le logo est un mot, Système U et Eni. 91 % des stations ; les autres, la pompe. Commons refuse les robots sans contact : rien n'y est automatisé.
+
 ### L'enseigne partout : **3.131.0 (31 décembre 2026)**
 
 - **Demande de l'auteur** : l'enseigne dans tous les endroits possibles. Ajoutée à l'onglet Station (fiche, liste, carte), à l'étape du plein (« plein Avia à … »), à la lecture vocale du bouton Maps et à la fiche des aires de la carte des péages.

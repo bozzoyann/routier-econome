@@ -32,8 +32,7 @@ export function lireFiche(ligne, enseignes = null) {
   return { nom, route, enseigne: noms.size === 1 ? [...noms][0] || '' : '', services: SERVICES.filter(([c]) => lettres.includes(c)), maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${nom} ${route}`)}` };
 }
 const pic = d => `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const POMPE = 'M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.5 20h12M7.5 8h4M14 11h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9.5L17 6.5';
-const htmlFiche = ({ nom, route, services, enseigne, maps }) => `<div class="a-tete"><h3>${nom}</h3><span class="c c${route[0]}">${route}</span><button type="button" class="icone" aria-label="Fermer la fiche">${pic('M6 6l12 12M18 6L6 18')}</button></div>${enseigne ? `<div class="a-ens">${pic(POMPE)}${enseigne.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`)}</div>` : ''}`
+const htmlFiche = ({ nom, route, services, enseigne, maps }, logo) => `<div class="a-tete"><h3>${nom}</h3><span class="c c${route[0]}">${route}</span><button type="button" class="icone" aria-label="Fermer la fiche">${pic('M6 6l12 12M18 6L6 18')}</button></div>${enseigne ? `<div class="ens">${logo(enseigne)}<b>${enseigne.replace(/[&<>]/g, c => `&#${c.charCodeAt(0)};`)}</b></div>` : ''}`
   + (services.length ? `<ul class="a-serv">${services.map(([, n, , d]) => `<li>${pic(d)}${n}</li>`).join('')}</ul><p>Déclarés par la station, parfois incomplets</p>` : '<p>Services inconnus</p>')
   + `<a class="maps" href="${maps}" target="_blank" rel="noopener">Voir sur Maps</a>`;
 
@@ -49,7 +48,7 @@ const TRAITS = [[6.5, 1.7, 2.2], [7.5, 2.4, 3.2], [9, 3.2, 4.5], [Infinity, 4.5,
 export const taille = zoom => { const [, trait, point] = TRAITS.find(([z]) => zoom < z); return { trait, point }; };
 
 /** Dessine la page dans `el`. `fond` : le fond de carte de l'appli ; `couleur` : jeton → couleur du thème ; `cadre` : la France. */
-export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiches, enseignes = null, fiche, legende }) {
+export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiches, enseignes = null, logo = () => '', fiche, legende }) {
   const carte = L.map(el, { zoomSnap: 0.1, minZoom: 4, maxZoom: 15, zoomControl: false }), toile = L.canvas({ padding: 0.3 }), { payant, gratuit } = traces(autoroutes);
   L.control.zoom({ position: 'topright' }).addTo(carte);
   carte.attributionControl.setPrefix(false).addAttribution('IGN');
@@ -74,7 +73,7 @@ export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiche
     fermer();
     if (i < 0) return;
     rang = i;
-    fiche.innerHTML = htmlFiche(lireFiche(fiches[i], enseignes)); fiche.hidden = false; legende.hidden = true;
+    fiche.innerHTML = htmlFiche(lireFiche(fiches[i], enseignes), logo); fiche.hidden = false; legende.hidden = true;
     choisie = point(lieux[i]).addTo(carte); peindre(); bougee = true;
     // La fiche ne cache pas son aire : la carte se décale, vers le haut sur un téléphone, vers la droite sur un écran large.
     const p = carte.latLngToContainerPoint(lieux[i]), a = el.getBoundingClientRect(), b = fiche.getBoundingClientRect(), [droite, haut] = [b.right - a.left + 24, b.top - a.top - 24];

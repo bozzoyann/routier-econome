@@ -363,11 +363,14 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .plein-b{flex:none;width:64px;min-height:48px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);cursor:pointer}
 .plein-b:has(span){width:auto;flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 8px;font:600 var(--t-m) var(--police);white-space:nowrap}
 .plein-b .pic{width:26px;height:26px}.plein-b[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--bleu-txt)}
-.pl-tit{margin:0;padding:4px 4px 0;font-size:var(--t-s);color:var(--mut)}
+.pl-tit{margin:0;padding:4px 4px 0;font-size:var(--t-s);color:var(--mut)}.pl-tit.deux{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+/* Une station : son logo, son enseigne, sa ville (3.132.0). Fond blanc même en sombre : les logos sont dessinés pour lui. */
+.ens{display:flex;align-items:center;gap:8px;min-width:0}.ens b{font-weight:600;overflow-wrap:anywhere}.ens small{display:block}.cadre>.ens{margin-bottom:4px;font-size:var(--t-m)}.cadre>.ens small{font-size:var(--t-s);color:var(--mut)}
+.logo{flex:none;display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;box-sizing:border-box}.logo img{width:27px;height:27px;object-fit:contain}.logo .pic,.pl .logo .pic{width:20px;height:20px;color:var(--bleu)}
 .pl{list-style:none;margin:0;padding:0}
 .pl button{width:100%;min-height:48px;display:grid;grid-template-columns:52px minmax(0,1fr) auto 18px;gap:0 10px;align-items:center;padding:4px;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .pl li+li{border-top:1px solid var(--line)}.pl button[aria-pressed=true]{background:var(--bleu-pale)}.pl .pic{color:var(--bleu-txt)}
-.pl-km{white-space:nowrap;font:600 var(--t-m) var(--chiffres);color:var(--mut)}.pl-et{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 3px}.pl-n b{font-weight:600;line-height:1.2}.pl-n small{display:block}.pl small{font-size:var(--t-xs);color:var(--mut)}
+.pl-km{white-space:nowrap;font:600 var(--t-m) var(--chiffres);color:var(--mut)}.pl-et{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 3px}.pl-n b{line-height:1.2}.pl-n small{display:block}.pl small{font-size:var(--t-xs);color:var(--mut)}
 .pl-p{display:grid;justify-items:end;font:600 var(--t-l)/1.1 var(--chiffres);font-variant-numeric:tabular-nums}.pl .pl-p small{font:500 var(--t-xs)/1.3 var(--police)}
 .fr{list-style:none;margin:0;padding:0;container-type:inline-size;--g:100px}
 .fr li{position:relative;--k:var(--bord)}.fr .auto,.fr .rA,.fr .rN{--k:var(--rouge)}.fr .rD{--k:var(--jaune)}.fr .rM{--k:var(--metropole)}.fr .rE{--k:var(--dir-vert)}
@@ -655,7 +658,6 @@ body #a-carte .leaflet-control-zoom{display:block}body #a-carte .leaflet-bottom{
 .a-fiche{position:absolute;left:12px;bottom:32px;z-index:800;width:min(360px,100% - 24px);padding:6px 6px 14px 14px;border-radius:var(--r-m);background:var(--surf);box-shadow:var(--ombre-pt);font-size:var(--t-s)}
 .a-tete{display:flex;align-items:center;gap:8px}.a-tete h3{margin:0;font-size:var(--t-m);line-height:1.25}.a-tete .icone{margin-left:auto;background:none}
 .a-serv{margin:4px 8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
-.a-ens{display:flex;align-items:center;gap:8px;font-weight:600}.a-ens .pic{color:var(--bleu-txt)}
 .a-serv li{display:flex;align-items:center;gap:8px}.a-serv .pic{color:var(--bleu-txt)}
 .a-fiche p{margin:8px 0 0;font-size:var(--t-xs);color:var(--mut)}
 .a-fiche .maps{min-height:44px;margin:12px 8px 0 0;border-radius:var(--r-m)}
@@ -709,11 +711,12 @@ body.resultats .tete{display:none}
 .etape.et-haut .etape-t{top:auto;bottom:16px;left:50%;transform:translateX(-50%)}.etape.et-bas .etape-t{top:16px;left:50%;transform:translateX(-50%)}
 .etape-p{display:block;width:10px;height:10px;border-radius:50%;background:var(--bleu);border:2px solid var(--lisere);box-sizing:border-box;box-shadow:var(--ombre-pt)}
 .etape-t{position:absolute;top:50%;left:16px;transform:translateY(-50%);display:flex;align-items:center;gap:5px;font:600 var(--t-xs) var(--police);padding:3px 8px;border-radius:var(--r-m);background:var(--surf);color:var(--ink);box-shadow:0 2px 8px rgb(0 0 0/.25);white-space:nowrap}
-/* Une station : la pompe dans un rond, toujours visible, puis l'enseigne et le prix (3.130.0). La plus rentable en bleu, la plus rapide en bleu clair, comme dans la liste. */
-.pompe .etape-t,.pompe .etape-p{cursor:pointer;pointer-events:auto}.pompe .etape-t{left:22px;gap:5px;color:var(--bleu-txt)}.pompe .etape-t span{color:var(--ink)}.pompe .pic{width:16px;height:16px}
-.pompe.et-gauche .etape-t{right:22px}.pompe.et-haut .etape-t{bottom:22px}.pompe.et-bas .etape-t{top:22px}.etape.pompe.muet{visibility:visible}.pompe.muet .etape-t{visibility:hidden}
-.pompe .etape-p{width:26px;height:26px;margin:-8px;display:grid;place-items:center;background:var(--surf);color:var(--bleu-txt)}.pompe.rapide .etape-p{background:var(--cran-0);color:var(--sur-clair)}.pompe.rentable .etape-p{background:var(--bleu);color:#fff}
+/* Une station : son logo dans un rond (3.132.0), sinon la pompe, toujours visible, puis l'enseigne et le prix. La plus rentable en bleu, la plus rapide en bleu clair, comme dans la liste. */
+.pompe .etape-t,.pompe .etape-p{cursor:pointer;pointer-events:auto}.pompe .etape-t{left:24px;gap:5px;color:var(--bleu-txt)}.pompe .etape-t span{color:var(--ink)}.pompe .pic{width:16px;height:16px}
+.pompe.et-gauche .etape-t{right:24px}.pompe.et-haut .etape-t{bottom:24px}.pompe.et-bas .etape-t{top:24px}.etape.pompe.muet{visibility:visible}.pompe.muet .etape-t{visibility:hidden}
+.pompe .etape-p{width:30px;height:30px;margin:-10px;display:grid;place-items:center;background:var(--surf);color:var(--bleu-txt)}.pompe.rapide .etape-p{background:var(--cran-0);color:var(--sur-clair)}.pompe.rentable .etape-p{background:var(--bleu);color:#fff}
 .pompe.pris .etape-t,.pompe.pris .etape-p{background:var(--bleu);color:#fff}.pompe.pris .etape-t span{color:#fff}
+.pompe .etape-p.avec{background:#fff}.pompe .etape-p img{width:20px;height:20px;object-fit:contain}.pompe.rapide .avec{border:3px solid var(--cran-0)}.pompe.rentable .avec,.pompe.pris .avec{border:3px solid var(--bleu)}
 .etape-t:has(>.c){padding-left:3px}.etape.court .etape-t{padding-left:8px}.etape.court .etape-t>.c{display:none}
 /* Départ et arrivée : à l'encre, comme leur point */
 .etiquette{font:600 var(--t-s) var(--police);padding:3px 8px;border-radius:var(--r-s);border:0;background:var(--ink);color:var(--surf);box-shadow:0 2px 8px rgb(0 0 0/.25)}

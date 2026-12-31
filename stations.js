@@ -185,23 +185,25 @@ export function stationsUtiles(r, stations, o = {}) {
 }
 /**
  * Petit trajet, moins de 100 km (3.130.0, demande de l'auteur) : les trois plus rentables, la première en tête, et la plus rapide. `rentable`, `rapide` :
- * leurs étiquettes, parfois sur la même. Le détour estimé trompe (6 trajets sur 10 seulement montraient la vraie meilleure) : `A_MESURER` stations sont mesurées,
+ * leurs étiquettes, parfois sur la même. Le prix seul les range (3.132.0, son choix) : `eur`, un plein du véhicule et le carburant et l'usure du détour ; ses
+ * minutes s'affichent à côté, à chacun de juger. Le détour estimé trompe (6 trajets sur 10 seulement montraient la vraie meilleure) : `A_MESURER` stations sont mesurées,
  * un tiers les plus près de la route, les autres au détour le plus court possible. Rien ne se montre avant la fin : le classement changerait sous le doigt.
  * Des horaires inconnus ne coûtent rien ici : l'étiquette dirait faux, et « Horaires à vérifier » est écrit dessous.
  */
 export const petitTrajet = pts => cumul(pts).at(-1) < LONG_KM;
-const A_MESURER = 20, RAPIDE_KMH = 50, TRIO = 3;
-function stationsPetit(r, lues, { detours, arret, ...o }) {
+const A_MESURER = 20, TRIO = 3;
+function stationsPetit(r, lues, { detours, arret, ...reste }) {
+  const o = { ...reste, seuil: Infinity, doute: 0 }, { litres = PLEIN_L, prixRef } = o;
   const voir = (lues, detours) => {
-    const { vues } = possibles(r, lues, { ...o, detours, doute: 0 }), bon = arret?.n === 1 ? vues.filter(s => s.km <= arret.max && s.km >= arret.min) : [];
+    const { vues } = possibles(r, lues, { ...o, detours }), bon = arret?.n === 1 ? vues.filter(s => s.km <= arret.max && s.km >= arret.min) : [];
     return bon.length ? bon : vues;
   };
-  const { kmCout = 0.2, seuil = Infinity } = o, vues = voir(lues, new Map());
-  const vite = s => gainPlein(s, 2 * s.d, { ...o, kmCout }) - 120 * s.d / RAPIDE_KMH / seuil;
+  const vues = voir(lues, new Map()), court = s => gainPlein(s, 2 * s.d, o);
   const pres = [...vues].sort((a, b) => a.d - b.d).slice(0, Math.ceil(A_MESURER / 3));
-  const utiles = [...new Set([...pres, ...[...vues].sort((a, b) => vite(b) - vite(a))])].slice(0, A_MESURER);
+  const utiles = [...new Set([...pres, ...[...vues].sort((a, b) => court(b) - court(a))])].slice(0, A_MESURER);
   if (!utiles.every(s => detours.has(s.id))) return { utiles, bonnes: [] };
-  const l = voir(lues.filter(s => detours.has(s.id)), detours), rapide = [...l].sort((a, b) => Math.round(a.min) - Math.round(b.min) || b.note - a.note)[0];   // à la minute affichée ; à égalité, la plus rentable
+  const cts = s => Math.round(s.eur * 100), l = voir(lues.filter(s => detours.has(s.id)), detours).map(s => ({ ...s, eur: litres * prixRef - s.gain })).sort((a, b) => cts(a) - cts(b) || a.min - b.min);   // au centime affiché
+  const rapide = [...l].sort((a, b) => Math.round(a.min) - Math.round(b.min) || a.eur - b.eur)[0];   // à la minute affichée ; à égalité, la plus rentable
   return { utiles, bonnes: [...new Set([...l.slice(0, TRIO), ...(rapide ? [rapide] : [])])].map((s, i) => ({ ...s, rentable: !i, rapide: s === rapide })) };
 }
 /** Ce que l'appli montre : `utiles`, les candidates, à mesurer ; `bonnes`, celles qui le sont. */

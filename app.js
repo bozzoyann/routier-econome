@@ -27,7 +27,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.131.0';
+export const VERSION = '3.132.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -1246,7 +1246,7 @@ function voirEtape(j) {
 
 // ---------- Le plein le moins cher sur la route (3.67.0, stations.js) ----------
 // Un bouton entre « Étapes » et « Maps » ; ouvert, une station tous les 200 km environ, trois au moins ; en toucher une l'ajoute au trajet Maps.
-// Sous 100 km (3.130.0) : les trois plus rentables et la plus rapide, étiquetées, une fois toutes mesurées.
+// Sous 100 km (3.130.0) : les trois plus rentables et la plus rapide, étiquetées, une fois toutes mesurées ; rangées par le prix du plein, détour compris (3.132.0).
 const POMPE = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.5 20h12M7.5 8h4M14 11h1.5a1.5 1.5 0 0 1 1.5 1.5V16a1.5 1.5 0 0 0 3 0V9.5L17 6.5"/></svg>';
 const lusPlein = new WeakMap();   // tracé → {carbu, l: stations lues, cle, utiles: candidates, detours: id → {km, min} mesuré ou null, bonnes}
 const MESURES = 16;
@@ -1300,8 +1300,15 @@ async function lirePlein(pts, carbu) {
   v.l = nommer(l); v.lu = true;
   render();
 }
-let enseignes = null;   // numéro de station → enseigne (3.130.0) ; sans le fichier, la ville seule
-const lireLesEnseignes = async () => { try { enseignes ||= lireEnseignes((await charger('enseignes-data.js')).ENSEIGNES); } catch (e) { /* la ville seule */ } };
+let enseignes = null, logos = new Map();   // numéro de station → enseigne (3.130.0), enseigne → son logo (3.132.0) ; sans les fichiers, la ville et la pompe
+const lireLesEnseignes = async () => {
+  if (enseignes) return;
+  const [e, l] = await Promise.all(['enseignes-data.js', 'logos-data.js'].map(f => charger(f).catch(() => null)));
+  if (l) logos = new Map(l.LOGOS.flatMap(([noms, image]) => noms.map(n => [n, image])));
+  if (e) enseignes = lireEnseignes(e.ENSEIGNES);
+};
+/** Le logo d'une enseigne, sinon la pompe : le nom est écrit à côté. */
+const logoSta = nom => `<span class="logo">${logos.has(nom) ? `<img src="${logos.get(nom)}" alt="">` : POMPE}</span>`;
 const nommer = l => { for (const s of l || []) s.enseigne = enseignes?.get(+s.id); return l; };
 const stationPrise = r => (pleinPris && lusPlein.get(r.pts)?.bonnes?.find(s => s.id === pleinPris)) || null;
 const prixLitre = p => `${p.toFixed(2).replace('.', ',')} €`;
@@ -1311,10 +1318,10 @@ function pleinAttendu(r, s) {
   return s.carbu !== ELEC && navigator.onLine && (enCours() || !v || v.carbu !== s.carbu || !v.lu || !!v.mesure);
 }
 const boutonPlein = (l, attendu, n = 0) => { const pret = n > 0 || niveau < 1 || !!l && l.length > 0; return !pret && !attendu ? '' : `<button type="button" class="plein-b" id="plein" aria-expanded="${pret && pleinOuvert}" aria-label="${n ? `${n} plein${pluriel(n)} en route, stations` : 'Stations sur la route'}"${pret ? '' : ' disabled'}>${POMPE}${n ? `<span>${n} plein${pluriel(n)}</span>` : ''}</button>`; };   // l'icône seule (demande de l'auteur, 3.102.0) : les prix sont dans la liste et sur la carte
-/** Sur la carte : une pompe dans un rond, toujours visible, et l'enseigne avec son prix s'il y a la place (3.130.0, demande de l'auteur). */
-const repereSta = s => `<span class="etape-p">${POMPE}</span><span class="etape-t">${s.enseigne ? `<span>${esc(s.enseigne)}</span>` : ''}${prixLitre(s.prix)}</span>`;
+/** Sur la carte : le logo dans un rond (3.132.0), sinon une pompe, toujours visible, et l'enseigne avec son prix s'il y a la place (3.130.0, demande de l'auteur). */
+const repereSta = s => `<span class="etape-p${logos.has(s.enseigne) ? ' avec' : ''}">${logos.has(s.enseigne) ? `<img src="${logos.get(s.enseigne)}" alt="">` : POMPE}</span><span class="etape-t">${s.enseigne ? `<span>${esc(s.enseigne)}</span>` : ''}${prixLitre(s.prix)}</span>`;
 // Le titre dit la règle (3.84.1) : à partir de 500 km, trois stations et plus, tous les 200 km environ ; plus court, elles sont plus serrées.
-const titrePlein = (n, km, petit) => (petit ? 'Les plus rentables, détour et temps compris' : km >= 500 ? 'Stations les plus rentables, tous les 200 km' : n > 1 ? `Les ${n} stations les plus rentables` : 'La station la plus rentable');
+const titrePlein = (n, km) => (km >= 500 ? 'Stations les plus rentables, tous les 200 km' : n > 1 ? `Les ${n} stations les plus rentables` : 'La station la plus rentable');
 /** Le réservoir au départ, puis, s'il faut un plein : la route, jusqu'où l'on peut aller, et les stations dessus (3.116.0). */
 const NIVEAUX = [[0.25, '¼'], [0.5, '½'], [0.75, '¾'], [1, 'Plein']];
 function reglePlein(l, r, c) {
@@ -1323,8 +1330,10 @@ function reglePlein(l, r, c) {
     + (a ? `<div class="res-l"><span>${a.n > 1 ? `${a.n} pleins à faire en route` : 'Plein à faire en route'}</span><small>avant ${Math.floor(a.max / 10) * 10} km</small></div><div class="regle-p" aria-hidden="true"><i class="rp-l" style="width:${x(a.max)}"></i><i class="rp-m" style="left:${x(a.max)}"></i>${l.map(s => `<i class="rp-s${s === pris ? ' pris' : ''}" style="left:${x(s.km)}"></i>`).join('')}</div>` : '');
 }
 const listePlein = (l, r, c) => reglePlein(l, r, c) + (l.length ? listeStations(l, r) : `<p class="pl-tit">${pleinAttendu(r, settings()) ? 'Lecture des stations…' : lusPlein.get(r.pts)?.l?.length ? 'Aucune station ouverte trouvée sur cette route.' : 'Prix des stations indisponibles.'}</p>`);
-const listeStations = (l, r) => `<p class="pl-tit" id="pl-tit">${r.pause ? 'La mieux placée est cochée. Toucher pour changer.' : titrePlein(l.length, r.km, l[0].rentable)}</p><ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pleinPris}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}</span><span class="pl-n">${s.rentable || s.rapide ? `<span class="pl-et">${s.rentable ? '<span class="pil pil-rec">La plus rentable</span>' : ''}${s.rapide ? '<span class="pil pil-vite">La plus rapide</span>' : ''}</span>` : ''}<b>${esc(s.enseigne || s.ville)}</b><small>${s.enseigne ? `${esc(s.ville)} · ` : ''}${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`
-  + `<span class="pl-p">${prixLitre(s.prix)}<small>${s.min < 0.5 ? 'sur la route' : `+${Math.round(s.min)} min`}</small></span>${s.id === pleinPris ? trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : trace('<path d="M12 5v14M5 12h14"/>')}</button></li>`).join('')}</ul>`;
+/** Petit trajet (`eur`) : ce que coûte un plein du véhicule, détour compris, et le prix au litre dessous (3.132.0, demande de l'auteur). Plus long : le prix au litre. */
+const euros2 = v => `${v.toFixed(2).replace('.', ',')} €`;
+const listeStations = (l, r) => `${l[0].eur ? `<p class="pl-tit deux" id="pl-tit"><span>${r.pause ? 'La plus rentable est cochée' : 'Les plus rentables'}</span><span>Plein de ${String(Math.max(1, settings().litres)).replace('.', ',')} L, détour compris</span></p>` : `<p class="pl-tit" id="pl-tit">${r.pause ? 'La mieux placée est cochée. Toucher pour changer.' : titrePlein(l.length, r.km)}</p>`}<ul class="pl" aria-labelledby="pl-tit">${l.map(s => `<li><button type="button" data-plein="${s.id}" aria-pressed="${s.id === pleinPris}"><span class="pl-km">${s.km < 1 ? 'Départ' : `${Math.round(s.km)} km`}</span><span class="pl-n">${s.rentable || s.rapide ? `<span class="pl-et">${s.rentable ? '<span class="pil pil-rec">La plus rentable</span>' : ''}${s.rapide ? '<span class="pil pil-vite">La plus rapide</span>' : ''}</span>` : ''}<span class="ens">${logoSta(s.enseigne)}<span><b>${esc(s.enseigne || s.ville)}</b>${s.enseigne ? `<small>${esc(s.ville)}</small>` : ''}</span></span><small>${s.eur ? `${prixLitre(s.prix)}/L · ` : ''}${s.horaires ? 'Horaires à vérifier' : s.fin ? `Ouvert jusqu'à ${heureTxt(s.fin)}` : 'Ouvert 24 h/24'}</small></span>`
+  + `<span class="pl-p">${s.eur ? euros2(s.eur) : prixLitre(s.prix)}<small>${s.min < 0.5 ? 'sur la route' : `+${Math.round(s.min)} min`}</small></span>${s.id === pleinPris ? trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : trace('<path d="M12 5v14M5 12h14"/>')}</button></li>`).join('')}</ul>`;
 /** Ajoute la station à Maps, ou l'en retire. Ajoutée, une pompe part de `depuis` et se pose sur le bouton Maps (3.87.0, demande de l'auteur). */
 const VOL_MS = 550;
 function prendreStation(id, depuis) {
@@ -1662,9 +1671,9 @@ function placerEtapes() {
   const cache = r => 3 * sur(chemin, r) + sur(voisins, r), trop = Math.max(6, 0.3 * chemin.length);   // un dixième du trajet choisi
   const place = p => { const c = carte.latLngToContainerPoint(p); return { x: c.x + cadre.left, y: c.y + cadre.top }; };
   const autour = (g, P) => ({ left: g.left + P.x, right: g.right + P.x, top: g.top + P.y, bottom: g.bottom + P.y });
-  const point = (P, r = 5) => ({ left: P.x - r, right: P.x + r, top: P.y - r, bottom: P.y + r });   // .etape-p, 10 px ; 26 px pour une pompe
+  const point = (P, r = 5) => ({ left: P.x - r, right: P.x + r, top: P.y - r, bottom: P.y + r });   // .etape-p, 10 px ; 30 px pour une station
   // Une pompe se voit toujours (3.130.0) : sa place est prise d'avance, seule son étiquette peut manquer.
-  for (const e of reperes) if (e.pompe) pris.push({ ...point(place(e.ps[0]), 13), de: e });
+  for (const e of reperes) if (e.pompe) pris.push({ ...point(place(e.ps[0]), 15), de: e });
   // « et- » : .haut est l'en-tête de la page (3.63.1). Sans place, pas d'étiquette.
   const tourner = (el, cote) => { el.classList.remove(...COTES.map(c => `et-${c}`), 'muet'); el.classList.add(cote ? `et-${cote}` : 'muet'); };
   for (const e of reperes) {
@@ -2319,7 +2328,7 @@ async function affiner(moi) {
     if (doute.length) { const r = await fetchTT(urlHoraires(moi.de, Math.max(1, ...doute.map(x => dkm(x.s.p, [moi.de.lat, moi.de.lon]) + 0.3))), entetes); if (r.ok) poserHoraires(moi.l, lireLieux(await r.json())); }
   } catch (e) { /* sans réponse : à vérifier */ }
   for (let n = 0; n < 6 && la(); n++) {
-    const s = aSuivre(stationsUtiles(chiffrerStations(moi.l, moi), seuil), moi.vues, seuil);
+    const s = aSuivre(stationsUtiles(chiffrerStations(moi.l, moi)), moi.vues);
     if (!s || (!moi.trafic && n >= 2)) break;
     await mesurerSta(moi, s);
   }
@@ -2339,7 +2348,7 @@ const jourPrix = ms => { const n = Math.round((new Date().setHours(0, 0, 0, 0) -
 const ouvTxt = o => (o.etat === 'inconnu' ? 'Horaires à vérifier' : o.fin === null ? 'Ouvert 24 h/24' : `Ouvert jusqu'à ${heureTxt(o.fin)}`);
 /** Celle de la carte, puis les autres, comparées à elle. */
 function vueSta() {
-  const t = classerStations(stationsUtiles(chiffrerStations(sta.l, sta), seuil), sta.mode, seuil), x = t.find(o => o.s.id === sta.pris) || t[0];
+  const t = classerStations(stationsUtiles(chiffrerStations(sta.l, sta)), sta.mode), x = t.find(o => o.s.id === sta.pris) || t[0];
   const autres = t.filter(o => o !== x).slice(0, MONTREES), nuit = t.find(toujours);   // celle ouverte 24 h/24 reste dans la liste
   if (nuit && ![x, ...autres].some(toujours)) autres.splice(MONTREES - 1, 1, nuit);
   return { t, x, autres };
@@ -2348,7 +2357,7 @@ function vueSta() {
  *  tout calculé ; une station prise dans la liste n'en allume aucun. */
 const minSta = o => Math.max(1, Math.round(o.aller)) + Math.max(1, Math.round(o.retour));   // comme écrit sur la carte : les écarts tombent juste
 function ongletsSta(t, x, eur) {
-  const [v, r] = ['rapide', 'rentable'].map(m => classerStations(t, m, seuil)[0]), un = v === r && !sta.encours, trait = (c, a, b) => `var(--cran-${c}) ${a}% ${b}%`;
+  const [v, r] = ['rapide', 'rentable'].map(m => classerStations(t, m)[0]), un = v === r && !sta.encours, trait = (c, a, b) => `var(--cran-${c}) ${a}% ${b}%`;
   const b = (mode, o, c, lignes) => `<button type="button" data-mode="${mode}" style="--trait:${un ? `${trait(0, 0, 50)},${trait(2, 50, 100)}` : trait(c, 0, 100)};--teinte:var(--cran-${c});grid-column:span ${un ? 4 : 2}" aria-pressed="${o === x && (un || mode === sta.mode)}">${lignes}</button>`;
   const rapide = `<b>${minSta(v)} min</b><small>aller-retour, ${prixLitre(v.s.prix)}</small>`, dm = minSta(r) - minSta(v);
   return `<div class="crans-li"><div class="crans" role="group" aria-label="Choix de la station">${un ? b(sta.mode, v, 0, `<span>${MODES.rapide} <i>(idem rentable)</i></span>${rapide}`)
@@ -2362,11 +2371,11 @@ function montrerSta() {
   const eur = v => { const c = Math.round(v * 100) / 100; return `${c < 0 ? '−' : '+'}${Math.abs(c).toFixed(2).replace('.', ',')} €`; }, dt = v => { const m = Math.round(v); return m ? `${m < 0 ? '−' : '+'}${Math.abs(m)} min` : 'même temps'; };
   const vers = lienMaps({ de: sta.de.name === ICI ? null : [sta.de.lat, sta.de.lon], a: x.s.p, sansPeage: true });
   refaire($('sta'), ongletsSta(t, x, eur) + `<div class="synth">`
-    + `<div class="cadre lie"><div class="dist"><span class="titre">${x.s.enseigne ? esc(x.s.enseigne) : lieu(x.s)}</span>${x.s.enseigne ? `<span class="trafic-h">${lieu(x.s)}</span>` : ''}</div><div class="ligne"><span class="prix">${prixLitre(x.s.prix)}</span><span class="sta-t">aller ${min(x.aller)} min, retour ${min(x.retour)} min</span></div>`
+    + `<div class="cadre lie"><div class="ens">${logoSta(x.s.enseigne)}<span><b>${x.s.enseigne ? esc(x.s.enseigne) : lieu(x.s)}</b>${x.s.enseigne ? `<small>${lieu(x.s)}</small>` : ''}</span></div><div class="ligne"><span class="prix">${prixLitre(x.s.prix)}</span><span class="sta-t">aller ${min(x.aller)} min, retour ${min(x.retour)} min</span></div>`
     + `<div class="trafic-h">${[ouvTxt(x.ouv), jourPrix(x.s.maj)].filter(Boolean).join(', ')}</div>${sta.trafic && !sta.encours ? '' : `<div class="trafic-h">${sta.trafic ? 'Lecture du trafic…' : 'Temps sans trafic'}</div>`}`
     + `<div class="actions"><a class="maps" href="${esc(vers)}" target="_blank" rel="noopener">Maps</a></div></div></div>`
-    + (autres.length ? `<div class="sta-tit"><span>Autres stations</span><span>Écart, détour compris</span></div><ul class="sta-l">${autres.map(o => `<li><button type="button" data-sta="${esc(String(o.s.id))}"><span class="sta-g"><b>${o.s.enseigne ? esc(o.s.enseigne) : lieu(o.s)}</b>${o.s.enseigne ? `<small>${lieu(o.s)}</small>` : ''}<small>${prixLitre(o.s.prix)} le litre${toujours(o) ? ', 24 h/24' : ''}${o.ouv.etat === 'inconnu' ? ', horaires à vérifier' : ''}</small></span><span class="sta-d"><b>${eur(o.eur - x.eur)}</b><small>${dt(minSta(o) - minSta(x))}</small></span></button></li>`).join('')}</ul>` : ''));
-  dessinerSta(x, [classerStations(t, autre, seuil)[0], ...autres]);
+    + (autres.length ? `<div class="sta-tit"><span>Autres stations</span><span>Écart, détour compris</span></div><ul class="sta-l">${autres.map(o => `<li><button type="button" data-sta="${esc(String(o.s.id))}"><span class="sta-g"><span class="ens">${logoSta(o.s.enseigne)}<span><b>${o.s.enseigne ? esc(o.s.enseigne) : lieu(o.s)}</b>${o.s.enseigne ? `<small>${lieu(o.s)}</small>` : ''}</span></span><small>${prixLitre(o.s.prix)} le litre${toujours(o) ? ', 24 h/24' : ''}${o.ouv.etat === 'inconnu' ? ', horaires à vérifier' : ''}</small></span><span class="sta-d"><b>${eur(o.eur - x.eur)}</b><small>${dt(minSta(o) - minSta(x))}</small></span></button></li>`).join('')}</ul>` : ''));
+  dessinerSta(x, [classerStations(t, autre)[0], ...autres]);
 }
 $('sta').addEventListener('click', e => {
   const b = e.target.closest('[data-mode], [data-sta]'); if (!b || !sta) return;
@@ -2975,7 +2984,7 @@ $('autoroutes').addEventListener('toggle', async () => {
   $('a-etat').hidden = true;
   try {
     pagePeages ||= Promise.all([...['carte-peages.js', 'autoroutes-data.js', 'aires-data.js', 'aires-fiches.js'].map(charger), lireLesEnseignes()]).then(([m, { AUTOROUTES }, aires, { FICHES }]) =>
-      m.dessiner($('a-carte'), { L, fond: fondDeCarte(), couleur: couleurCSS, cadre: FRANCE, autoroutes: AUTOROUTES, aires, fiches: FICHES, enseignes, fiche: $('a-fiche'), legende: $('a-leg') }));
+      m.dessiner($('a-carte'), { L, fond: fondDeCarte(), couleur: couleurCSS, cadre: FRANCE, autoroutes: AUTOROUTES, aires, fiches: FICHES, enseignes, logo: logoSta, fiche: $('a-fiche'), legende: $('a-leg') }));
     (await pagePeages).cadrer();
   } catch (e) { pagePeages = null; $('a-etat').hidden = false; }
 });

@@ -78,15 +78,15 @@ export function chiffrer(l, { litres, kmCout, t = Date.now() }) {
 export const MODES = { rapide: 'La plus rapide', rentable: 'La plus rentable' };
 /** Celles qui valent d'être montrées. */
 export const toujours = x => x.ouv.etat === 'ouvert' && !x.ouv.fin;
-export const utiles = (l, seuil) => sansInutiles(l, { ouverte: x => x.ouv.etat === 'ouvert', toujours, eur: x => x.eur, seuil });
-/** De la meilleure à la moins bonne. La plus rentable compte le temps : 1 € toutes les `seuil` min, le seuil d'économie des trajets (3.117.0, choix de l'auteur). Une station aux horaires inconnus n'est jamais la première, sauf s'il n'y a que ça. */
-export function classer(l, mode, seuil = Infinity) {
-  const prix = x => x.eur + x.min / seuil, k = mode === 'rapide' ? [x => x.min, prix] : [prix, x => x.min], t = [...l].sort((a, b) => k[0](a) - k[0](b) || k[1](a) - k[1](b));
+export const utiles = l => sansInutiles(l, { ouverte: x => x.ouv.etat === 'ouvert', toujours, eur: x => x.eur });
+/** De la meilleure à la moins bonne. La plus rentable : le plein et le détour en euros, sans compter le temps, affiché à côté (3.132.0, choix de l'auteur ; il comptait depuis la 3.117.0). Une station aux horaires inconnus n'est jamais la première, sauf s'il n'y a que ça. */
+export function classer(l, mode) {
+  const prix = x => Math.round(x.eur * 100), k = mode === 'rapide' ? [x => x.min, prix] : [prix, x => x.min], t = [...l].sort((a, b) => k[0](a) - k[0](b) || k[1](a) - k[1](b));
   const i = t.findIndex(x => x.ouv.etat === 'ouvert');
   return i > 0 ? [t[i], ...t.slice(0, i), ...t.slice(i + 1)] : t;
 }
 /** La prochaine à mesurer avec le trafic : la première de chaque mode, puis les deuxièmes. null : c'est fini. */
-export function aSuivre(l, vues, seuil = Infinity) {
-  const r = classer(l, 'rentable', seuil), v = classer(l, 'rapide', seuil);
+export function aSuivre(l, vues) {
+  const r = classer(l, 'rentable'), v = classer(l, 'rapide');
   return [r[0], v[0], r[1], v[1]].find(x => x && !vues.has(x.s.id))?.s || null;
 }

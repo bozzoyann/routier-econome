@@ -5,6 +5,7 @@ import { boites, urlStations, chercherStations, lireStations, stationsUtiles, st
 import { detourPar, detoursPar } from '../routing.js';
 import { parEnseigne, ecrire } from '../outils/enseignes.mjs';
 import { ENSEIGNES } from '../enseignes-data.js';
+import { LOGOS } from '../logos-data.js';
 
 const KM = 1 / (111.2 * Math.cos(45 * Math.PI / 180)), pts = Array.from({ length: 1001 }, (_, i) => [45, i * 0.2 * KM]);   // 200 km, un point tous les 200 m
 const st = (id, km, nord, prix, plus = {}) => ({ id, ville: `V${id}`, auto: false, h24: true, prix, p: [45 + nord / 111.2, km * KM], ...plus });
@@ -119,9 +120,12 @@ test('petit trajet : rien avant la dernière mesure, puis les trois plus rentabl
   assert.deepEqual(ids(p(m(4, null, 4, 4, 0)).bonnes), [3, 4, 1, 5]);   // détour inconnu : écartée
   assert.deepEqual(stationsProposees({ pts: petit }, [], o), { utiles: [], bonnes: [] });
 });
-test('petit trajet : le temps du détour compte, pas les horaires inconnus ; une fermée est écartée (3.130.0)', () => {
+test('petit trajet : rangées par le prix du plein, détour compris, sans le temps ni les horaires inconnus ; une fermée est écartée (3.132.0)', () => {
   const o = { prixRef: 1.9, seuil: 4, detours: new Map([[1, { km: 1, min: 12 }], [2, { km: 1, min: 2 }], [3, { km: 1, min: 2 }]]) }, p = (l, plus) => stationsProposees({ pts: petit }, l, { ...o, ...plus }).bonnes;
-  assert.deepEqual(ids(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8), st(3, 30, 1, 1.81)])), [2, 3, 1]);   // 2 € de moins sur le plein, mais 10 min de plus : 2,50 €
+  assert.deepEqual(ids(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8), st(3, 30, 1, 1.81)])), [1, 2, 3]);   // 2 € de moins sur le plein, pour 10 min de plus : à chacun de voir
+  assert.deepEqual(p([st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)], { litres: 55, kmCout: 0.3 }).map(s => +s.eur.toFixed(2)), [96.55, 99.3]);   // le plein du véhicule, plus 1 km
+  const loin = new Map([[1, { km: 10, min: 9 }], [2, { km: 0, min: 0 }]]), l = [st(1, 10, 1, 1.75), st(2, 20, 1, 1.8)];
+  assert.deepEqual([30, 60].map(litres => p(l, { litres, detours: loin })[0].id), [2, 1]);   // un gros plein paie le détour, pas un petit
   assert.equal(p([st(2, 20, 1, 1.81), st(3, 30, 1, 1.8, { h24: false })])[0].id, 3); assert.equal(p([st(3, 30, 1, 1.8, { h24: false })])[0].horaires, true);
   assert.deepEqual(ids(p([st(2, 20, 1, 1.81), st(3, 30, 1, 1.8, { h24: false, jours: { 1: [] } })], { quand: () => +new Date(2026, 5, 15, 10) })), [2]);
 });
@@ -146,4 +150,10 @@ test('enseignes : une seule écriture par nom, les noms vagues retirés, relues 
   const connue = parEnseigne(`id_station_officiel,nom_normalise\n${Array.from({ length: 30 }, (_, i) => `${i + 1},Carrefour\n${i + 101},Carrefour Market`).join('\n')}\n500,Station essence Carrefour Centre\n501,carrefour market du Port\n502,Garage du Carrefourneau\n`);
   assert.deepEqual(connue.map(([n, l]) => [n, l.length]), [['Carrefour', 31], ['Carrefour Market', 31], ['Garage du Carrefourneau', 1]]);   // un mot entier, le nom le plus long
   const vrai = lireEnseignes(ENSEIGNES); assert.ok(vrai.size > 9000); assert.ok([...vrai.keys()].every(x => Number.isInteger(x) && x > 1e6 && x < 1e8));
+});
+test('logos des stations : une image par enseigne connue, sans rien chercher ailleurs, pour neuf stations sur dix (3.132.0)', () => {
+  const vrai = [...lireEnseignes(ENSEIGNES).values()], connues = new Set(vrai), noms = LOGOS.flatMap(x => x[0]);
+  assert.equal(new Set(noms).size, noms.length); assert.deepEqual(noms.filter(n => !connues.has(n)), []);
+  for (const [n, image] of LOGOS) { const svg = decodeURIComponent(image.replace(/^data:image\/svg\+xml,/, '')); assert.match(svg, /^<svg [^>]*viewBox=.*<\/svg>$/s, n[0]); assert.doesNotMatch(svg, /<script|<image|href=|url\(|\son\w+=/i, n[0]); assert.ok(!image.includes('"')); }
+  assert.ok(vrai.filter(n => noms.includes(n)).length > 0.88 * vrai.length);
 });
