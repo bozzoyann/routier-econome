@@ -1,7 +1,7 @@
 // Trajets favoris et récents (trajets.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { noterTrajet, basculerFavori, aProposer, lieuxRecents, lireTrajets, nomCourt, cleTrajet, trouver, ICI, MAX_TRAJETS, departConnu, noterDepartConnu, lireDeparts, MAX_DEPARTS } from '../trajets.js';
+import { noterTrajet, basculerFavori, aProposer, lieuxRecents, lireTrajets, nomCourt, cleTrajet, trouver, ICI, ICI_A_LIRE, MAX_TRAJETS, departConnu, noterDepartConnu, lireDeparts, MAX_DEPARTS } from '../trajets.js';
 
 const L = { t: { name: 'Toulouse (Haute-Garonne)', lat: 43.6045, lon: 1.444 }, l: { name: 'Lyon (Rhône)', lat: 45.7578, lon: 4.832 }, p: { name: 'Pau', lat: 43.2951, lon: -0.3708 }, n: { name: 'Nîmes', lat: 43.8367, lon: 4.3601 }, ici: { name: ICI, lat: 44, lon: 1 } };
 const va = l => l.map(t => `${nomCourt(t.from.name)}>${nomCourt(t.to.name)}`);
@@ -49,4 +49,10 @@ test('départs connus : sans doublon, vingt au plus, liste abîmée ignorée', (
   let l = []; for (let i = 0; i < 30; i++) l = noterDepartConnu(l, { lat: 44 + i, lon: 2 }, L.l);
   assert.equal(l.length, MAX_DEPARTS); assert.equal(l[0].lat, 73); assert.equal(noterDepartConnu(l, l[3], L.l).length, MAX_DEPARTS);
   assert.deepEqual(lireDeparts('x'), []); assert.deepEqual(lireDeparts([null, {}, { lat: null, lon: 1 }, { lat: 1, lon: 2 }]), [{ lat: 1, lon: 2 }]);
+});
+
+test('« Ma position » pas encore lue : toujours à relire, et un favori la garde (3.145.0)', () => {
+  assert.equal(ICI_A_LIRE.name, ICI); assert.equal(ICI_A_LIRE.t, 0);
+  const l = lireTrajets(JSON.parse(JSON.stringify(basculerFavori([], ICI_A_LIRE, L.l))));
+  assert.equal(l.length, 1); assert.equal(l[0].fav, true); assert.equal(cleTrajet(l[0]), cleTrajet({ from: L.ici, to: L.l }));   // le même trajet qu'une fois lue
 });

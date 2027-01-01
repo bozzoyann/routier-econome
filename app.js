@@ -19,7 +19,7 @@ import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, petitTrajet, lireEnseignes, lirePlaces, passagesAvec, autour, nbPleins, reserve, aCocher, PLEIN_MIN, PLEIN_MINS, resteA, dixieme, ouverture } from './stations.js';
 import { jauge, partage, poserJauge, cran5, clic, MOTS } from './jauge.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
-import { ICI, lireTrajets, noterTrajet, basculerFavori, trouver, aProposer, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
+import { ICI, ICI_A_LIRE, lireTrajets, noterTrajet, basculerFavori, trouver, aProposer, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
 import { ventPrevu, lireVent } from './meteo.js';
 import { garde, viderGarde, compterGarde } from './garde.js';
 import { COMPTEUR, adresseCompte, endroit, rapport } from './mesure.js';
@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.144.0';
+export const VERSION = '3.145.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -3153,13 +3153,25 @@ function autocompletion(id) {
     [...ul.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
     if (i >= 0) inp.setAttribute('aria-activedescendant', `${id}-o${i}`); else inp.removeAttribute('aria-activedescendant');
   };
-  const choisir = i => { const l = items[i]; if (!l) return; choix[id] = l; inp.value = l.name; fermer(); majTrajets(); prendreAvance(); };
+  // Le clavier couvrait les lieux proposés (3.145.0) : le champ monte s'il le faut ; le lieu choisi, la page revient où elle était.
+  let avantHausse = null;
+  const hausser = () => {
+    const v = window.visualViewport, y = Math.max(0, scrollY + inp.getBoundingClientRect().top - 34);   // 34 : son libellé
+    if (ul.hidden || !v || y <= scrollY || ul.getBoundingClientRect().bottom <= v.offsetTop + v.height) return;
+    avantHausse ??= scrollY; defilerDoux(behavior => scrollTo({ top: y, behavior }));
+  };
+  const choisir = i => {
+    const l = items[i]; if (!l) return;
+    choix[id] = l; inp.value = l.name; fermer(); majTrajets(); partirDavance();
+    if (avantHausse !== null) { const top = avantHausse; avantHausse = null; defilerDoux(behavior => scrollTo({ top, behavior })); }
+  };
   const montrer = l => {
     items = l;
     if (!l.length || document.activeElement !== inp) { fermer(); return; }
     ul.innerHTML = l.map((x, i) => `<li role="option" id="${id}-o${i}" aria-selected="false" data-i="${i}">${x.connu ? HORLOGE : ''}<span>${esc(x.name)}${x.detail ? `<small>${esc(x.detail)}</small>` : ''}</span></li>`).join('');
-    ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); sel = -1;
+    ul.hidden = false; inp.setAttribute('aria-expanded', 'true'); sel = -1; hausser();
   };
+  window.visualViewport?.addEventListener('resize', hausser);   // le clavier s'ouvre après la liste
   // Lieux déjà utilisés (3.67.0) : au toucher du champ, puis en tête des suggestions dès la première lettre, sans attendre le réseau.
   const connus = n => lieuxRecents(trajets, lieuSu(id) ? '' : inp.value, { sauf: [$('from').value, $('to').value], n }).map(l => ({ ...l, connu: true }));
   let entre = false;
@@ -3185,7 +3197,7 @@ function autocompletion(id) {
   // Choisie au relâchement (3.101.1) : fermée dès l'appui, la liste laissait la fin du geste au trajet récent caché dessous, et sa recherche partait.
   ul.addEventListener('mousedown', e => e.preventDefault());   // le champ garde le focus, sinon la liste se ferme avant le clic
   ul.addEventListener('click', e => { const li = e.target.closest('li'); if (li) choisir(+li.dataset.i); });
-  inp.addEventListener('blur', () => setTimeout(fermer, 150));
+  inp.addEventListener('blur', () => { avantHausse = null; setTimeout(fermer, 150); if (id === 'from' && !inp.value.trim()) departDici(); });
 }
 autocompletion('from'); autocompletion('to');
 
@@ -3234,6 +3246,24 @@ let departs = lireDeparts(store.get(DKEY));
 const ancrer = (a, b) => [a.name === ICI ? departConnu(departs, a, b) : a, b.name === ICI ? departConnu(departs, b, a) : b];
 function noterDeparts(a, b) {
   for (const [l, autre] of [[a, b], [b, a]]) if (l.name === ICI) store.set(DKEY, departs = noterDepartConnu(departs, l, autre));
+}
+
+/** Le départ d'office (3.145.0, demande de l'auteur) : « Ma position », à l'ouverture et quand le champ reste vide. Rien n'est lu ici :
+ *  la position l'est une fois l'arrivée choisie (`partirDavance`), ou à « Comparer ». Position refusée dans le navigateur : pas d'office. */
+let dOffice = !!navigator.geolocation;
+function departDici() {
+  if (!dOffice || onglet !== 'trajet' || $('to').value === ICI) return;
+  choix.from = ICI_A_LIRE; $('from').value = ICI; majTrajets();
+}
+/** Un lieu vient d'être choisi. Départ « Ma position » pas encore lu, accord déjà donné : on le lit, et les itinéraires partent d'avance. */
+async function partirDavance() {
+  const l = lieuSu('from');
+  if (l && lieuSu('to') && datee(l) && store.get('rr-place') && !$('go').disabled) {
+    const p = await localiser();
+    if (!p || lieuSu('from') !== l) return;
+    choix.from = p;
+  }
+  prendreAvance();
 }
 
 // Une longueur d'avance (3.67.0) : les deux lieux choisis, les premiers itinéraires partent sans attendre « Comparer », qui les trouve
@@ -3291,6 +3321,13 @@ $('toutsuppr').addEventListener('click', async () => {
 const lien = lireTrajet(location.search);
 const od = store.get('vpt-od');
 if (od) { $('from').value = od.from || ''; $('to').value = od.to || ''; choix = { from: od.cfrom || null, to: od.cto || null }; }
+{
+  const avant = { v: $('from').value, l: choix.from }; departDici();
+  navigator.permissions?.query({ name: 'geolocation' }).then(d => {
+    if (d.state !== 'denied') return;
+    dOffice = false; if (choix.from === ICI_A_LIRE) { $('from').value = avant.v; choix.from = avant.l; majTrajets(); }   // le dernier départ, comme avant
+  }).catch(() => { /* navigateur sans cette question */ });
+}
 $('f').addEventListener('submit', run);
 if (lien) {
   // Lien reçu : on remplit (avec les coordonnées du lien s'il en a : pas de recherche d'adresse) et on nettoie
@@ -3326,8 +3363,10 @@ addEventListener('appinstalled', () => { $('installer').hidden = true; });
 
 // Plaque départ / arrivée : le crayon rouvre la saisie ; « Calculer » ouvre l'assistant usure.
 // « Ma position » : le départ est l'endroit où tu es, comme dans Waze (rien n'est envoyé ailleurs qu'au calcul d'itinéraire).
-/** La position du téléphone, ou null avec un message. */
-function localiser() {
+/** La position du téléphone, ou null avec un message. Une seule lecture à la fois. */
+let positionEnCours = null;
+const localiser = () => positionEnCours ||= lirePosition().finally(() => { positionEnCours = null; });
+function lirePosition() {
   const st = $('st'), rate = t => { st.className = 'err'; st.textContent = t; return null; };
   if (!navigator.geolocation) return Promise.resolve(rate('Position indisponible sur cet appareil.'));
   st.className = ''; st.textContent = 'Localisation…';

@@ -13,6 +13,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### « Ma position » d'office : **3.145.0 (1er janvier 2027)**
+
+- **Critique de la page de départ** : un trajet connu part en un toucher ; un nouveau demandait d'abord de toucher la cible. Le départ de la dernière recherche revenait à l'ouverture, même loin de là.
+- **Changé** (`departDici`, `ICI_A_LIRE`) : le départ est « Ma position » à l'ouverture, et revient si l'on vide le champ. **Rien n'est lu à l'ouverture** : la position l'est une fois l'arrivée choisie si l'accord est déjà donné (`partirDavance`, les itinéraires partent d'avance), sinon à « Comparer ». Position refusée dans le navigateur : le dernier départ, comme avant. L'arrivée de la dernière recherche reste.
+- **Le champ monte** quand le clavier couvre les lieux proposés (`hausser`, d'après `visualViewport`), et la page revient à sa place une fois le lieu choisi : quatre lieux connus sur cinq au moins se voient, contre un ou deux. Clavier simulé : à revoir sur un vrai téléphone.
+- **Écarté par l'auteur** : fermer le clavier tout seul, remonter le garage au-dessus des astuces.
+- **Piège** : deux noms de fonctions existaient déjà (`avancer`, `lecture`) ; `node --check` le dit en une seconde.
+
 ### En route, la feuille se lit d'un coup d'œil : **3.144.0 (1er janvier 2027)**
 
 - **Critique de la feuille demandée par l'auteur**, qui s'en sert surtout en roulant, en passant de Maps à l'appli. Dix trajets simulés, neuf positions, trois écrans : la prochaine étape était à l'écran, mais en texte de 16 px (1,7 mm de haut sur un pliant ouvert ; 24 px au moins conseillés en voiture, 32 pour l'essentiel) ; les km étaient ceux de l'étape entière (80 dits, 34 restants, en médiane) ; le point posé à 45 % de la hauteur, presque la moitié de ce qui se voyait était déjà passé.

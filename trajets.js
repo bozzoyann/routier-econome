@@ -3,6 +3,8 @@
 import { dkm } from './mixtes.js';
 
 export const ICI = 'Ma position', MAX_TRAJETS = 30;
+/** « Ma position » avant toute lecture (3.145.0) : `t: 0`, donc relue avant de servir ; les coordonnées, jamais utilisées, gardent le trajet valable. */
+export const ICI_A_LIRE = Object.freeze({ name: ICI, lat: 0, lon: 0, t: 0 });
 const lieu = l => ({ name: l.name, lat: +(+l.lat).toFixed(5), lon: +(+l.lon).toFixed(5) });
 const cleLieu = l => (l.name === ICI ? 'ici' : `${(+l.lat).toFixed(3)},${(+l.lon).toFixed(3)}`);   // à 100 m près
 export const cleTrajet = t => `${cleLieu(t.from)}>${cleLieu(t.to)}`;

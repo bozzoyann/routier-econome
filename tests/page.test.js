@@ -49,3 +49,8 @@ test('en route, la prochaine étape se lit d\'un coup d\'œil : 24 px au moins, 
   assert.ok(px('t-xl') >= 24); assert.ok(px('t-route') >= 32);
   assert.match(styles, /\.proch-h b\{[^}]*var\(--t-route\)/); for (const s of ['.proch-q .c', '.proch-q .fr-pan', '.proch-q .fr-so', '.prochaine']) assert.ok(new RegExp(`${s.replace(/\./g, '\\.')}\\{[^}]*font-size:var\\(--t-xl\\)`).test(styles), s);
 });
+
+test('la saisie garde l\'ordre de l\'auteur : trajet, astuces, garage (3.145.0)', () => {
+  const o = ['class="od"', 'id="astuces"', 'id="garage"', 'id="go"'].map(x => page.indexOf(x));
+  assert.ok(o.every(i => i > 0)); assert.deepEqual(o, [...o].sort((a, b) => a - b));
+});

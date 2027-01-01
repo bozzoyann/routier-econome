@@ -19,6 +19,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Pressé prend le plus rentable**, la bonne affaire évidente ; Équilibré, Économe et Max disent jusqu'où gratter (24 décembre 2026). Équilibré tombe au même endroit qu'Économe, ou à moins de 2 € : il prend le meilleur palier entre Pressé et lui (25 décembre 2026).
 - **Une très bonne affaire vaut un dépassement** : Pressé et Équilibré vont jusqu'à une fois et demie leur limite, à 1 € la minute au moins. Économe et le quotidien gardent la leur (24 décembre 2026).
 - **Lire le trajet avant de partir** : la feuille de route à côté de Maps, avec la vraie couleur des panneaux (24 décembre 2026). **Un point = quelque chose à faire, à cette heure ; le trait = la route où l'on roule**, dans sa couleur, avec ses km et son péage à gauche. Chaque changement de direction a son point ; des départementales qui se suivent vers la même ville n'en font qu'un (29 décembre 2026) ; pas de lignes serrées (27 décembre 2026).
+- **L'ordre de la saisie : trajet, astuces, garage.** Garage vide : il passe tout en haut (redit le 1er janvier 2027).
+- **Le départ est « Ma position » d'office**, toujours (1er janvier 2027).
 - **Un toucher pour un trajet connu** : favoris et récents à l'accueil (demande de l'auteur, 25 décembre 2026).
 - **Rien de personnel ne quitte le navigateur** : véhicules et favoris y restent (25 décembre 2026).
 - **Mesurer l'usage, sans suivre personne** : un compteur anonyme et « Signaler un problème » (choix de l'auteur, 25 décembre 2026). Jamais un lieu ni un trajet ; allumé d'office, toujours refusable, et muet si le navigateur refuse le suivi. Un bloqueur n'est pas contourné.
@@ -70,6 +72,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Idée | Raison |
 |---|---|
+| Garage au-dessus des astuces, pour voir le véhicule écran plié | Ordre déjà tranché : trajet, astuces, garage (1er janvier 2027) |
+| Fermer le clavier tout seul une fois l'arrivée choisie | L'auteur préfère le fermer lui-même, puis toucher « Comparer » (1er janvier 2027) |
 | Guidage dans l'appli, mode route (carte qui suit, flèches, sons) | « On ne refait pas un GPS » (28 décembre 2026, redit le 1er janvier 2027 en acceptant la prochaine étape en grand, 3.144.0) : Maps guide, l'appli montre la position sur la carte et la feuille de route (3.111.0) |
 | Le plus régulier (quotidien) : même arrivée du lundi au vendredi | Quatre trajets, trafic habituel de TomTom : la route la plus rapide en moyenne est aussi la meilleure le pire jour, partout. Aucun conseil ne changerait. Écart entre jours : moins d'une minute à la campagne, jusqu'à 9 min à l'entrée d'une grande ville (26 décembre 2026) |
 | Plus de routes cherchées sur un trajet quotidien (passages de côté) | Neuf trajets, six requêtes chacun, 42 routes nouvelles : un seul gain, 1,40 €/mois. Les réglages de l'appli trouvent déjà le moins cher (26 décembre 2026) |
