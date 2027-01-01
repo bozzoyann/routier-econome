@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { placerPrix } from '../etiquettes.js';
+import { placerPrix, compteTxt, legendeNuage } from '../etiquettes.js';
 
 const cadre = [0, 0, 340, 150];
 const touche = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -53,4 +53,12 @@ test('placerPrix : un prix reste plus près de son point que de tout autre', () 
   const loin = (p, q) => Math.hypot(q.x - Math.max(p.x, Math.min(q.x, p.x + 40)), q.y - Math.max(p.y, Math.min(q.y, p.y + 15))) - q.r;
   assert.ok(poses.filter(Boolean).length >= 4);
   poses.forEach((p, i) => { if (p) for (const q of pts) assert.ok(loin(p, q) >= loin(p, pts[i]) - 0.51); });
+});
+
+test('compteTxt et legendeNuage : la somme de la légende fait le titre (3.143.0)', () => {
+  assert.equal(compteTxt(0), ''); assert.equal(compteTxt(1), '1 trajet comparé'); assert.equal(compteTxt(2153).replace(/\s/g, ' '), '2 153 trajets comparés');
+  const l = (...x) => legendeNuage(...x).map(([c, t]) => `${c} ${t.replace(/\s/g, ' ')}`);
+  assert.deepEqual(l(8, 5, 602), ['marche 8 rentables', 'var 5 petits gains', 'gris 589 écartés']);
+  assert.deepEqual(l(1, 1, 43), ['marche Le plus rapide', 'var 1 petit gain', 'gris 41 écartés'], 'rien de rentable : le seul point plein est le plus rapide');
+  assert.deepEqual(l(2, 0, 3), ['marche 2 rentables', 'gris 1 écarté']); assert.deepEqual(l(2, 1, 2), ['marche 2 rentables', 'var 1 petit gain'], 'jumeaux à 110 comptés une fois : jamais « −1 écarté »');
 });

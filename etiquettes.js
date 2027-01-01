@@ -48,3 +48,12 @@ export function placerPrix(items, { points = [], traits = [], fins = [], cadre, 
     return { x: best[0][0], y: best[0][1], ancre: best[1] };
   });
 }
+
+const nb = n => n.toLocaleString('fr-FR'), s = n => (n > 1 ? 's' : '');
+/** « 602 trajets comparés » : le même nombre en titre du graphique, dans l'avancement et en bas de la liste (3.143.0). Vide tant qu'il n'y en a pas. */
+export const compteTxt = n => (n ? `${nb(n)} trajet${s(n)} comparé${s(n)}` : '');
+/** La légende chiffrée du graphique : [[point, texte]]. `rentables` compte le plus rapide : seul, il se nomme. Les écartés sont le reste, pour que la somme tombe juste. */
+export function legendeNuage(rentables, petits, n) {
+  const reste = n - rentables - petits;
+  return [['marche', rentables > 1 ? `${rentables} rentables` : 'Le plus rapide'], ...(petits ? [['var', `${petits} petit${s(petits)} gain${s(petits)}`]] : []), ...(reste > 0 ? [['gris', `${nb(reste)} écarté${s(reste)}`]] : [])];
+}

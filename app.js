@@ -6,7 +6,7 @@ import { lireAires, attenteDe } from './aires.js';
 import { lireAutoroutes, attributs } from './autoroutes.js';
 import { villesProches, villesDistinctives, routesDistinctives, nomsTrajets } from './villes.js';
 import { VILLES } from './villes-data.js';
-import { placerPrix } from './etiquettes.js';
+import { placerPrix, compteTxt, legendeNuage } from './etiquettes.js';
 import { table, repeindre, composantes } from './fond.js';
 import { villesCarte, feuilleRoute, poserArrets, memeCap, villesEtape, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
 import { cleMorceau } from './explore.js';
@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.142.1';
+export const VERSION = '3.143.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -73,7 +73,6 @@ const trouves = () => (moteur ? moteur.trouves : []);   // tous les trajets calc
 let expl = { etat: 'aucun' };     // exploration approfondie : aucun, pret, encours, fini
 let rech = { etat: 'aucune' };    // recherche normale : aucune, encours (fait, total), fini (echecs)
 let vent = null, ventN = 0;      // vent prévu (meteo.js) : prévision de la recherche en cours ({json, t0}), et son numéro
-let derniersNeufs = 0;            // trajets de l'exploration dans l'escalier, au dernier affichage
 let defileAppli = 0;              // fin d'un défilement lancé par l'appli (defilerDoux) : la liste n'est pas recalée pendant
 let limite = LIMITE_DEF;   // temps en plus accepté (minutes), Infinity : peu importe
 let grandAngle = false;    // pastille contenant Max touchée : tous les trajets sur le graphique
@@ -663,7 +662,7 @@ function render(dessin = true) {
   if (dessin) {
     const a = rows[k.rapide], f = brutMin(a.r) / (a.r.min0 ?? brutMin(a.r)), vus = new Set([...k.escalier, ...k.variantes, ...k.masques].map(j => rows[j].r));
     k.gris = trouves().filter(r => !vus.has(r) && !(sansBac && r.bacKm)).map(r => {
-      const x = lignes.get(r); return { m: (x ? r.min : (r.min0 ?? brutMin(r)) * f + (r.brut.pause || 0)) - a.r.min, e: x ? x.c.eur : r.brut.eur };
+      const x = lignes.get(r); return { m: (x ? r.min : (r.min0 ?? brutMin(r)) * f + (r.brut.pause || 0)) - a.r.min, e: x ? x.c.eur : r.brut.eur, r };
     });
   }
   dernierClassement = { rows, k };
@@ -801,7 +800,6 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   // Synthèse : en tête du panneau, le trajet choisi.
   // Les trouvailles de l'exploration se comptent sur l'escalier sans limite de temps (pluie de billets retirée en 2.10.0) ;
   // annoncées seulement dans l'avancement (« · 2 nouveaux ») : la ligne « Nouveau » de la synthèse est retirée en 3.2.1.
-  derniersNeufs = k.marchesMax.filter(j => rows[j].r.explore).length;
   let synth = '';
   const pb = parts(best.c, cents), eco = ecartE(rapide.c.eur, best.c.eur);
   // Une seule ligne sous le nom : prix, durée, heure du trafic (3.39.1). L'écart est déjà dans la pastille : il ne s'écrit que
@@ -953,6 +951,8 @@ function depenses(c, ref, remb, motP = 'Péage') {
 // « Détour acceptable »). Dessiné à la taille de sa place (texte à taille fixe), redessiné au redimensionnement.
 let nuageArgs = null;
 let dejaVus = new Set();   // points déjà dessinés : les nouvelles pistes apparaissent une à une pendant la recherche
+let grisVus = new Map();   // trajet → heure de son premier point gris : en bleu la première seconde (3.143.0, l'auteur : rendre visible le travail de l'appli)
+const NEUVE_MS = 1200;
 /** `n` : le seuil ; `reco` : identifiant du recommandé ; `zone` : la pastille choisie, -1 pour un trajet choisi à la main. */
 function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limiteAuto ? cranVu() : -1 } = {}) {
   const G = 38, HT = 16, B = 26;   // marges (gauche, haut, bas)
@@ -1007,7 +1007,7 @@ function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limit
     if (m > xmax || x.c.eur > ymax || x.c.eur < ymin) return '';
     const cx = X(m).toFixed(1), cy = Y(x.c.eur).toFixed(1), titre = `<title>${esc(`${nom(x)} · ${prixE(x.c.eur)} · ${fmtT(x.r.min)}`)}</title>`;
     const neuf = !dejaVus.has(x.id) ? ` n-neuf" style="animation-delay:${j * 37 % 400}ms` : '';
-    dejaVus.add(x.id);
+    dejaVus.add(x.id); if (!grisVus.has(x.r)) grisVus.set(x.r, -NEUVE_MS);
     return cls === 'n-ecarte' ? `<circle class="${cls}${neuf}" cx="${cx}" cy="${cy}" r="${r}">${titre}</circle>`
       : `<g class="n-pt" data-n="${x.id}" role="button" tabindex="0" aria-pressed="${x === choix}" aria-label="${esc(`${nom(x)} · ${prixE(x.c.eur)} · ${fmtT(x.r.min)}`)}">${titre}<circle class="n-cible" cx="${cx}" cy="${cy}" r="12"/><circle class="${cls}${neuf}" cx="${cx}" cy="${cy}" r="${r}"/></g>`;
   };
@@ -1015,7 +1015,9 @@ function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limit
   svg += `<circle class="n-onde" cx="${X(rows[k.choix].r.min - t0).toFixed(1)}" cy="${Y(rows[k.choix].c.eur).toFixed(1)}" r="8"/>`;   // tant que ça cherche
   // Un seul tracé pour tous (des traits de longueur nulle, à bouts ronds) : 700 pistes ne pèsent rien.
   const Xg = m => (m <= xmax ? X(m) : W - D + 6 + (m - xmax) / (loin - xmax) * bande), Yg = e => (e <= ymax ? Math.min(Y(e), H - B - 4) : HT - (e - ymax) / (cher - ymax) * (HT - 4));
-  if (gris.length) svg += `<path class="n-gris" d="${gris.map(g => `M${Xg(g.m).toFixed(1)} ${Yg(g.e).toFixed(1)}h0`).join('')}"/>`;
+  const trait = l => l.map(g => `M${Xg(g.m).toFixed(1)} ${Yg(g.e).toFixed(1)}h0`).join(''), t = performance.now(), lots = new Map();   // un lot par affichage : son âge cale l'animation, reprise à chaque dessin
+  for (const g of gris) { const t0 = grisVus.get(g.r) ?? t; grisVus.set(g.r, t0); if (t - t0 < NEUVE_MS) lots.set(t0, [...(lots.get(t0) || []), g]); }
+  if (gris.length) svg += `<path class="n-gris" d="${trait(gris)}"/>${[...lots].map(([t0, l]) => `<path class="n-gris n-neuves" style="animation-delay:${Math.round(t0 - t)}ms" d="${trait(l)}"/>`).join('')}`;
   svg += k.masques.map(j => point(j, 'n-ecarte', 2.5)).join('') + noms;
   svg += k.variantes.filter(j => !choisi(j)).map(j => point(j, 'n-var', 4.5)).join('');
   svg += k.escalier.filter(j => !choisi(j)).map(j => point(j, 'n-marche', 5.5)).join('');
@@ -1036,8 +1038,14 @@ function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limit
   const q = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Trajets selon le temps en plus et le prix : ${q(k.escalier.length, 'trajet rentable', 'trajets rentables')}, ${q(k.variantes.length, 'autre trajet', 'autres trajets')}, ${q(k.masques.length + gris.length, 'écarté', 'écartés')}">${svg}</svg>`;
 }
+/** Le nombre de trajets comparés, en titre du graphique : il monte pendant la recherche (3.143.0). */
+function titrerNuage() {
+  const mot = compteTxt(trouves().length); if (!mot) return;
+  for (const e of [$('v-ouvrir').querySelector('span'), document.querySelector('.n-tit')]) if (e && e.textContent !== mot) e.textContent = mot;
+  $('v-ouvrir').setAttribute('aria-label', `Graphique : ${mot}`);
+}
 function nuage(rows, k, nom) {
-  nuageArgs = [rows, k, nom];
+  nuageArgs = [rows, k, nom]; titrerNuage();
   const large = ecranLarge(), v = $('vignette'), cible = large ? $('v-graph') : $('nuage'), autre = large ? $('nuage') : $('v-graph');
   if (autre) autre.innerHTML = '';   // un seul graphique à la fois (points touchables)
   v.hidden = !large;
@@ -1050,8 +1058,8 @@ function nuage(rows, k, nom) {
   // Agrandi, il prend toute la largeur à droite du panneau ; en hauteur, il laisse 230 px à la carte, recadrée au-dessus.
   const H = Math.round(large ? vignetteGrande ? Math.max(210, Math.min(W * 0.75, innerHeight - 350)) : Math.min(Math.max(W * 0.56, 160), 210)
     : Math.max(240, Math.min(W * 1.1, innerHeight * 0.6 - 140)));   // téléphone : toujours grand, il tient sous la carte (3.44.0)
-  cible.innerHTML = svgNuage(rows, k, nom, W, H)
-    + `<ul class="n-leg"><li><i class="n-l-marche"></i>Trajets rentables</li>${k.variantes.length ? '<li><i class="n-l-var"></i>Petits gains</li>' : ''}${k.masques.length || k.gris?.length ? '<li><i class="n-l-gris"></i>Écartés</li>' : ''}<li>Toucher pour choisir</li></ul>`;
+  cible.innerHTML = (large ? '' : `<figcaption class="n-tit">${compteTxt(trouves().length)}</figcaption>`) + svgNuage(rows, k, nom, W, H)
+    + `<ul class="n-leg">${legendeNuage(k.escalier.length, k.variantes.length, trouves().length).map(([c, mot]) => `<li><i class="n-l-${c}"></i>${mot}</li>`).join('')}</ul>`;
 }
 // « Méthode de calcul » (3.106.0, idée de l'auteur) : un terrain de jeu. Le résultat et le graphique en haut, les réglages dessous, sur la
 // dernière recherche ; sans recherche, un exemple.
@@ -1813,15 +1821,12 @@ function poserBarre(el, a) {
   b.setAttribute('aria-valuenow', a.pc); b.style.setProperty('--p', a.pc / 100); b.classList.toggle('arrive', !!a.fin);
 }
 let compte = 0;   // nombre de trajets comparés, repris dans la ligne d'avancement
-// Étapes de la recherche, toutes montrées dès le clic sur « Comparer » ; chacune s'efface une fois faite (3.0.0, demande
-// de l'auteur : voir d'emblée tout ce qui reste à faire). L'étape en cours porte son compte (« Itinéraires 2/6 ») ; la
-// barre, elle, suit l'étape en cours (recherche, puis exploration, puis trafic).
+// Au-dessus de la barre : le nombre de trajets comparés, le même qu'en titre du graphique, puis l'étape en cours et son compte (« Itinéraires 2/6 »)
+// (3.143.0, choix de l'auteur ; depuis la 3.0.0, toutes les étapes à venir, sur deux lignes une fois plié). La barre suit l'étape en cours.
 const PHASES = { iti: 'Itinéraires', comb: 'Combinaisons', etap: 'Étapes', colle: 'Recollage', peage: 'Péages exacts', expl: 'Exploration', coupe: 'Sorties-rentrées', trafic: 'Trafic' };
-const FONDU_MS = 600;   // une étape faite s'efface en fondu
-let phasesVues = [], fondus = new Map();   // étapes du dernier affichage ; étapes faites → heure de fin
 let course = null;      // du premier au dernier temps d'une recherche : { temps, pc, fin }
 const ARRIVEE_MS = 1600;   // la voiture au drapeau, avant que la barre s'efface
-function blocAvancement(nouveaux = derniersNeufs) {
+function blocAvancement() {
   const cpt = {};
   let pc = null;
   if (rech.etat === 'encours') {
@@ -1829,29 +1834,14 @@ function blocAvancement(nouveaux = derniersNeufs) {
     cpt[rech.cle] = rech.compte || '';
   } else if (expl.etat === 'encours') {
     pc = ['expl', expl.fait / Math.max(1, expl.total)];
-    // Court : « Exploration · 12 testés · 2 nouveaux ». Pas de « 0 testé » : le compteur ne compte que les trajets
-    // terminés (il peut rester à zéro un moment) ; le pourcentage montre déjà que ça avance.
-    const n = expl.testes;
-    if (expl.cle === 'coupe') cpt.coupe = expl.compte || '';
-    else cpt.expl = `${n ? ` · ${n} testé${pluriel(n)}` : ''}${nouveaux ? ` · ${nouveaux} nouveau${pluriel(nouveaux, 'x')}` : ''}`;
+    if (expl.cle === 'coupe') cpt.coupe = expl.compte || ''; else cpt.expl = '';
   }
   if (tt.encours && tt.total) {
     cpt.trafic = `${Math.min(tt.fait + 1, tt.total)}/${tt.total}`;
     pc ??= ['tt', tt.fait / tt.total];
   }
   // « pret » : la recherche vient de finir, l'exploration part dans la foulée (sans elle, l'étape passe à « fini »).
-  const occupee = rech.etat === 'encours' || expl.etat === 'encours' || expl.etat === 'pret';
-  const liste = [
-    // Une étape hors de la liste du départ (option cochée pendant la recherche) se montre seule, sans ramener les faites.
-    ...(rech.etat === 'encours' ? (i => i < 0 ? [rech.cle] : rech.phases.slice(i))(rech.phases.indexOf(rech.cle)) : []),
-    ...(occupee && expl.cle !== 'coupe' ? ['expl'] : []),
-    ...(occupee && $('coupe').checked && !court ? ['coupe'] : []),
-    ...(cleTT && !tt.arret && (occupee || tt.encours) ? ['trafic'] : []),
-  ];
-  const t = performance.now();
-  for (const k of phasesVues) if (!liste.includes(k)) { fondus.set(k, t); setTimeout(majAvancement, FONDU_MS + 50); }
-  for (const [k, t0] of fondus) if (t - t0 > FONDU_MS || liste.includes(k)) fondus.delete(k);
-  phasesVues = liste;
+  const occupee = rech.etat === 'encours' || expl.etat === 'encours' || expl.etat === 'pret', t = performance.now();
   if (pc === null && !enCours()) {
     // Fini : la voiture arrive au drapeau, puis la barre s'efface. Arrêtée à la main, elle s'efface tout de suite.
     if (!course || rech.etat === 'aucune' || rech.arretee || expl.stop || tt.arret === 'stop') { course = null; return null; }
@@ -1861,9 +1851,8 @@ function blocAvancement(nouveaux = derniersNeufs) {
   }
   if (!course || course.fin) course = { pc: 0, temps: [...(rech.etat === 'encours' ? ['rech'] : []), ...(occupee ? ['expl'] : []), ...(cleTT && !tt.arret || tt.encours ? ['tt'] : [])] };
   if (pc) course.pc = Math.min(99, avancement(course.temps, ...pc, course.pc));
-  const txt = Object.keys(PHASES).filter(k => liste.includes(k) || fondus.has(k)).map(k => fondus.has(k)
-    ? `<span class="ph fait" style="animation-delay:${Math.round(fondus.get(k) - t)}ms">${PHASES[k]}</span>`
-    : `<span class="ph${k in cpt ? ' en' : ''}">${PHASES[k]}${cpt[k] ? ` ${cpt[k].trim()}` : ''}</span>`).join('');
+  const n = compteTxt(trouves().length);
+  const txt = (n && `<span class="ph en">${n}</span>`) + Object.keys(PHASES).filter(k => k in cpt).map(k => `<span class="ph">${PHASES[k]}${cpt[k] && ` ${cpt[k]}`}</span>`).join('');
   return { pc: course.pc, txt };
 }
 // Bilan, en bas de la liste : une ligne courte (décision du 9 décembre 2026), « 324 trajets comparés »,
@@ -1874,7 +1863,7 @@ const RAPPEL = '<span class="rappel"><b>Pour consommer moins</b> : lever le pied
 function blocBilan() {
   let h = '';
   if (rech.etat === 'fini' && expl.etat !== 'encours') {
-    const bouts = [`${compte} trajets comparés`];
+    const bouts = [compteTxt(compte)];
     const nTT = routes.filter(r => r.trafic).length;
     if (nTT) bouts.push("trafic pris en compte");   // « N avec trafic » se lisait « N embouteillés » (2.0.1) ; une ligne dès 412 px
     if (tt.arret && !(tt.arret === 'stop' && (rech.arretee || !cleTT))) bouts.push({ quota: 'quota TomTom atteint', cle: 'clé TomTom refusée', reseau: 'trafic indisponible', stop: 'trafic arrêté' }[tt.arret]);
@@ -1923,7 +1912,7 @@ function avancer() { avancer.t ||= setTimeout(() => majAvancement(), 100); }
 function majAvancement(seul = true) {   // `seul` : hors d'un affichage complet, qui tient déjà la place de ce qu'on lit
   clearTimeout(avancer.t); avancer.t = 0;
   const lu = seul ? reperesLecture() : [], a = blocAvancement();
-  poserBarre($('avancement'), a);
+  poserBarre($('avancement'), a); titrerNuage();
   // Résultat provisoire : prix, bouton, graphique et carte bougent tant que ça cherche (styles.css, body.cherche).
   document.body.classList.toggle('cherche', enCours());
   const p = $('crans'); if (p && p.dataset.etat !== etatResultat()) renderBientot();   // les montants arrivent, puis les pastilles pareilles se rejoignent
@@ -1987,10 +1976,9 @@ async function explorer() {
   const moi = expl = { etat: 'encours', cle: 'expl', fait: 0, total: moteur.cout(morceaux), stop: false }, m = moteur;
   const enCours = () => expl === moi && !moi.stop;
   render();
-  const t0 = m.testes; let vus = m.maj;
+  let vus = m.maj;
   for await (const x of m.exploration()) {
     if (!enCours()) break;
-    moi.testes = m.testes - t0;
     if (m.maj > vus) { vus = m.maj; renderBientot(true); }
     if (x.fini) break;
     await prixSur(enCours, 'crans');
@@ -2229,7 +2217,7 @@ async function run(e) {
     if (suite.etat === 'fini') { oublierLance(); majReprise(); }
     if (suite.etat === 'route') { a = suite.a; cran = lancee.cran; }
     demanderVent(a, b);
-    limiteAuto = !limiteLien; limiteLien = false; maintenant = suite.etat === 'route'; choixMain = -1; dejaVus = new Set(); sansBac = false;
+    limiteAuto = !limiteLien; limiteLien = false; maintenant = suite.etat === 'route'; choixMain = -1; dejaVus = new Set(); grisVus = new Map(); sansBac = false;
     compter('recherche'); demanderCarte();
     lieux = ends = { a, b }; grandAngle = false; routes = []; seq = 0; segs = new Map(); detours = new Map(); morceaux = avances; avances = new Map(); tt = nouveauTT(); dernierClassement = null; if (cleTT) etatCle(); vignetteOuverte = true; cartePleine(false);
     if (expl.etat === 'encours') expl.stop = true;   // une nouvelle recherche arrête l'exploration en cours
@@ -2237,7 +2225,7 @@ async function run(e) {
     expl = { etat: 'aucun' }; course = null;   // la barre repart de zéro
     pleinOuvert = sansStation = false; pleinPris = null; niveau = null;
     const moi = rech = { etat: 'encours', fait: 0, total: 20,   // total affiné en route
-      phases: ['iti', 'comb', 'etap', 'colle'], cle: 'iti', compte: '' };
+      cle: 'iti', compte: '' };
     // Un morceau de trajet : compté dans la barre s'il part vraiment au serveur ; plus rien ne part après « Arrêter ».
     const demander = async (...args) => {
       if (morceaux.has(cleMorceau(...args))) return morceau(...args);
