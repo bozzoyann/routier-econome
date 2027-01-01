@@ -19,7 +19,7 @@ import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, petitTrajet, lireEnseignes, lirePlaces, passagesAvec, autour, nbPleins, reserve, aCocher, PLEIN_MIN, PLEIN_MINS, resteA, dixieme, ouverture } from './stations.js';
 import { jauge, partage, poserJauge, cran5, clic, MOTS } from './jauge.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
-import { ICI, ICI_A_LIRE, lireTrajets, noterTrajet, basculerFavori, trouver, aProposer, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
+import { ICI, ICI_A_LIRE, lireTrajets, noterTrajet, historique, nommerPosition, lireFavoris, rangFavori, basculerFavori, renommerFavori, nomAffiche, MAX_NOM, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
 import { ventPrevu, lireVent } from './meteo.js';
 import { garde, viderGarde, compterGarde } from './garde.js';
 import { COMPTEUR, adresseCompte, endroit, rapport } from './mesure.js';
@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.147.0';
+export const VERSION = '3.148.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2286,7 +2286,7 @@ async function run(e) {
     majPrixDuJour(a);   // en parallèle des itinéraires
     choix = { from: a, to: b };
     store.set('vpt-od', { from: $('from').value, to: $('to').value, cfrom: a, cto: b });
-    garderTrajets(noterTrajet(trajets, a, b));
+    garderTrajets(noterTrajet(trajets, a, b)); nommerPositions();
     poserQuand(dkm([a.lat, a.lon], [b.lat, b.lon])); parti = Date.now();   // un kilomètre à vol d'oiseau, une minute
     // En route sur le trajet lancé dans Maps (3.109.0) : ce qu'il en reste entre dans la comparaison, et la recherche part de la bonne chaussée.
     lancee = lance.lire(store.get(LKEY)); lanceR = null; enRoute = revenu = false; autreMieux = null;
@@ -3183,9 +3183,9 @@ $('list').addEventListener('click', e => { const id = e.target.closest('a.maps')
 $('list').addEventListener('click', e => { if (e.target.closest('#garder-l')) garderLance(); });
 
 // ---------- Suggestions d'adresses ----------
-const TKEY = 'rr-trajets', trace = d => `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const HORLOGE = trace('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), ETOILE = trace('<path fill="currentColor" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>');
-let trajets = lireTrajets(store.get(TKEY));
+const TKEY = 'rr-trajets', FKEY = 'rr-favoris', trace = d => `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const HORLOGE = trace('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), ETOILE = trace('<path fill="currentColor" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>'), COCHE = trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), STYLO = trace('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>');
+let trajets = lireTrajets(store.get(TKEY)), favoris = lireFavoris(store.get(FKEY), trajets), renomme = -1;   // `renomme` : le favori dont on change le nom
 function autocompletion(id) {
   const inp = $(id), ul = $(id + '-l');
   let items = [], sel = -1, timer = 0, ctrl = null;
@@ -3243,18 +3243,38 @@ function autocompletion(id) {
 }
 autocompletion('from'); autocompletion('to');
 
-// ---------- Trajets favoris et récents (3.67.0) : un toucher remplit les deux champs ----------
+// ---------- Favoris et historique (3.67.0, 3.148.0) : un toucher remplit les champs ----------
 function garderTrajets(l) { trajets = l; store.set(TKEY, l); majTrajets(); }
-/** L'étoile du trajet saisi, et les tuiles des autres ; `touchee` : celle qui vient de remplir les champs reste là, cerclée. */
-function majTrajets(touchee) {
-  const from = lieuSu('from'), to = lieuSu('to'), ici = from && to ? { from, to } : null, l = aProposer(trajets, ici);
-  $('fav').hidden = !ici;
-  $('fav').setAttribute('aria-pressed', String(!!ici && !!trouver(trajets, from, to)?.fav));
-  if (touchee) { for (const b of $('trajets').children) b.setAttribute('aria-pressed', b === touchee); return; }
-  $('trajets').hidden = !l.length;
-  refaire($('trajets'), l.map(t => `<button type="button" class="tuile-t" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="${esc(`De ${t.from.name} à ${t.to.name}`)}">${t.fav ? ETOILE : HORLOGE}<span><small>${esc(nomCourt(t.from.name))}</small><b>${esc(nomCourt(t.to.name))}</b></span></button>`).join(''));
+function garderFavoris(l) { favoris = l; store.set(FKEY, l); majTrajets(); }
+/** L'historique dit d'où l'on avait cherché : la position prend le nom de sa ville (les bourgs, chargés à la demande). */
+async function nommerPositions() {
+  const bourgs = await charger('bourgs-data.js').then(m => m.BOURGS).catch(() => []), villes = [...VILLES, ...bourgs];
+  if (!trajets.some(t => t.from.name === ICI || t.to.name === ICI)) return;
+  garderTrajets(trajets.map(t => ({ ...t, from: nommerPosition(t.from, villes), to: nommerPosition(t.to, villes) })));
 }
-$('fav').addEventListener('click', () => { const a = lieuSu('from'), b = lieuSu('to'); if (a && b) garderTrajets(basculerFavori(trajets, a, b)); });
+/** L'étoile de l'arrivée saisie et les deux lignes de pastilles ; `touchee` : celle qui vient de remplir les champs reste là, cerclée. */
+function majTrajets(touchee) {
+  const from = lieuSu('from'), to = lieuSu('to'), i = to ? rangFavori(favoris, to) : -1, l = historique(trajets, from && to ? { from, to } : null), n = x => esc(nomAffiche(favoris, x));
+  if (i !== renomme) renomme = -1;
+  $('fav').hidden = !to || to.name === ICI; $('fav').setAttribute('aria-pressed', String(i >= 0));
+  refaire($('favoris'), favoris.map((f, k) => (k === renomme
+    ? `<span class="puce on">${ETOILE}<input id="renom" maxlength="${MAX_NOM}" value="${n(f)}" aria-label="Nom du favori" enterkeyhint="done" autocomplete="off"><button type="button" class="stylo" aria-label="Garder ce nom">${COCHE}</button></span>`
+    : `<span class="puce${k === i ? ' on' : ''}"><button type="button" data-f="${k}" aria-pressed="${k === i}" aria-label="Aller à ${n(f)}">${ETOILE}<b>${n(f)}</b></button>${k === i ? `<button type="button" class="stylo" data-renom="${k}" aria-label="Renommer ${n(f)}">${STYLO}</button>` : ''}</span>`)).join(''));
+  if (touchee) for (const b of $('histo').children) { b.classList.toggle('on', b === touchee); b.firstChild.setAttribute('aria-pressed', b === touchee); }
+  else refaire($('histo'), l.map(t => `<span class="puce h"><button type="button" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="De ${n(t.from)} à ${n(t.to)}">${HORLOGE}<i>${n(t.from)}</i> → <b>${n(t.to)}</b></button></span>`).join(''));
+  $('trajets').hidden = !favoris.length && !$('histo').children.length;
+}
+$('fav').addEventListener('click', () => {
+  const l = lieuSu('to'); if (!l) return;
+  const n = favoris.length; garderFavoris(basculerFavori(favoris, l));
+  if (favoris.length > n) $('favoris').scrollLeft = $('favoris').scrollWidth;   // le nouveau se voit, avec son crayon
+});
+function garderNom(nom) { if (renomme < 0) return; const i = renomme; renomme = -1; garderFavoris(nom === null ? favoris : renommerFavori(favoris, i, nom)); }
+$('favoris').addEventListener('focusout', e => { if (e.target.id === 'renom') garderNom(e.target.value); });
+$('favoris').addEventListener('keydown', e => {
+  if (e.target.id !== 'renom' || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+  e.preventDefault(); e.stopPropagation(); garderNom(e.key === 'Enter' ? e.target.value : null);
+});
 /** Le nom touché glisse jusqu'à son champ, qui s'allume en le recevant (3.147.0, demande de l'auteur : on voit que c'est pris). */
 const ENVOL_MS = 420;
 function envoler(source, id, nom) {
@@ -3268,12 +3288,14 @@ function envoler(source, id, nom) {
   inp.animate([{ color: 'transparent' }, { color: 'transparent' }], { duration: ENVOL_MS });
   inp.animate([{ backgroundColor: c('--bleu-pale'), borderColor: c('--bleu-txt') }, {}], { delay: ENVOL_MS, duration: 800, easing: 'ease-out' });
 }
-// Un trajet connu remplit les deux champs ; la recherche attend « Comparer » : l'heure, les astuces et le véhicule viennent après (3.147.0, demande de l'auteur).
+// Un favori remplit l'arrivée, un trajet les deux champs ; la recherche attend « Comparer » : l'heure, les astuces et le véhicule viennent après (3.147.0, demande de l'auteur).
 $('trajets').addEventListener('click', e => {
-  const b = e.target.closest('[data-v]'), t = b && trajets[+b.dataset.v], la = l => (l.name === ICI ? ICI_A_LIRE : l);
-  if (!t || $('go').disabled) return;
-  choix = { from: la(t.from), to: la(t.to) }; envoler(b.querySelector('small'), 'from', choix.from.name); envoler(b.querySelector('b'), 'to', choix.to.name);
-  majTrajets(b); partirDavance();
+  const b = e.target.closest('button'), { f, v, renom } = b?.dataset || {}, la = l => (l.name === ICI ? ICI_A_LIRE : l);
+  if (renom) { renomme = +renom; majTrajets(); $('renom').focus(); $('renom').select(); return; }
+  const t = f ? { to: favoris[+f] } : trajets[v]; if (!t || $('go').disabled) return;
+  if (t.from) { choix.from = la(t.from); envoler(b.querySelector('i'), 'from', choix.from.name); }
+  const { nom, ...to } = la(t.to); choix.to = to; envoler(b.querySelector('b'), 'to', to.name);
+  majTrajets(b.parentNode); partirDavance();
 });
 $('f').addEventListener('input', e => { if (e.target.id === 'from' || e.target.id === 'to') majTrajets(); });
 

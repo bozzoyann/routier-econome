@@ -13,6 +13,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Favoris et historique : **3.148.0 (1er janvier 2027)**
+
+- **Demande de l'auteur** : « les favoris, c'est juste les destinations », l'historique garde le trajet entier, avec l'endroit d'où l'on avait cherché ; facile à toucher, sans encombrer.
+- **Deux lignes de pastilles** (94 px), qui défilent du pouce, choisies sur maquette parmi trois ; « Comparer » reste à l'écran sur un téléphone 21:9.
+- **Favori** : l'étoile, dans « À », ne dépend plus du départ. Choisi, il montre un crayon : le nom se change dans la pastille (20 lettres), et vaut aussi dans l'historique. Le champ, lui, garde l'adresse : on voit où l'on va. Les trajets épinglés avant deviennent leur destination.
+- **Historique** : « Ma position » y prend le nom de la ville la plus proche (`nommerPosition`), calculé sur l'appareil ; le point reste exact. Avant, tous les départs se confondaient en un seul « Ma position ».
+
 ### Partir à, ou arriver à : **3.147.0 (1er janvier 2027)**
 
 - **Demande de l'auteur** : « je pars à 10 h » ou « j'ai rendez-vous à midi, à quelle heure faut-il que je parte ? ». Partir à une heure existait, caché dans une liste ; arriver à une heure, seulement au quotidien.

@@ -131,7 +131,11 @@ input:focus,select:focus{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(-
 
 /* Trajets favoris (étoile) et récents (horloge) */
 .fav[aria-pressed=true] .pic{fill:currentColor}
-.trajets{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trajets{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-right:-12px}
+.defile{display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding-right:12px}.defile:empty{display:none}.defile::-webkit-scrollbar{display:none}
+.puce{flex:none;display:flex;align-items:center;max-width:290px;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);font:600 15px var(--police)}.puce.h{background:none;box-shadow:inset 0 0 0 1.5px var(--bord);color:var(--ink)}.puce.on{box-shadow:inset 0 0 0 1.5px var(--bleu-txt)}
+.puce button{display:flex;align-items:center;gap:6px;min-width:0;height:44px;padding:0 12px 0 10px;border:0;background:none;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}.puce .pic{flex:none;width:18px;height:18px}.puce.h .pic{color:var(--mut)}.puce b,.puce i{overflow:hidden;text-overflow:ellipsis;font-weight:600}.puce i{flex:0 1 auto;max-width:45%;font-style:normal;font-weight:500;color:var(--mut)}
+.puce .stylo{flex:none;width:40px;padding:0;justify-content:center;margin-left:-8px}.puce .stylo svg{width:18px;height:18px}.puce>.pic{margin:0 6px 0 10px}#renom{width:150px;height:44px;min-height:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;color:var(--ink);font:600 16px var(--police);outline:none}
 .reprise{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:6px 14px;border:0;border-radius:var(--r-m);background:var(--bleu);color:#fff;font:600 var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .suivi{display:flex;flex-direction:column;gap:10px}.suivi[hidden]{display:none}.suivi:has(.sv-etat){padding:12px;border-radius:var(--r-l);background:var(--surf);box-shadow:var(--ombre)}
 .sv-etat{display:flex;align-items:center;gap:14px;padding:10px 16px;border-radius:var(--r-m);background:var(--ink);color:var(--surf)}
@@ -142,10 +146,8 @@ form:has(#reprise .fr) .go{position:static}   /* sinon « Comparer » couvre les
 .sv-etat i{flex:none;width:14px;height:14px;border-radius:50%;border:4px solid}
 .sv-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sv-b>*{min-height:52px;padding:6px 8px;border-radius:var(--r-m);text-align:center}.pale:is(.reprise,.maps){background:var(--bleu-pale);color:var(--bleu-txt)}
 .reprise span{display:grid}.reprise small{font-size:var(--t-xs);font-weight:500}.reprise .pic{color:inherit}
-.tuile-t{display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 10px;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);font:500 var(--t-s)/1.25 var(--police);text-align:left;cursor:pointer}
-.tuile-t[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--bleu-txt)}.envol{position:fixed;z-index:600;pointer-events:none;color:var(--bleu-txt);font:600 var(--t-m)/1.25 var(--police);white-space:nowrap;transform-origin:0 50%}
-.tuile-t span{display:grid}.tuile-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--t-xs);color:var(--mut)}.tuile-t b{font-weight:600}
-.tuile-t b,.g-v b:not(.g-p){overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}   /* un nom long tient en entier, sur deux lignes */
+.envol{position:fixed;z-index:600;pointer-events:none;color:var(--bleu-txt);font:600 var(--t-m)/1.25 var(--police);white-space:nowrap;transform-origin:0 50%}
+.g-v b:not(.g-p){overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}   /* un nom long tient en entier, sur deux lignes */
 
 /* Véhicule et ruses, au-dessus de « Comparer » : une tuile par ruse, avec ce qu'elle rapporte sur la recherche en cours */
 .vite{padding:12px;display:flex;flex-direction:column;gap:10px}

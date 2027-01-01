@@ -1,5 +1,5 @@
-// Trajets favoris et récents (3.67.0) : gardés dans le navigateur, jamais envoyés. Fonctions pures sur une liste de
-// {from, to, fav, t} ; un lieu est {name, lat, lon}. « Ma position » se relocalise à chaque départ : ses coordonnées ne comptent pas.
+// Historique et favoris (3.67.0, 3.148.0) : gardés dans le navigateur, jamais envoyés. Fonctions pures sur une liste de
+// {from, to, t} ; un lieu est {name, lat, lon}. « Ma position » se relocalise à chaque départ : ses coordonnées ne comptent pas.
 import { dkm } from './mixtes.js';
 
 export const ICI = 'Ma position', MAX_TRAJETS = 30;
@@ -12,28 +12,37 @@ export const valable = l => !!l && typeof l.name === 'string' && isFinite(l.lat)
 /** La liste lue dans le navigateur, sans ce qui serait abîmé. */
 export const lireTrajets = l => (Array.isArray(l) ? l.filter(t => t && valable(t.from) && valable(t.to)) : []);
 
-const enTete = (liste, t) => {
-  const reste = liste.filter(x => cleTrajet(x) !== cleTrajet(t)), l = [t, ...reste];
-  while (l.length > MAX_TRAJETS) { const i = l.findLastIndex(x => !x.fav); l.splice(i < 0 ? l.length - 1 : i, 1); }   // les plus vieux s'effacent, pas les favoris
-  return l;
-};
-export const trouver = (liste, from, to) => liste.find(x => cleTrajet(x) === cleTrajet({ from, to }));
-/** Un trajet vient d'être cherché : en tête, favori s'il l'était. */
-export const noterTrajet = (liste, from, to, t = Date.now()) => enTete(liste, { from: lieu(from), to: lieu(to), fav: !!trouver(liste, from, to)?.fav, t });
-/** L'étoile : épingle le trajet, ou le détache. */
-export function basculerFavori(liste, from, to, t = Date.now()) {
-  const x = trouver(liste, from, to);
-  return x ? liste.map(y => (y === x ? { ...x, fav: !x.fav } : y)) : enTete(liste, { from: lieu(from), to: lieu(to), fav: true, t });
+/** Un trajet vient d'être cherché : en tête, une fois chacun ; les plus vieux s'effacent. */
+export function noterTrajet(liste, from, to, t = Date.now()) {
+  const x = { from: lieu(from), to: lieu(to), t };
+  return [x, ...liste.filter(y => cleTrajet(y) !== cleTrajet(x))].slice(0, MAX_TRAJETS);
+}
+/** L'historique (3.148.0) : les trajets entiers, le dernier cherché d'abord, sans celui déjà saisi. */
+export function historique(liste, actuel = null) {
+  const cle = actuel && cleTrajet(actuel);
+  return liste.filter(t => cleTrajet(t) !== cle).sort((a, b) => b.t - a.t);
+}
+/** « Ma position », gardée dans l'historique, prend le nom de la ville la plus proche : on sait d'où l'on avait cherché (3.148.0, demande de l'auteur).
+ *  Le point reste exact. `villes` : [nom, lat, lon…]. Jamais lue (0, 0), ou sans ville à 30 km : telle quelle. */
+export const GARDEE = ' (position gardée)';
+export function nommerPosition(l, villes) {
+  if (l.name !== ICI || (!l.lat && !l.lon)) return l;
+  const [v, d] = villes.reduce((m, o) => { const k = dkm([o[1], o[2]], [l.lat, l.lon]); return k < m[1] ? [o[0], k] : m; }, ['', 30]);
+  const de = /^Les /.test(v) ? `des ${v.slice(4)}` : /^Le /.test(v) ? `du ${v.slice(3)}` : /^[aeiouyâàéèêëîïôœ]/i.test(v) ? `d'${v}` : `de ${v}`;
+  return v ? { ...l, name: `${d > 4 ? `Près ${de}` : v}${GARDEE}` } : l;
 }
 
-/** Les trajets proposés d'un toucher : les favoris (dans l'ordre alphabétique : ils ne bougent pas), puis les derniers cherchés, sans
- *  celui déjà saisi. Par paires, deux au moins, six au plus. */
-export function aProposer(liste, actuel = null, max = 6) {
-  const cle = actuel && cleTrajet(actuel), l = liste.filter(t => cleTrajet(t) !== cle);
-  const fav = l.filter(t => t.fav).sort((a, b) => a.to.name.localeCompare(b.to.name, 'fr') || a.from.name.localeCompare(b.from.name, 'fr'));
-  const n = Math.min(max, Math.max(2, 2 * Math.ceil(fav.length / 2)));
-  return [...fav, ...l.filter(t => !t.fav).sort((a, b) => b.t - a.t)].slice(0, n);
-}
+// Favoris (3.148.0) : des destinations seules, dans l'ordre où on les ajoute ; {name, lat, lon, nom}, `nom` choisi ou absent.
+export const MAX_NOM = 20;
+/** Lus dans le navigateur ; jamais écrits encore : les destinations des trajets mis en favori avant la 3.148.0. */
+export const lireFavoris = (l, trajets = []) => (Array.isArray(l) ? l.filter(valable) : trajets.filter(t => t.fav && t.to.name !== ICI).reduce((f, t) => (rangFavori(f, t.to) < 0 ? [...f, lieu(t.to)] : f), []));
+export const rangFavori = (favoris, l) => favoris.findIndex(f => cleLieu(f) === cleLieu(l));
+/** L'étoile : ajoute la destination, ou la retire. */
+export const basculerFavori = (favoris, l) => { const i = rangFavori(favoris, l); return i < 0 ? [...favoris, lieu(l)] : favoris.filter((f, k) => k !== i); };
+/** Le nom choisi ; vide, celui du lieu revient. */
+export const renommerFavori = (favoris, i, nom) => favoris.map((f, k) => { if (k !== i) return f; const { nom: ancien, ...nu } = f, n = nom.trim().slice(0, MAX_NOM); return n && n !== nomCourt(f.name) ? { ...nu, nom: n } : nu; });
+/** Ce qu'une pastille écrit d'un lieu : son nom choisi s'il est en favori. */
+export const nomAffiche = (favoris, l) => favoris[rangFavori(favoris, l)]?.nom || nomCourt(l.name);
 
 const simple = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 /** Les lieux déjà utilisés qui commencent par `debut` (un mot au moins), le plus récent d'abord ; `sauf` : nom à taire. */
@@ -41,7 +50,7 @@ export function lieuxRecents(liste, debut = '', { sauf = [], n = 5 } = {}) {
   const q = simple(debut), vus = new Set(), out = [];
   for (const t of [...liste].sort((a, b) => b.t - a.t)) for (const l of [t.to, t.from]) {
     const k = cleLieu(l), nom = simple(l.name);
-    if (l.name === ICI || vus.has(k) || sauf.includes(l.name) || (q && !(' ' + nom).includes(' ' + q))) continue;
+    if (l.name === ICI || l.name.endsWith(GARDEE) || vus.has(k) || sauf.includes(l.name) || (q && !(' ' + nom).includes(' ' + q))) continue;
     vus.add(k); out.push(l);
   }
   return out.slice(0, n);
@@ -57,5 +66,5 @@ export function departConnu(liste, ici, autre) {
 export const MAX_DEPARTS = 20;
 export const noterDepartConnu = (liste, { lat, lon }, autre) => { const p = { lat, lon, vers: cleLieu(autre) }; return [p, ...liste.filter(x => x.lat !== lat || x.lon !== lon || x.vers !== p.vers)].slice(0, MAX_DEPARTS); };
 export const lireDeparts = l => (Array.isArray(l) ? l.filter(p => p && isFinite(p.lat) && isFinite(p.lon) && p.lat !== null && p.lon !== null) : []);
-/** Le nom sur une tuile : sans le département entre parenthèses. */
+/** Le nom sur une pastille : sans le département entre parenthèses. */
 export const nomCourt = nom => nom.replace(/\s*\([^()]*\)$/, '') || nom;
