@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reseau, suites, ticketSuite, ticketsTrajet, transitsTrajet, coupesSuite, coupesTrajet, choisirCoupes, jumeauCoupe, lireBoucle, appuis, FORFAIT_COUPE, DETOUR_MAX, offrir, jourOuvre, abonnement } from '../tickets.js';
+import { reseau, suites, ticketSuite, ticketsTrajet, transitsTrajet, coupesSuite, coupesTrajet, choisirCoupes, jumeauCoupe, lireBoucle, appuis, FORFAIT_COUPE, RISQUE_COUPE, DETOUR_MAX, offrir, jourOuvre, abonnement } from '../tickets.js';
 import { capDeg } from '../mixtes.js';
 import { cost, DEF, encode } from '../cost.js';
 import { GARES, TICKETS, GARES_ANNEE } from '../gares-data.js';
@@ -291,6 +291,12 @@ const GC = [['A', 'A99', 45, 1.0, 'E'], ['X', 'A99', 45.001, 1.1, 'E'], ['Y', 'A
 const TC = [[3, 100, 150, 1, 20, 30, 2, 50, 75], [3, 60, 90, 2, 15, 22], [3, 30, 45], []];
 const resC = reseau(GC, TC);
 
+test('coupesSuite : les bretelles à péage restent dues après une coupe (3.149.3)', () => {
+  const loin = ligne(0.99, 1.45, 46), res = r => reseau(GC, TC, [], r), n = coupesSuite(loin, 0, 42, res()), c = coupesSuite(loin, 0, 42, res([['R', 11, 17, 45, 1.43]]));
+  assert.ok(n.options.length); near(c.base.p1, n.base.p1 + 1.1);   // la même bretelle qu'au test de ticketSuite (3.13.0)
+  assert.deepEqual(c.options.map(o => [o.p1, o.p2, o.gain]), n.options.map(o => [+(o.p1 + 1.1).toFixed(2), +(o.p2 + 1.7).toFixed(2), o.gain]));
+});
+
 test('coupesSuite : une coupe à chaque échangeur, deux coupes si elles font mieux que chacune seule', () => {
   const c = coupesSuite(pts, 0, 42, resC);
   assert.deepEqual(c.base, { billets: [['A', 'C', 10, 15]], p1: 10, p2: 15 });
@@ -333,6 +339,10 @@ test('choisirCoupes : vérifier d\'abord les échangeurs retenus, puis les optio
   assert.deepEqual(c.options.map(o => [o.n, o.gain, o.min]), [[1, 2, 1 + FORFAIT_COUPE], [2, 3.5, 2 * (1 + FORFAIT_COUPE)]]);
   // Un détour trop long pour ce qu'il rapporte (1 € toutes les 4 min) : rien.
   assert.deepEqual(choisirCoupes(sc, resC, () => ({ min: 15, km: 9, p }), 4).options, []);
+  // Le risque compte pour juger, pas dans les minutes de l'option (3.149.3) : 2 € à 4 min l'un, 8 min au plus, risque compris.
+  const a8 = m => choisirCoupes([{ ...sc[0], options: sc[0].options.filter(o => o.coupes.length === 1 && o.gain === 2) }], resC, () => ({ min: m, km: 1, p }), 4).options;
+  assert.equal(a8(8 - FORFAIT_COUPE - RISQUE_COUPE - 0.1)[0].min, +(8 - RISQUE_COUPE - 0.1).toFixed(1));
+  assert.deepEqual(a8(8 - FORFAIT_COUPE - RISQUE_COUPE + 0.1), []);
   // Deux seuils (3.46.1) : ce que Max accepte (1 € toutes les 10 min) s'ajoute, sans doubler ce que le premier retient déjà.
   const lent = () => ({ min: 7, km: 4, p });
   assert.deepEqual(choisirCoupes(sc, resC, lent, 4).options, []);

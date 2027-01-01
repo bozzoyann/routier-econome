@@ -13,6 +13,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Le risque d'une sortie-rentrée : **3.149.3 (1er janvier 2027)**
+
+- **Auteur** : 3 € pour 10 min de sortie-rentrée, non : il y a les files et les bouchons. Pas de minimum fixe en euros : toujours le même seuil, 1 € pour 4 min, mais sur un temps plus vrai.
+- **Maintenant** (`RISQUE_COUPE`) : 5 min par sortie au lieu de 2 pour juger, en plus du détour, à la recherche des coupes comme au classement ; la durée affichée garde 2 min. 5 min : une estimation, pas une mesure.
+- **Bug ancien trouvé au passage** : une coupe remplaçait tout le péage de la suite et oubliait ses bretelles à péage ; 1,10 € de gain en paraissait 2,80 (`avecRampes`).
+- **Écarté** : un seuil à 1 € pour 3 min, qui durcissait tous les choix.
+
 ### La route avant la station, sur la carte : **3.149.2 (1er janvier 2027)**
 
 - **Vu par l'auteur** : la station du plein, avec son nom et son prix, prenait la place de deux panneaux D ; on croyait suivre la nationale de bout en bout. Comprendre la route passe d'abord.
