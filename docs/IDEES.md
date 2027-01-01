@@ -76,6 +76,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Idée | Raison |
 |---|---|
+| Adresses des contacts du téléphone | Une page web ne peut pas les lire seule, il faudrait choisir chaque contact à la main, et pas sur Firefox. À revoir si l'appli devient une vraie appli Android (1er janvier 2027) |
 | Marge d'office avant une heure d'arrivée (dix minutes, comme Waze) | Chacun prend la sienne (1er janvier 2027) |
 | Garage au-dessus des astuces, pour voir le véhicule écran plié | Ordre déjà tranché : trajet, astuces, garage (1er janvier 2027) |
 | Fermer le clavier tout seul une fois l'arrivée choisie | L'auteur préfère le fermer lui-même, puis toucher « Comparer » (1er janvier 2027) |
