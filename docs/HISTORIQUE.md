@@ -13,6 +13,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### La route avant la station, sur la carte : **3.149.2 (1er janvier 2027)**
+
+- **Vu par l'auteur** : la station du plein, avec son nom et son prix, prenait la place de deux panneaux D ; on croyait suivre la nationale de bout en bout. Comprendre la route passe d'abord.
+- **Maintenant** : liste fermée, un petit logo de 20 px, sans texte, sous les villes, qui ne leur prend aucune place et n'élargit pas la carte. Le toucher ouvre la liste (avant, il retirait la station). Liste ouverte, rien ne change : noms et prix.
+
 ### « Plein déjà fait » annonce un autre trajet : **3.149.1 (1er janvier 2027)**
 
 - **Vu par l'auteur** : le plein fait, le prix monte de 3 €. Le plein n'y est pour rien : le plus rapide perd un arrêt, la limite de temps avance, et l'appli conseille un autre trajet, plus court et un peu plus cher.

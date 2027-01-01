@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.149.1';
+export const VERSION = '3.149.2';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -1705,22 +1705,25 @@ function draw() {
   // jumeau (à 110, ticket coupé) suit le même tracé que son trajet : mêmes villes.
   const suivi = choisi, villes = suivi ? villesDe(suivi) : [];
   for (const v of villes) v.m = L.marker(v.ps[0], { interactive: false, keyboard: false, icon: L.divIcon({ className: 'etape', iconSize: [10, 10], html: `<span class="etape-p"></span><span class="etape-t">${v.ref ? `<span class="c c${v.ref[0]}">${v.ref}</span>` : ''}<span>${esc(v.nom)}</span></span>` }) }).addTo(calque);
-  // Stations du plein : toutes tant que leur liste est ouverte, sinon celle ajoutée au trajet.
+  // Stations du plein : toutes tant que leur liste est ouverte ; fermée, la route d'abord (3.149.2, demande de l'auteur) : celle du trajet, en petit logo sans nom,
+  // sous les villes, qui ne leur prend aucune place. La toucher ouvre la liste.
   const prise = suivi && stationPrise(suivi), pompes = suivi ? (lusPlein.get(suivi.pts)?.bonnes || []).filter(s => pleinOuvert || s.id === prise?.id) : [];
-  for (const s of pompes) {
+  for (const s of pleinOuvert ? [] : pompes) L.marker(s.p, { keyboard: false, zIndexOffset: -1000, icon: L.divIcon({ className: 'etape pompe pris repos', iconSize: [10, 10], html: repereSta(s).replace(/<span class="etape-t">.*$/, '') }) })
+    .on('click', () => $('plein')?.click()).addTo(calque);
+  for (const s of pleinOuvert ? pompes : []) {
     s.ps = [s.p]; s.pompe = true;
     s.m = L.marker(s.p, { keyboard: false, icon: L.divIcon({ className: `etape pompe${s.id === prise?.id ? ' pris' : ''}${s.rentable ? ' rentable' : s.rapide ? ' rapide' : ''}`, iconSize: [10, 10], html: repereSta(s) }), zIndexOffset: s.rentable || s.id === prise?.id ? 500 : 0 })
       .on('click', e => prendreStation(s.id, e.target.getElement()?.querySelector('.pic'))).addTo(calque);
   }
   const nommee = s => +!!(s.rentable || s.rapide);   // leurs étiquettes d'abord, si la place manque
-  reperes = [...[...pompes].sort((a, b) => nommee(b) - nommee(a)), ...villes];
+  reperes = [...(pleinOuvert ? [...pompes] : []).sort((a, b) => nommee(b) - nommee(a)), ...villes];
   requestAnimationFrame(placerEtapes);
   montrerIci();
   const A = routes[0].pts[0], B = routes[0].pts.at(-1);
   const [nomA, nomB] = [ends.a.name, ends.b.name].map(surDeuxLignes);
   // On recadre quand de nouveaux trajets élargissent la zone, pas à chaque sélection (pour garder ton zoom).
   // Cadrage sur les trajets dessinés.
-  const tous = L.latLngBounds([...pompes.map(s => s.p), ...[...visibles.keys()].flatMap(r => [r.pts[0], r.pts.at(-1), ...allege(r.pts).filter((_, j) => j % 20 === 0)])]);
+  const tous = L.latLngBounds([...(pleinOuvert ? pompes : []).map(s => s.p), ...[...visibles.keys()].flatMap(r => [r.pts[0], r.pts.at(-1), ...allege(r.pts).filter((_, j) => j % 20 === 0)])]);
   // Leurs noms : là où ils cachent le moins le trajet et le laissent grand (cadrerNoms). Le côté le plus naturel d'abord, il gagne à égalité.
   const [ouest, nord] = [A[1] <= B[1] ? A : B, A[0] >= B[0] ? A : B];
   const bouts = [[A, nomA], [B, nomB]].map(([p, nom]) => {

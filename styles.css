@@ -764,7 +764,8 @@ body.resultats .tete{display:none}
 .pompe.et-gauche .etape-t{right:24px}.pompe.et-haut .etape-t{bottom:24px}.pompe.et-bas .etape-t{top:24px}.etape.pompe.muet{visibility:visible}.pompe.muet .etape-t{visibility:hidden}
 .pompe .etape-p{width:30px;height:30px;margin:-10px;display:grid;place-items:center;background:var(--surf);color:var(--bleu-txt)}.pompe.rapide .etape-p{background:var(--cran-0);color:var(--sur-clair)}.pompe.rentable .etape-p{background:var(--bleu);color:#fff}
 .pompe.pris .etape-t,.pompe.pris .etape-p{background:var(--bleu);color:#fff}.pompe.pris .etape-t span{color:#fff}
-.pompe .etape-p.avec{background:#fff;overflow:hidden}.pompe .etape-p img{display:block;width:100%;height:100%}.pompe.rapide .avec{border:3px solid var(--cran-0)}.pompe.rentable .avec,.pompe.pris .avec{border:3px solid var(--bleu)}
+.pompe.repos .etape-p{position:relative;width:20px;height:20px;margin:-5px}.pompe.repos .pic{width:12px;height:12px}.pompe.repos .etape-p::after{content:'';position:absolute;inset:-12px}   /* liste fermée : la route d'abord */
+.pompe .etape-p.avec{background:#fff}.pompe .etape-p img{display:block;width:100%;height:100%;border-radius:50%}.pompe.rapide .avec{border:3px solid var(--cran-0)}.pompe.rentable .avec,.pompe.pris .avec{border:3px solid var(--bleu)}.pompe.repos .avec{border-width:2px}
 .etape-t:has(>.c){padding-left:3px}.etape.court .etape-t{padding-left:8px}.etape.court .etape-t>.c{display:none}
 /* Départ et arrivée : à l'encre, comme leur point */
 .etiquette{font:600 var(--t-s) var(--police);padding:3px 8px;border-radius:var(--r-s);border:0;background:var(--ink);color:var(--surf);box-shadow:0 2px 8px rgb(0 0 0/.25)}
