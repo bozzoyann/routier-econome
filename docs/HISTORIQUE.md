@@ -13,6 +13,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Les astuces sur une ligne : **3.146.0 (1er janvier 2027)**
+
+- **Demande de l'auteur** : elles prennent beaucoup de place pour ce qu'on y touche, sans pour autant partir dans les réglages. Bloc de 132 à 68 px : dessin, nom, coche, sans titre ni sous-titre. Écran plié, le nom du véhicule repasse au-dessus de « Comparer ».
+- **Après une recherche**, dans les réglages du résultat, les tuiles gardent leur taille et disent ce que chacune rapporte. Les sous-titres restent lus par les lecteurs d'écran.
+
 ### « Ma position » d'office : **3.145.0 (1er janvier 2027)**
 
 - **Critique de la page de départ** : un trajet connu part en un toucher ; un nouveau demandait d'abord de toucher la cible. Le départ de la dernière recherche revenait à l'ouverture, même loin de là.
