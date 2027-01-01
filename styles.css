@@ -25,7 +25,7 @@
   --cran-0:light-dark(#b9cdf3,#c9d9f8);--cran-1:light-dark(#5b94e3,#7fadf0);--cran-2:light-dark(#1c3f94,#3a5fc0);--cran-3:light-dark(#111827,#eef0f3);   /* détour accepté, de Pressé à Max */
   --bord-0:light-dark(#5a7fc8,#ffffff);--bord-1:light-dark(#1f56ad,#dbe7ff);--bord-2:light-dark(#0e2460,#a9bdf3);--bord-3:light-dark(#111827,#ffffff);   /* le bord du trajet choisi, sur la carte */
   --bad:light-dark(#b3261e,#ff8a80);--rouge:#d4202a;--jaune:#facc15;--asphalte:#374151;
-  --t-xs:12px;--t-s:14px;--t-m:16px;--t-l:20px;--t-xl:24px;--t-xxl:44px;
+  --t-xs:12px;--t-s:14px;--t-m:16px;--t-l:20px;--t-xl:24px;--t-route:32px;--t-xxl:44px;
   --r-s:8px;--r-m:14px;--r-l:22px;
   --ombre:0 6px 24px rgb(17 24 39/.14);--ombre-pt:0 2px 8px rgb(17 24 39/.12);
   --haut-carte:40dvh;   /* téléphone : la part de l'écran toujours gardée par la carte */
@@ -393,6 +393,13 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .fr li.bac::before{background:none;border-left:4px dotted var(--mut);width:0;margin-left:4px}
 .ici-pt{width:22px;height:22px;border:4px solid #fff;border-radius:50%;background:var(--bleu);box-shadow:0 0 0 1px var(--bleu),0 0 0 8px color-mix(in srgb,var(--bleu) 28%,transparent)}
 .fr .ici-pt{position:absolute;z-index:3;left:calc(var(--g) + 9px);top:calc(7px + var(--f));pointer-events:none}   /* sur le trait, à la part de l'étape déjà faite */
+/* En route (3.144.0) : 24 px au moins, 32 pour l'essentiel, les tailles conseillées en voiture */
+.prochaine{display:grid;gap:8px;padding:12px;margin:0 0 2px;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--ink);font-size:var(--t-xl)}
+.proch-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;white-space:nowrap;font:600 var(--t-xl)/1 var(--chiffres)}.proch-h b{font-weight:700;font-size:var(--t-route)}
+.proch-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:600;line-height:1.25}.proch-q b{font-weight:600}.proch-q .c{padding:4px 9px;font-size:var(--t-xl);line-height:1.2;border-radius:var(--r-s)}
+.proch-q .fr-pan{font-size:var(--t-xl);line-height:33px;padding:0 10px}.proch-q .fr-pan.deduit{background:var(--surf)}.proch-q .fr-so{font-size:var(--t-xl);line-height:32px;padding:0 9px 0 6px}.proch-q .fr-so svg{width:21px;height:21px}
+.faites{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 4px;border:0;background:none;color:var(--mut);font:var(--t-s) var(--police);cursor:pointer}.faites[hidden]{display:none}.faites svg{width:18px;height:18px}.faites[aria-expanded=true] svg{transform:rotate(180deg)}
+.fr-km .reste{color:var(--ink);font-weight:700}.fr .plein .reste{color:#fff}
 .fr :is(button,.fr-b){display:block;width:100%;padding:0;border:0;border-radius:var(--r-s);background:none;color:var(--ink);font:var(--t-m)/1.25 var(--police);text-align:left;cursor:pointer}
 .fr button[aria-pressed=true]{background:var(--bleu-pale)}
 .fr-l{display:grid;grid-template-columns:var(--g) 22px minmax(0,1fr);gap:0 9px;align-items:center;min-height:36px}.fr-r{min-height:34px}

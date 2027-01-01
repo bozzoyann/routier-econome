@@ -42,3 +42,10 @@ test('app.js : aucune ligne ne calcule un texte sans s\'en servir (3.142.1 : le 
   assert.deepEqual(perdues, []);
   assert.match(l.find(x => x.includes("$('list').innerHTML = quot")), /\+ pli \+ .*blocBilan\(\)/, 'la liste finit par « Voir N de plus » et le bilan');
 });
+
+test('en route, la prochaine étape se lit d\'un coup d\'œil : 24 px au moins, 32 pour la distance (3.144.0)', () => {
+  const px = n => +styles.match(new RegExp(`--${n}:(\\d+)px`))[1];
+  assert.ok(styles.includes('.fr .plein .reste{color:#fff}'), 'les km qui restent, sur la bande bleue du plein');
+  assert.ok(px('t-xl') >= 24); assert.ok(px('t-route') >= 32);
+  assert.match(styles, /\.proch-h b\{[^}]*var\(--t-route\)/); for (const s of ['.proch-q .c', '.proch-q .fr-pan', '.proch-q .fr-so', '.prochaine']) assert.ok(new RegExp(`${s.replace(/\./g, '\\.')}\\{[^}]*font-size:var\\(--t-xl\\)`).test(styles), s);
+});

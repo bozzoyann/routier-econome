@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.143.1';
+export const VERSION = '3.144.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -505,7 +505,8 @@ const CIBLE = '<svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle c
 let suiviVu = null, veille = null;   // le dernier « Maps suit-il le trajet ? » (lance.js suivre) ; la position suivie, seulement tant que l'appli est à l'écran
 const kmTxt = k => (k < 1 ? `${Math.max(50, Math.round(k * 20) * 50)} m` : `${k < 10 ? nb1(k) : Math.round(k)} km`);
 /** La feuille gardée, à l'accueil : jusqu'à 3 h après l'arrivée prévue ; ensuite, le bouton seul. */
-const feuilleGardee = () => { const d = routes.length ? null : lancee?.feuille; return d && Date.now() < d.depart + d.min.at(-1) * 6e4 + 3 * 3600e3 ? d : null; };
+const feuilleLancee = () => { const d = lancee?.feuille; return d && Date.now() < d.depart + d.min.at(-1) * 6e4 + 3 * 3600e3 ? d : null; };   // jusqu'à 3 h après l'arrivée prévue
+const feuilleGardee = () => (routes.length ? null : feuilleLancee());
 /** Hors du trajet : à combien, et comment repartir. Sinon, ou sans position, le bouton seul : le point bleu suffit (3.111.0, choix de l'auteur). */
 function repriseHtml(accueil, seul = false) {
   const v = suiviVu, vers = nomCourt(lancee.vers.name), hors = !seul && v?.etat === 'hors';
@@ -524,6 +525,7 @@ function majReprise() {
   $('reprise').hidden = !lancee;
   const tete = $('list').querySelector('.suivi'); if (tete) tete.hidden = !lancee || (feuilleOuverte && suiviVu?.etat !== 'hors');
   if (lancee && !appuye()) for (const [b, accueil] of [[$('reprise'), true], [tete, false]]) if (b) { const h = repriseHtml(accueil); if (b.vu !== h) { b.innerHTML = b.vu = h; serrer(b); } }
+  majEveil();
 }
 /** Suit la position tant que l'appli est à l'écran. Jamais de première demande d'accord ici : « Ma position » ou le bouton s'en chargent (`rr-place` : déjà donné ; Firefox répond « à demander » même après). */
 async function situer() {
@@ -540,8 +542,32 @@ async function situer() {
     suiviVu = { ...v, p: [p.coords.latitude, p.coords.longitude] }; majReprise(); montrerIci();
   }, () => {}, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
 }
-function finSuivi() { if (veille) navigator.geolocation.clearWatch(veille); veille = null; suiviVu = null; montrerIci(); }
+function finSuivi() { if (veille) navigator.geolocation.clearWatch(veille); veille = null; suiviVu = null; faitesVues = false; montrerIci(); }
 /** La position, un même point sur la carte et sur le trait de la feuille de route (demande de l'auteur : pas de navigation, juste « où en est-on ? »). */
+let faitesVues = false;   // les étapes déjà faites, dépliées à la main
+/** En route (3.144.0, choix de l'auteur : se lire d'un coup d'œil, sans guidage) : la prochaine étape en grand, les km qui restent sur celle en cours, les étapes
+ *  faites repliées. `j` : l'étape en cours, -1 sans position sur le trajet ; `f` : la part déjà faite ; `heure` : celle de la prochaine. Rien n'est recréé : un doigt posé garde son bouton. */
+function surLaRoute(fr, j, f, heure) {
+  const li = [...fr.children], pose = c => fr.parentElement.querySelector(`:scope > .${c}`);
+  li.forEach((x, k) => {
+    x.hidden = k < j && !faitesVues;
+    const e = x.querySelector('[data-km]'); if (e) { e.textContent = kmEntier(e.dataset.km * (k === j ? 1 - f : 1)); e.classList.toggle('reste', k === j); }
+  });
+  let pro = pose('prochaine'), faites = pose('faites');
+  if (j < 0) { pro?.remove(); faites?.remove(); return null; }
+  if (!pro) {
+    fr.insertAdjacentHTML('beforebegin', `<div class="prochaine" role="group" aria-label="Prochaine étape"></div><button type="button" class="faites" data-faites>${trace('<path d="M6 9l6 6 6-6"/>')}<span></span></button>`);
+    pro = pose('prochaine'); faites = pose('faites');
+  }
+  const quoi = li[j + 1].querySelector('.fr-p').cloneNode(true), un = quoi.firstElementChild, sta = li[j + 1].querySelector('.fr-sta b');
+  for (const x of quoi.querySelectorAll('.fr-dir')) x.remove();
+  if (un.textContent === 'Prendre' && un.nextElementSibling) un.remove();   // la route et le panneau suffisent
+  const h = `<div class="proch-h"><b>dans ${kmEntier(li[j].querySelector('[data-km]').dataset.km * (1 - f))}</b><span>${heure}</span></div><div class="proch-q">${quoi.innerHTML}${sta ? `<span>${esc(sta.textContent)}</span>` : ''}</div>`;
+  if (pro.vu !== h) pro.innerHTML = pro.vu = h;
+  faites.hidden = !j; faites.setAttribute('aria-expanded', faitesVues); faites.lastChild.textContent = `${j} étape${pluriel(j)} faite${pluriel(j)}`;
+  return pro;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-faites]')) { faitesVues = !faitesVues; montrerIci(); } });
 let iciCarte = null, aMontrer = false;   // `aMontrer` : au retour de Maps, une seule fois, le point vient à l'écran
 let retard = null;   // {pts, j, ms, min : la minute prévue là où l'on est} : le dernier retard lu, pour quel trajet ; gardé quand la position se tait
 function montrerIci() {
@@ -570,16 +596,21 @@ function montrerIci() {
     if (accueil && q.top > haut && q.bottom < innerHeight - 120) return;   // déjà sous les yeux
     scrollBy(0, q.top - haut - (part ? (innerHeight - haut - q.height) * part : 12));
   };
+  let ou = null, pt = null;   // où l'on en est sur la feuille
   if (p && li.length) {
     const cum = accueil ? lancee.cum ||= cumul(pts) : cumul(pts), [ecart, i] = plusProche(pts, 0, pts.length - 1, p);
     if (ecart > lance.A_COTE_KM) montrer(accueil ? racine : racine.querySelector('.suivi:not([hidden])'), 0);   // hors de ce trajet : le point seulement sur la carte
     else {
-      const s = lance.surFeuille(d, cum, Math.min(cum[i + 1], cum[i] + dkm(pts[i], p)));
+      const s = ou = lance.surFeuille(d, cum, Math.min(cum[i + 1], cum[i] + dkm(pts[i], p)));
       if (s.retard !== null && (accueil || !depart && !mois)) retard = { pts, j: s.j, ms: s.retard, min: (Date.now() - d.depart - s.retard) / 6e4 };
       li[s.j].insertAdjacentHTML('beforeend', `<i class="ici-pt" role="img" aria-label="Position actuelle" style="--f:${(s.f * 100).toFixed(1)}%"></i>`);
-      montrer(li[s.j].querySelector('.ici-pt'), 0.45);
+      pt = li[s.j].querySelector('.ici-pt');
     }
   }
+  // Le trajet lancé, lui seul : la prochaine étape en grand vient en haut, sinon le point au milieu.
+  const roule = ou && (accueil || traceDe(choixId) === lanceR), ecart = retard?.pts === pts ? retard.ms : 0;
+  const pro = li.length ? surLaRoute(li[0].parentElement, roule ? ou.j : -1, ou?.f, roule && d.depart !== null ? heureTxt(d.depart + d.min[ou.j + 1] * 6e4 + ecart) : '') : null;
+  if (pro) montrer(pro, 0); else montrer(pt, 0.45);
   // Les étapes à venir, à l'heure vraie : décalées du retard (ou de l'avance) ; celles déjà faites gardent l'heure prévue, en gris (demande de l'auteur).
   if (retard?.pts !== pts) return;
   li.forEach((x, k) => { const h = x.querySelector('.fr-h'), faite = k <= retard.j; h.classList.toggle('faite', faite); h.textContent = heureTxt(d.depart + d.min[k] * 6e4 + (faite ? 0 : retard.ms));
@@ -1230,6 +1261,7 @@ function feuilleDuTrajet(x, mois) {
 /** Sous « Faire le plein » : la station cochée et son prix, sinon la durée seule. */
 const arretTxt = ({ nom, ville, prix, doute, detour }) => `<span class="fr-sta">${nom ? `${logos.has(nom) ? logoSta(nom) : ''}<span><b>${esc(nom)}</b>${ville ? ` à ${esc(ville)}` : ''}<small>${prixLitre(prix)}/L, ${pleinMin + (detour || 0)} min${detour ? ' d\'arrêt' : ''}${doute ? ', horaires à vérifier' : ''}</small></span>` : `${pleinMin} min`}</span>`;
 /** `fige` : relue à l'accueil, sans trajets autour ; ses lignes ne se touchent pas. */
+const kmEntier = km => `${Math.max(1, Math.round(km))} km`;
 function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
   // Un point = quelque chose à faire, à cette heure ; le trait jusqu'au suivant = la route où l'on roule, dans sa couleur, avec son péage et ses km (3.108.0).
   const heure = k => `<span class="fr-h">${depart === null ? '' : heureTxt(depart + min[k] * 6e4)}</span>`, decale = tard ? 1 : 0;
@@ -1248,7 +1280,7 @@ function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
       e.ensuite ? `puis ${pan(e.ensuite.vers, e.ensuite.panneau)}` : '',
       ...e.coupes.map(n => `sortie-rentrée ${esc(n)}`)].filter(Boolean);
     const route = e.bac ? 'bac' : e.auto ? 'auto' : e.ref ? `r${e.ref[0]}` : '', fin = fige ? '</div>' : '</button>';
-    const auTrait = `<span class="fr-km">${total >= 1 || e.bac && total ? `<span class="fr-pe">${environ ? `≈ ${Math.round(total)} €` : fmtEur(total)}</span>` : ''}<span>${Math.max(1, Math.round(km))} km</span></span>`;
+    const auTrait = `<span class="fr-km">${total >= 1 || e.bac && total ? `<span class="fr-pe">${environ ? `≈ ${Math.round(total)} €` : fmtEur(total)}</span>` : ''}<span data-km="${km.toFixed(1)}">${kmEntier(km)}</span></span>`;
     const dit = `${villes ? `<span class="fr-vi">${villes}</span>` : ''}${enRoute.map((x, i) => `<span>${x}${i < enRoute.length - 1 ? ',' : ''}</span>`).join(' ')}`;
     // Le plein (3.136.0, demande de l'auteur) : une bande du bleu de l'appli ; la toucher ouvre la liste des stations. Ce qui suit sur la route s'écrit dessous.
     if (e.arret) return `<li class="${`${route} plein`.trim()}">${fige ? '<div class="fr-b">' : '<button type="button" data-stations>'}${ligne(heure(j + decale), '<b>Faire le plein</b>', POMPE)}<span class="fr-l fr-r">${auTrait}<i></i>${arretTxt(e.arret)}</span>${fige ? '' : trace('<path d="M9 6l6 6-6 6"/>')}${fin}`
@@ -1256,7 +1288,7 @@ function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
     return `<li class="${route}">${fige ? '<div class="fr-b">' : `<button type="button" data-etape="${j}" aria-pressed="${etapeVue === j}">`}${ligne(heure(j + decale), gestes)}`
       + `<span class="fr-l fr-r">${auTrait}${surTrait}<span class="fr-d">${dit}</span></span>${fin}</li>`;
   };
-  return `<ol class="fr" aria-label="Feuille de route">${tard ? `<li class="${tard.refs.length ? `r${tard.refs.at(-1)[0]}` : ''}">${ligne(heure(0), '<b>Départ</b>')}<span class="fr-l fr-r"><span class="fr-km"><span>${Math.max(1, Math.round(tard.km))} km</span></span><i></i><span class="fr-d">${tard.refs.length ? `par ${tard.refs.slice(-3).join(', ')}` : ''}</span></span></li>` : ''}${l.map(etape).join('')}<li class="fin">${ligne(heure(min.length - 1), `${quitte(l.at(-1))}<b>Arrivée</b>`)}</li></ol>${l.some(e => e.panneau && !e.lu) ? '<p class="fr-note"><i class="fr-pan blanc deduit" aria-hidden="true"></i>Direction déduite, le panneau peut différer</p>' : ''}`;
+  return `<ol class="fr" aria-label="Feuille de route">${tard ? `<li class="${tard.refs.length ? `r${tard.refs.at(-1)[0]}` : ''}">${ligne(heure(0), '<b>Départ</b>')}<span class="fr-l fr-r"><span class="fr-km"><span data-km="${tard.km.toFixed(1)}">${kmEntier(tard.km)}</span></span><i></i><span class="fr-d">${tard.refs.length ? `par ${tard.refs.slice(-3).join(', ')}` : ''}</span></span></li>` : ''}${l.map(etape).join('')}<li class="fin">${ligne(heure(min.length - 1), `${quitte(l.at(-1))}<b>Arrivée</b>`)}</li></ol>${l.some(e => e.panneau && !e.lu) ? '<p class="fr-note"><i class="fr-pan blanc deduit" aria-hidden="true"></i>Direction déduite, le panneau peut différer</p>' : ''}`;
 }
 /** L'arrivée (ms), à la minute : départ et durée arrondis avant de s'ajouter, pour que les écarts affichés tombent juste. */
 const aLaMinute = t => Math.floor(t / 6e4) * 6e4, arriveeDe = r => aLaMinute(+(depart || parti)) + Math.round(tempsDe(r)) * 6e4;
@@ -1881,7 +1913,8 @@ function blocBilan() {
 // Firefox récents) ; sans elle, ou si le téléphone refuse (économie de batterie), rien ne change. Rendue 3 s après la
 // fin : le trafic suit l'exploration de près. Elle tombe quand la page est cachée : redemandée au retour.
 let eveil = null, eveilT = 0;
-const occupe = () => $('go').disabled || rech.etat === 'encours' || expl.etat === 'encours' || tt.encours;
+// En route aussi, tant que l'appli est affichée (3.144.0, demande de l'auteur).
+const occupe = () => $('go').disabled || rech.etat === 'encours' || expl.etat === 'encours' || tt.encours || !!feuilleLancee();
 async function majEveil() {
   if (!('wakeLock' in navigator)) return;
   if (occupe()) {

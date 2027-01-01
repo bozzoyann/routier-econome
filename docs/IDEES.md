@@ -70,7 +70,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 | Idée | Raison |
 |---|---|
-| Guidage dans l'appli, mode route (étape en gros, sons) | « On ne refait pas un GPS » (28 décembre 2026) : Maps guide, l'appli montre la position sur la carte et la feuille de route (3.111.0) |
+| Guidage dans l'appli, mode route (carte qui suit, flèches, sons) | « On ne refait pas un GPS » (28 décembre 2026, redit le 1er janvier 2027 en acceptant la prochaine étape en grand, 3.144.0) : Maps guide, l'appli montre la position sur la carte et la feuille de route (3.111.0) |
 | Le plus régulier (quotidien) : même arrivée du lundi au vendredi | Quatre trajets, trafic habituel de TomTom : la route la plus rapide en moyenne est aussi la meilleure le pire jour, partout. Aucun conseil ne changerait. Écart entre jours : moins d'une minute à la campagne, jusqu'à 9 min à l'entrée d'une grande ville (26 décembre 2026) |
 | Plus de routes cherchées sur un trajet quotidien (passages de côté) | Neuf trajets, six requêtes chacun, 42 routes nouvelles : un seul gain, 1,40 €/mois. Les réglages de l'appli trouvent déjà le moins cher (26 décembre 2026) |
 | Pressé un cran sous le seuil réglé | Essayé à 1 € toutes les 2 min (3.55.0), retiré (3.58.1) : 13 trajets sur 40 sans aucun détour, contre 5 ; la règle du plus rentable gagne autant (26 décembre 2026) |

@@ -13,6 +13,14 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### En route, la feuille se lit d'un coup d'œil : **3.144.0 (1er janvier 2027)**
+
+- **Critique de la feuille demandée par l'auteur**, qui s'en sert surtout en roulant, en passant de Maps à l'appli. Dix trajets simulés, neuf positions, trois écrans : la prochaine étape était à l'écran, mais en texte de 16 px (1,7 mm de haut sur un pliant ouvert ; 24 px au moins conseillés en voiture, 32 pour l'essentiel) ; les km étaient ceux de l'étape entière (80 dits, 34 restants, en médiane) ; le point posé à 45 % de la hauteur, presque la moitié de ce qui se voyait était déjà passé.
+- **Changé** (`surLaRoute`) : la prochaine étape en grand, les km qui restent sur l'étape en cours, les étapes faites repliées (un bouton les rouvre, même en roulant). Seulement pour le trajet lancé, quand la position est dessus ; sinon, la feuille de toujours.
+- **Écran allumé en route** (`occupe`, `feuilleLancee`), demandé par l'auteur ; rendu à l'arrivée, ou quand on oublie le trajet.
+- **Limite de l'auteur** : pas de guidage visuel comme un GPS. La carte ne suit pas, ne tourne pas ; le point avance sur le trajet.
+- **Piège** : `.pro` était déjà la classe du voyage professionnel ; l'essai au doigt l'a vu, pas les tests.
+
 ### Le graphique montre le travail : **3.143.0 (1er janvier 2027)**
 
 - **Critique du graphique demandée par l'auteur**, qui s'en sert parfois pour choisir, « mais surtout, il rend visible le travail de l'appli ». Dix trajets : de 43 à 2 153 trajets comparés par recherche. Écran large, on le voit se remplir 99 % du temps ; téléphone ou plié, jamais. Les points se recouvrent (2 153 trajets, moins de 400 taches) : sans le nombre, l'ampleur ne se voit pas.
