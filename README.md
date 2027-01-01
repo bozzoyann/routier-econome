@@ -39,7 +39,7 @@ node --test              # les tests, sans dépendance
 |---|---|
 | [`docs/BRIEF.md`](docs/BRIEF.md) | Ce que fait l'appli, l'architecture, la feuille de route |
 | [`docs/IDEES.md`](docs/IDEES.md) | Les pistes ouvertes et les idées écartées |
-| [`docs/HISTORIQUE.md`](docs/HISTORIQUE.md) | Le détail de chaque chantier |
+| [`docs/HISTORIQUE.md`](docs/HISTORIQUE.md) | Le détail de chaque chantier ; les plus anciens dans `docs/archives/` |
 | [`docs/MAINTENANCE.md`](docs/MAINTENANCE.md) | Les tarifs à mettre à jour chaque année |
 
 ## Crédits

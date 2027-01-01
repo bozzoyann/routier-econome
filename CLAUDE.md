@@ -31,7 +31,7 @@ Ne lire que ce que la demande touche ; aucun document ni `app.js` en entier.
 ## Interface
 
 - Sobre, moderne, **une seule page**, mobile d'abord, boutons d'au moins 44 px (38 pour les lignes de la feuille de route, essayé et accepté par l'auteur), clair et sombre.
-- **Deux écrans, pas un de plus** : **1031 × 689** (pliant ouvert en paysage, la référence) et **412 × 960** (téléphone classique, 21/9). Le pliant fermé n'existe pas : aucun essai, aucune capture (demande de l'auteur, 26 décembre 2026).
+- **Deux écrans, pas un de plus** : **1031 × 689** (pliant ouvert en paysage, la référence) et **412 × 915** (téléphone classique, 21/9 ; l'encombrement se juge là). Le pliant fermé n'existe pas : aucun essai, aucune capture.
 - Couleurs, tailles, arrondis : **seulement par les jetons de `:root`** (`styles.css`). Une couleur, un rôle : bleu = la marque et le recommandé, vert = les euros gagnés.
 - Pas d'émoji : des pictogrammes SVG dessinés. Textes courts, factuels, impersonnels, sans tutoiement ni vouvoiement (« −65 € pour +1 h 19 »).
 - Rien à tirer ou glisser pour voir l'essentiel.
@@ -45,4 +45,4 @@ Ne lire que ce que la demande touche ; aucun document ni `app.js` en entier.
 | Mettre à jour les tarifs (février, mai) | `maj-annuelle` |
 | Essayer l'appli dans le navigateur, captures | `essai-appli` (dépôt privé) |
 
-À la fin d'un chantier : `docs/IDEES.md` à jour (ouvert, écarté), et une entrée en tête de `docs/HISTORIQUE.md`.
+À la fin d'un chantier : `docs/IDEES.md` à jour (ouvert, écarté), et une entrée en tête de `docs/HISTORIQUE.md`, cinq lignes au plus. Passé 50 Ko, ses plus vieux chantiers vont dans `docs/archives/`.
