@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.143.0';
+export const VERSION = '3.143.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -1038,11 +1038,13 @@ function svgNuage(rows, k, nom, W, H, { n = seuilVu, reco = recoId, zone = limit
   const q = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`;
   return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Trajets selon le temps en plus et le prix : ${q(k.escalier.length, 'trajet rentable', 'trajets rentables')}, ${q(k.variantes.length, 'autre trajet', 'autres trajets')}, ${q(k.masques.length + gris.length, 'écarté', 'écartés')}">${svg}</svg>`;
 }
-/** Le nombre de trajets comparés, en titre du graphique : il monte pendant la recherche (3.143.0). */
+const legende = k => legendeNuage(k.escalier.length, k.variantes.length, trouves().length).map(([c, mot]) => `<li><i class="n-l-${c}"></i>${mot}</li>`).join('');
+/** Le nombre de trajets comparés, en titre du graphique : il monte pendant la recherche (3.143.0), et la légende avec lui, sans attendre le prochain dessin (3.143.1). */
 function titrerNuage() {
   const mot = compteTxt(trouves().length); if (!mot) return;
   for (const e of [$('v-ouvrir').querySelector('span'), document.querySelector('.n-tit')]) if (e && e.textContent !== mot) e.textContent = mot;
   $('v-ouvrir').setAttribute('aria-label', `Graphique : ${mot}`);
+  const l = nuageArgs && document.querySelector('.n-leg'), h = l && legende(nuageArgs[1]); if (l && l.innerHTML !== h) l.innerHTML = h;
 }
 function nuage(rows, k, nom) {
   nuageArgs = [rows, k, nom]; titrerNuage();
@@ -1059,7 +1061,7 @@ function nuage(rows, k, nom) {
   const H = Math.round(large ? vignetteGrande ? Math.max(210, Math.min(W * 0.75, innerHeight - 350)) : Math.min(Math.max(W * 0.56, 160), 210)
     : Math.max(240, Math.min(W * 1.1, innerHeight * 0.6 - 140)));   // téléphone : toujours grand, il tient sous la carte (3.44.0)
   cible.innerHTML = (large ? '' : `<figcaption class="n-tit">${compteTxt(trouves().length)}</figcaption>`) + svgNuage(rows, k, nom, W, H)
-    + `<ul class="n-leg">${legendeNuage(k.escalier.length, k.variantes.length, trouves().length).map(([c, mot]) => `<li><i class="n-l-${c}"></i>${mot}</li>`).join('')}</ul>`;
+    + `<ul class="n-leg">${legende(k)}</ul>`;
 }
 // « Méthode de calcul » (3.106.0, idée de l'auteur) : un terrain de jeu. Le résultat et le graphique en haut, les réglages dessous, sur la
 // dernière recherche ; sans recherche, un exemple.

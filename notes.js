@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.143.1', '2027-01-01', 'Graphique : la légende suit le compteur'],
   ['3.143.0', '2027-01-01', 'Le nombre de trajets comparés, en direct'],
   ['3.142.1', '2026-12-31', 'Le nombre de trajets comparés est revenu'],
   ['3.142.0', '2026-12-31', 'Max affiché à partir de 5 € de plus'],

@@ -18,7 +18,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Critique du graphique demandée par l'auteur**, qui s'en sert parfois pour choisir, « mais surtout, il rend visible le travail de l'appli ». Dix trajets : de 43 à 2 153 trajets comparés par recherche. Écran large, on le voit se remplir 99 % du temps ; téléphone ou plié, jamais. Les points se recouvrent (2 153 trajets, moins de 400 taches) : sans le nombre, l'ampleur ne se voit pas.
 - **Le nombre, le même partout** : en titre du graphique (à la place de « Graphique »), dans l'avancement, en bas de la liste (`compteTxt`). Il monte pendant la recherche.
 - **Avancement** : le nombre puis l'étape en cours (choix de l'auteur), au lieu de toutes les étapes à venir et de « 207 testés · 7 nouveaux ». Une ligne au lieu de deux sur téléphone ; à 360 px, deux seulement pour « Sorties-rentrées ».
-- **Nouvelles pistes en bleu** pendant une seconde (`grisVus`, `.n-neuves`), sauf si l'appareil demande moins d'animations. **Légende chiffrée** (`legendeNuage`) ; « Toucher pour choisir » retiré, toucher un point marche toujours.
+- **Nouvelles pistes en bleu** pendant une seconde (`grisVus`, `.n-neuves`), sauf si l'appareil demande moins d'animations. **Légende chiffrée** (`legendeNuage`), à jour en même temps que le titre (3.143.1) ; « Toucher pour choisir » retiré, toucher un point marche toujours.
 - **Gardé** : les noms des zones, même quand la place manque pour tous (choix de l'auteur).
 
 ### Le bas de la liste était perdu : **3.142.1 (31 décembre 2026)**
