@@ -306,9 +306,13 @@ export function ticketSuite(pts, i0, i1, res, opts = {}) {
   // bretelle (3.15.0 : Neuillé-Pont-Pierre → Tours, sortie à Tours Nord sans couple, la bretelle vend Neuillé → Tours).
   const borne = b && r.some(x => [b.E, b.S].some(q => res.gares[q.i].nom === x[0]));
   if ((!r.length && !r.remplace.size) || (!t && b && !borne)) return t;
-  const billets = [...(t?.billets || []).map(x => r.remplace.get(x[0]) && x[0] === x[1] ? r.remplace.get(x[0]) : x), ...r], p1 = billets.reduce((s, x) => s + x[2], 0), p2 = billets.reduce((s, x) => s + x[3], 0);
-  if (!t && (p1 < PRIX_KM[0] * L || p1 > PRIX_FIXE + PRIX_KM[1] * L)) return null;
-  return { billets, p1: +p1.toFixed(2), p2: +p2.toFixed(2) };
+  const c = avecRampes(t, r);
+  return !t && (c.p1 < PRIX_KM[0] * L || c.p1 > PRIX_FIXE + PRIX_KM[1] * L) ? null : c;
+}
+/** Un ticket et les bretelles à péage de sa suite (rampesSuite) : pour le trajet tel quel comme pour ses coupes (3.149.3, les coupes les oubliaient : 1,70 € de trop peu). */
+function avecRampes(t, r) {
+  const billets = [...(t?.billets || []).map(x => r.remplace.get(x[0]) && x[0] === x[1] ? r.remplace.get(x[0]) : x), ...r], p = k => +billets.reduce((s, x) => s + x[k], 0).toFixed(2);
+  return { billets, p1: p(2), p2: p(3) };
 }
 
 /**
@@ -400,6 +404,7 @@ export function abonnement(r, res, jours) {
 export const RAYON_COUPE = 3;      // km : échangeur assez proche du tracé pour y sortir
 export const MAX_COUPES = 2;
 export const FORFAIT_COUPE = 2;    // min : arrêt pour payer puis reprendre un ticket, en plus du détour
+export const RISQUE_COUPE = 3;     // min de plus par coupe, pour juger seulement (file au péage, rond-point chargé, sortie ratée) : 5 avec l'arrêt, choix de l'auteur ; jamais dans la durée affichée (3.149.3)
 export const DETOUR_SUPPOSE = 4;   // min : détour d'une coupe pas encore vérifiée (pour choisir quoi vérifier)
 export const GAIN_MIN = 1;         // € : une coupe qui fait gagner moins n'est pas proposée
 export const DETOUR_MAX = 20;      // min : au-delà, la boucle fait un grand tour (demi-échangeur) : refusée
@@ -437,7 +442,8 @@ export function coupesSuite(pts, i0, i1, res, { rayon = RAYON_PASSE, rayonCoupe 
       if (c && gain > 0 && [seules[a], seules[b]].every(x => !x || c.p1 < x.p1 - 0.005)) options.push({ coupes: [cands[a], cands[b]], ...c, gain });
     }
   }
-  return { base, options };
+  const rampes = c => { const r = rampesSuite(pts, i0, i1, res, c.billets); return r.length || r.remplace.size ? { ...c, ...avecRampes(c, r) } : c; }, b = rampes(base);
+  return { base: b, options: options.map(rampes).map(o => ({ ...o, gain: +(b.p1 - o.p1).toFixed(2) })).filter(o => o.gain > 0) };
 }
 
 /** Coupes possibles d'un trajet, suite par suite (mêmes suites que ticketsTrajet) : [{troncons, base, options}]. */
@@ -456,7 +462,7 @@ export function coupesTrajet(r, res, exclus = new Set(), opts) {
  * La meilleure option à une coupe et la meilleure à deux (deux dans une suite, ou une dans chacune de deux suites),
  * chacune jugée sur son gain moins son temps perdu (1 € toutes les `n` min, le seuil d'économie ; une liste : les
  * meilleures à chaque seuil, 3.46.1) : détour vérifié,
- * ou DETOUR_SUPPOSE tant qu'il ne l'est pas, plus FORFAIT_COUPE par coupe. `detour(cle)` : {min, km, p} si vérifié,
+ * ou DETOUR_SUPPOSE tant qu'il ne l'est pas, plus FORFAIT_COUPE par coupe, et RISQUE_COUPE une fois vérifié. `detour(cle)` : {min, km, p} si vérifié,
  * null si refusé, undefined si pas encore demandé. Renvoie {aVerifier: [échangeur], options} : les échangeurs retenus
  * pas encore vérifiés, et les options retenues dont tous les échangeurs le sont : [{n, gain, min, km,
  * gares: [{i, nom, a, p, min, km, sortie (numéro du panneau, s'il est connu)}], parSuite: {premier tronçon: {billets, p1, p2}}}]. On vérifie, on recommence,
@@ -471,7 +477,7 @@ export function choisirCoupes(sc, res, detour, n = MIN_PAR_EURO) {
   const meilleur = (liste, n) => {
     let m = null;
     for (const x of liste) {
-      const g = gainDe(x), v = g - minDe(x) / n;
+      const g = gainDe(x), v = g - (minDe(x) + RISQUE_COUPE * coupesDe(x).filter(c => detour(c.cle)).length) / n;   // le risque juge un détour mesuré, il n'empêche pas de mesurer
       if (g >= GAIN_MIN && v > 0 && (!m || v > m.v)) m = { x, v };
     }
     return m && m.x;

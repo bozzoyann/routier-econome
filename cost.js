@@ -1170,10 +1170,16 @@ export function classerCrans(items, minRapide, n = MIN_PAR_EURO, nMax = undefine
     .map((k, c, l) => (c === 1 && items[k.choix].eur - items[l[2].choix].eur < PAS_EUR ? entreDeux(items, l[0].choix, k, n)
       : c === 0 && k.choix === l[1].choix && k.choix === l[2].choix && !estQuotidien(minRapide) ? avant(items, k, n) : k));
 }
-/** Les zones du graphique (3.106.0) : la fin du détour de chaque pastille, en minutes de plus que le plus rapide. Un peu au-delà pour son
+/** Max se montre seulement s'il fait gagner au moins `MAX_EUR` de plus qu'Économe, aux prix affichés (3.142.0, choix de l'auteur) : il répétait Économe 6 trajets sur 10. Sinon, il le
+ *  suit. `cache` : le cacher de toute façon (recherche en cours). `maxCache` : caché, dans ces classements. */
+export const MAX_EUR = 5;
+export const replierMax = (l, items, cache = false) => (cache || Math.round(items[l[2].choix].eur) - Math.round(items[l[3].choix].eur) < MAX_EUR ? [...l.slice(0, 3), l[2]] : l);
+export const maxCache = l => l[3].choix === l[2].choix;
+
+/** Les zones du graphique (3.106.0) : la fin du détour de chaque pastille, en minutes de plus que le plus rapide. Pas de zone pour Max caché. Un peu au-delà pour son
  *  recommandé (SOUPLESSE), ou avant, là où Pressé s'arrête (3.60.0). `plus(i)` : les minutes en plus du trajet `i`. Jamais une zone à l'envers. */
 export const zonesDetour = (parCran, minRapide, plus) => parCran.map((c, i) => (c.casse ? plus(c.choix) : Math.max(detourAuto(minRapide, i), plus(c.choix))))
-  .reduce((l, v) => [...l, Math.max(v, l.at(-1) ?? 0)], []);
+  .reduce((l, v) => [...l, Math.max(v, l.at(-1) ?? 0)], []).slice(0, maxCache(parCran) ? 3 : 4);
 
 /** Pressé au même trajet qu'Équilibré et Économe (3.85.0, l'auteur veut au moins trois propositions) : il s'arrête à une marche d'avant.
  *  Elle doit valoir le coup : un quart du gain au moins, trois quarts du détour au plus. La moins chère l'emporte. Aucune : ils restent ensemble. */

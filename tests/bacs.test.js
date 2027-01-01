@@ -99,7 +99,7 @@ test('feuille de route : le bac est une étape, « Jusqu\'au bac » avant lui ; 
   assert.deepEqual(f.map(e => e.peages.map(p => p.prix)), [[], [25], []]);
   const s = parSuisse(); s.ouvrages = ouvragesTraverses(s, hiver);
   const g = feuilleRoute(s, { arrivee: 'Ici', peages: peagesPlaces(s, { toll: VIGNETTE }).peages, villes: [] });
-  assert.deepEqual(g[0].peages, [{ texte: 'Vignette suisse', prix: VIGNETTE, environ: false }]);
+  assert.deepEqual(g[0].peages.map(({ i, ...p }) => p), [{ texte: 'Vignette suisse', prix: VIGNETTE, environ: false }]);
   assert.equal(g.slice(1).flatMap(e => e.peages).length, 0);
 });
 

@@ -13,4 +13,4 @@ test('la jauge : 21 graduations, une grande à chaque quart, et les litres dits 
   assert.match(h, /aria-valuetext="7 L de réserve, 38 L à chaque plein"/); assert.match(h, /aria-labelledby="x-t"/);
 });
 test('le doigt : le cran le plus proche, sans dépasser les bouts', () => assert.deepEqual([-0.2, 0, 0.024, 0.026, 0.5, 1.3].map(cran5), [0, 0, 0, 5, 50, 100]));
-test('un clic à chaque cran, plus fort aux quarts', () => assert.deepEqual([5, 25, 45, 50, 100].map(clic), [8, 22, 8, 22, 22]));
+test('un clic à chaque cran, plus fort aux quarts', () => assert.deepEqual([5, 25, 45, 50, 100].map(clic), [20, 45, 20, 45, 45]));

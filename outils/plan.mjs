@@ -36,11 +36,11 @@ function plan() {
 function chercher(mot) {
   const m = mot.toLowerCase(), max = (l, n) => { l.slice(0, n).forEach(x => console.log(x)); if (l.length > n) console.log(`  … et ${l.length - n} de plus`); };
   const vus = CODE.flatMap(f => { const l = lire(f); return morceaux(l).map(x => ({ ...x, f, fort: x.nom.toLowerCase().includes(m) ? 0 : x.dit.toLowerCase().includes(m) ? 1 : x.section.toLowerCase().includes(m) ? 2 : 9 })); }).filter(x => x.fort < 9);
-  console.log(`# ${mot} : code`); max(vus.sort((a, b) => a.fort - b.fort).map(x => `  ${x.f}:${x.de}-${x.a} ${x.nom}${x.dit ? ` : ${court(x.dit, 110)}` : ''}`), 30);
-  for (const [t, fs, n] of [['page et style', ['index.html', 'styles.css'], 12], ['documents', ['docs/BRIEF.md', 'docs/IDEES.md'], 14]])
-    { console.log(`# ${t}`); max(fs.flatMap(f => lire(f).flatMap((x, i) => (x.toLowerCase().includes(m) ? [`  ${f}:${i + 1} ${autour(x, m, 200)}`] : []))), n); }
-  const h = lire('docs/HISTORIQUE.md'), titres = []; let t = ''; h.forEach((x, i) => { if (x.startsWith('### ')) t = `  docs/HISTORIQUE.md:${i + 1} ${court(x.slice(4), 100)}`; if (t && x.toLowerCase().includes(m)) { titres.push(t); t = ''; } });
-  console.log('# chantiers'); max(titres, 8);
+  console.log(`# ${mot} : code`); max(vus.sort((a, b) => a.fort - b.fort).map(x => `  ${x.f}:${x.de}-${x.a} ${x.nom}${x.dit ? ` : ${court(x.dit, 110)}` : ''}`), 20);
+  for (const [t, fs, n] of [['page et style', ['index.html', 'styles.css'], 12], ['documents', ['docs/BRIEF.md', 'docs/IDEES.md'], 10]])
+    { console.log(`# ${t}`); max(fs.flatMap(f => lire(f).flatMap((x, i) => (x.toLowerCase().includes(m) ? [`  ${f}:${i + 1} ${autour(x, m, 150)}`] : []))), n); }
+  const titres = ['docs/HISTORIQUE.md', 'docs/archives/HISTORIQUE-3.129.md'].flatMap(f => { const l = []; let t = ''; lire(f).forEach((x, i) => { if (x.startsWith('### ')) t = `  ${f}:${i + 1} ${court(x.slice(4), 80)}`; if (t && x.toLowerCase().includes(m)) { l.push(t); t = ''; } }); return l; });
+  console.log('# chantiers'); max(titres, 5);
 }
 function code(nom) {
   const la = CODE.flatMap(f => { const l = lire(f); return morceaux(l).filter(x => x.nom === nom).map(x => `# ${f}:${x.de}-${x.a}\n${l.slice(x.de - 1, x.a).join('\n')}`); });

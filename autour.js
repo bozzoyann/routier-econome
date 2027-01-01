@@ -2,7 +2,7 @@
 // l'écran est dans app.js. Trois services : l'État (prix, horaires), Valhalla (tous les détours en une requête), TomTom avec une clé (horaires
 // qui manquent, trafic aller et retour).
 import { API_CARBU, CHAMPS } from './carburant.js';
-import { nomVille, lireHoraires, ouverture, sansInutiles, parPrix } from './stations.js';
+import { nomVille, lireHoraires, ouverture, sansInutiles, ranger } from './stations.js';
 import { decode } from './cost.js';
 import { dkm } from './mixtes.js';
 
@@ -79,14 +79,14 @@ export const MODES = { rapide: 'La plus rapide', rentable: 'Le meilleur choix' }
 /** Celles qui valent d'être montrées. */
 export const toujours = x => x.ouv.etat === 'ouvert' && !x.ouv.fin;
 export const utiles = l => sansInutiles(l, { ouverte: x => x.ouv.etat === 'ouvert', toujours, eur: x => x.eur });
-/** De la meilleure à la moins bonne. `rentable`, « Le meilleur choix » (3.134.0 ; « La plus rentable » avant : elle coûte parfois 10 centimes de plus) : le plein et le détour en euros, le temps affiché à côté (3.132.0, choix de l'auteur) ; à quelques centimes, la plus proche (parPrix). Une station aux horaires inconnus n'est jamais la première, sauf s'il n'y a que ça. */
-export function classer(l, mode) {
-  const t = mode === 'rapide' ? [...l].sort((a, b) => a.min - b.min || a.eur - b.eur) : parPrix(l, x => x.eur, x => x.min);
-  const i = t.findIndex(x => x.ouv.etat === 'ouvert');
+/** De la meilleure à la moins bonne. `rentable`, « Le meilleur choix » (3.134.0 ; « La plus rentable » avant : elle coûte parfois 10 centimes de plus) : le plein et le détour en euros, plus 1 € par `seuil` minutes (3.141.0) ; à quelques centimes, la plus proche ; puis les autres, par prix (ranger). Une station aux horaires inconnus n'est jamais la première, sauf s'il n'y a que ça. */
+export function classer(l, mode, seuil) {
+  const ouverte = x => x.ouv.etat === 'ouvert'; if (mode !== 'rapide') return ranger(l, x => x.eur, x => x.min, seuil, ouverte);
+  const t = [...l].sort((a, b) => a.min - b.min || a.eur - b.eur), i = t.findIndex(ouverte);
   return i > 0 ? [t[i], ...t.slice(0, i), ...t.slice(i + 1)] : t;
 }
 /** La prochaine à mesurer avec le trafic : la première de chaque mode, puis les deuxièmes. null : c'est fini. */
-export function aSuivre(l, vues) {
-  const r = classer(l, 'rentable'), v = classer(l, 'rapide');
+export function aSuivre(l, vues, seuil) {
+  const r = classer(l, 'rentable', seuil), v = classer(l, 'rapide');
   return [r[0], v[0], r[1], v[1]].find(x => x && !vues.has(x.s.id))?.s || null;
 }

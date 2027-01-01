@@ -64,6 +64,8 @@ test('trafic : la gagnante de chaque mode d\'abord, et les autres suivent le mê
 test('rentable : le prix du plein et du détour ; à quelques centimes, la plus rapide (3.133.0)', () => {
   const l = [{ s: { id: 1 }, eur: 50, min: 10, ouv: { etat: 'ouvert' } }, { s: { id: 2 }, eur: 50.04, min: 8, ouv: { etat: 'ouvert' } }, { s: { id: 3 }, eur: 45, min: 20, ouv: { etat: 'ouvert' } }], ids = m => classer(l, m).map(x => x.s.id);
   assert.deepEqual(ids('rentable'), [3, 2, 1]); assert.deepEqual(classer(l.slice(0, 2), 'rentable').map(x => x.s.id), [2, 1]); assert.deepEqual(ids('rapide'), [2, 1, 3]);
+  // Au seuil d'économie (3.141.0) : 5 € pour 12 min, oui à 1 € pour 4 min, non à 1 € pour 2 min.
+  assert.deepEqual([4, 2].map(s => classer(l, 'rentable', s)[0].s.id), [3, 2]); l[2].ouv = { etat: 'inconnu' }; assert.equal(classer(l, 'rentable', 4)[0].s.id, 2);
 });
 
 test('plus chère et plus loin que la plus rapide ouverte à l\'arrivée : pas montrée, sauf une seule ouverte 24 h/24 (3.118.0)', () => {

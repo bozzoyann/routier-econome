@@ -241,6 +241,13 @@ export function departChoisi(jour, heure, maintenant = new Date()) {
   const [a, mo, j] = jour.split('-').map(Number), d = new Date(a, mo - 1, j, Math.floor(m / 60), m % 60);
   return d > maintenant ? d : null;
 }
+/** L'heure se choisit de 10 en 10 minutes (3.147.0, demande de l'auteur). */
+export const PAS_H = 10;
+/** Ce que propose « Partir à » ou « Arriver à » avant tout réglage : la prochaine heure pleine, ou deux heures de plus pour arriver ; trop tard, le lendemain. */
+export function heureProposee(arriver, maintenant = new Date()) {
+  const h = maintenant.getHours() + (arriver ? 3 : 1), [auj, demain] = joursDepart(maintenant, 2), deux = n => String(n).padStart(2, '0');
+  return h < 24 ? { jour: auj.v, heure: `${deux(h)}:00` } : { jour: demain.v, heure: arriver ? '12:00' : '08:00' };
+}
 /** Heure « 08:30 » (champ du navigateur) → minutes depuis minuit ; null si vide ou illisible. */
 export function lireHeure(t) {
   const m = /^(\d{1,2}):(\d{2})/.exec(t || '');

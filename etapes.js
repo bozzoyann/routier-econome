@@ -429,7 +429,7 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
   let suivant = arrivee;
   return g.map((x, j) => [x, j]).reverse().map(([x, j]) => {
     const m = x.morceaux, t = m[0], i0 = t.i0, i1 = m.at(-1).i1, fin = j === g.length - 1, avant = g[j - 1];
-    const ici = p => (p.i > i0 || j === 0) && (p.i <= i1 || fin), passes = peages.filter(ici), payes = passes.map(({ texte, prix, environ }) => ({ texte, prix, environ }));
+    const ici = p => (p.i > i0 || j === 0) && (p.i <= i1 || fin), passes = peages.filter(ici), payes = passes.map(({ texte, prix, environ, i }) => ({ texte, prix, environ, i }));
     if (t.bac) return { ref: null, auto: false, km: x.km, i0, i1, vers: null, lu: false, panneau: null, bac: t.bac, ensuite: null, puis: [], suite: '', sortie: null, entree: null, peages: payes, coupes: [] };
     const der = m.findLast(y => y.ref === t.ref), verte = !x.auto && estVerte(t.ref, r.pts, i0, der.i1, panneaux?.vertes);
     // Un panneau lu au début de l'étape : plus loin, c'est celui d'une sortie, ou la direction d'après (3.65.0).
@@ -472,7 +472,7 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
     const couleur = n => (x.auto ? 'bleu' : verte && pole(n) ? 'vert' : 'blanc');
     return {
       ref: t.ref, auto: x.auto, km: x.km, i0, i1, vers, lu: !!cap, panneau: vers ? couleur(vers) : null, rues, ensuite: ensuite && !puis.length ? { vers: ensuite, panneau: couleur(ensuite) } : null,
-      puis: noms, suite, tourne: !!ensuite, payeAvant: passes.length > 0 && puis.length > 0 && Math.max(...passes.map(p => p.i)) <= puis[0].i0 + 1, ...(auBac ? { auBac } : {}),
+      puis: noms, suite, iPuis: puis[0]?.i0 ?? null, tourne: !!ensuite, payeAvant: passes.length > 0 && puis.length > 0 && Math.max(...passes.map(p => p.i)) <= puis[0].i0 + 1, ...(auBac ? { auBac } : {}),
       sortie: prise ? { n: numSortie(prise.sortie), ref: prise.ref === t.ref ? null : prise.ref } : null,
       entree: x.auto && avant && !avant.auto ? entrees.find(p => dkm(r.pts[p.i], r.pts[i0]) < 2)?.nom ?? null : null,
       peages: payes, coupes: coupes.filter(ici).map(c => c.nom)
@@ -491,7 +491,34 @@ export function memeCap(l) {
     const a = out.at(-1);
     if (!a || !petite(a) || !petite(e) || !a.vers || a.tourne || e.tourne && !e.ensuite || a.sortie || simple(a.vers) !== simple(e.vers || '')) { out.push(e); continue; }
     const puis = [...new Set([...a.puis, ...(e.ref ? [e.ref] : []), ...e.puis])].filter(x => x !== a.ref);
-    out[out.length - 1] = { ...a, km: a.km + e.km, i1: e.i1, puis, suite: puis.join(', '), ensuite: e.ensuite, tourne: e.tourne, sortie: e.sortie, colle: !e.puis.length, payeAvant: false, peages: [...a.peages, ...e.peages], coupes: [...a.coupes, ...e.coupes] };
+    out[out.length - 1] = { ...a, km: a.km + e.km, i1: e.i1, puis, suite: puis.join(', '), iPuis: a.iPuis ?? e.i0, ensuite: e.ensuite, tourne: e.tourne, sortie: e.sortie, colle: !e.puis.length, payeAvant: false, peages: [...a.peages, ...e.peages], coupes: [...a.coupes, ...e.coupes] };
+  }
+  return out;
+}
+
+/** L'arrêt au plein, une ligne à lui (3.136.0, demande de l'auteur) : l'étape où il tombe se coupe en deux, et la même route continue après lui.
+ *  `arrets` : [{km : du départ, …}], gardé dans `arret` ; `kmA(i)` : les km du départ au rang `i` ; `coupes` : celles de feuilleRoute, pour leur place.
+ *  Avant la première grande route, il vient entre « Départ » et elle : `rues` s'arrête alors à lui. */
+export function poserArrets(l, arrets, pts, kmA, { coupes = [], villes = VILLES } = {}) {
+  const out = [...l];
+  for (const arret of arrets) {
+    let j = Math.max(0, out.findLastIndex(e => kmA(e.i0) <= arret.km)), e = out[j]; if (!e) return out;
+    if (e.bac && j) e = out[--j];   // pas de pompe sur l'eau
+    let i = e.i0; while (i < e.i1 && kmA(i + 1) <= arret.km) i++;
+    i = Math.max(e.i0, Math.min(Math.max(i, e.i0 + 1), e.i1 - 1));
+    const nu = { entree: null, sortie: null, puis: [], suite: '', ensuite: null, peages: [], coupes: [] };
+    if (!j && e.rues && i < e.rues.i1) {
+      const { rues } = e, ref = rues.refs.at(-1) || null;
+      out.splice(0, 1, { ...e, ...nu, arret, ref, auto: false, panneau: null, i0: i, i1: rues.i1, km: rues.km, rues: { ...rues, i1: i, km: kmA(i) } }, { ...e, i0: rues.i1, km: e.km - rues.km, rues: null });
+      continue;
+    }
+    if (!j && e.rues && i === e.rues.i1 && i < e.i1 - 1) i++;   // la route d'abord, le temps d'une ligne
+    // Ce qui vient après la pompe s'écrit après elle : les autres routes, ou la direction suivante une fois sa ville passée.
+    const vire = e.iPuis ?? (e.ensuite && e.vers ? villePassee(e.vers, pts, e.i0, e.i1, villes) : -1), apres = vire > i, rien = { suite: '', ensuite: null };
+    const tot = c => (coupes.find(x => x.nom === c)?.i ?? e.i0) <= i, km = kmA(i) - kmA(e.i0);
+    out.splice(j, 1,
+      { ...e, i1: i, km, sortie: null, peages: e.peages.filter(p => p.i <= i), coupes: e.coupes.filter(tot), ...(apres ? rien : {}) },
+      { ...e, arret, i0: i, km: Math.max(0, e.km - km), entree: null, rues: null, peages: e.peages.filter(p => p.i > i), coupes: e.coupes.filter(c => !tot(c)), ...(apres ? {} : rien) });
   }
   return out;
 }
