@@ -363,6 +363,7 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .trafic-h{font-size:var(--t-s);color:var(--mut)}   /* au quotidien, l'heure de départ, sous la durée */
 .fait-l{display:flex;align-items:center;justify-content:space-between;gap:10px}.fait-l .trafic-h{min-width:0}
 .fait{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1.5px solid var(--bleu);border-radius:var(--r-l);background:none;color:var(--bleu-txt);font:600 var(--t-s) var(--police);cursor:pointer}.fait .pic{width:18px;height:18px}
+.autre-t{margin:0;font-size:var(--t-s);color:var(--mut)}.autre-t b{color:var(--ink)}
 .fait[aria-pressed=true]{background:var(--bleu);color:#fff}   /* « Plein déjà fait » (3.141.0) */
 .dist{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.synth .dist{gap:6px 8px}
 /* Seuil d'économie : une barre segmentée ; le titre passe au-dessus si la place manque */

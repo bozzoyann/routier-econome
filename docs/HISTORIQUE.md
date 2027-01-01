@@ -13,6 +13,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### « Plein déjà fait » annonce un autre trajet : **3.149.1 (1er janvier 2027)**
+
+- **Vu par l'auteur** : le plein fait, le prix monte de 3 €. Le plein n'y est pour rien : le plus rapide perd un arrêt, la limite de temps avance, et l'appli conseille un autre trajet, plus court et un peu plus cher.
+- **Maintenant** (`autreTrajet`) : une ligne sous le bouton, « Autre trajet : 10 min de moins, 3 € de plus », face à ce qui s'affichait avant (comparé aux arrêts d'aujourd'hui, l'écart ne collait pas à l'écran). Rien si le trajet ne change pas ; elle part au premier autre choix.
+- **Écarté** : choisir sans compter les arrêts. L'auteur veut justement trouver le trajet qui en évite un.
+
 ### L'arrivée de près, le temps du calcul : **3.149.0 (1er janvier 2027)**
 
 - **Demande de l'auteur** : dans Waze, on ne sait pas où pointe l'adresse sans zoomer longtemps. Ici, pas d'étape de validation : on regarde pendant que ça calcule, et on arrête si ce n'est pas le bon endroit.

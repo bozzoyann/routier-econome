@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.149.0';
+export const VERSION = '3.149.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -852,7 +852,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <div class="ligne"><span class="prix vide">&nbsp;</span><span class="duree vide">&nbsp;</span></div><div class="vide v-barre"></div>
 <div class="actions">${boutonEtapes(' disabled')}${boutonPlein(null, pleinAttendu(best.r, s))}<button type="button" class="maps" disabled>Maps</button></div>`;
   else synth += `<div class="dist">${estLance ? '<span class="pil pil-rec">Trajet lancé dans Maps</span>' : roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
-<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(tempsDe(best.r))}</span>${mois ? '' : heureHtml(best.r)}${h.plein ? '' : bouchonsTxt(best.r)}${ecart}</div>${faitHtml(best.r, h.plein ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}${h.detour ? ',' : ' et'}` : 'dont'} ${h.plein} min de plein${h.detour ? ` et ${h.detour} min de détour` : ''}</div>` : '')}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
+<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(tempsDe(best.r))}</span>${mois ? '' : heureHtml(best.r)}${h.plein ? '' : bouchonsTxt(best.r)}${ecart}</div>${faitHtml(best.r, h.plein ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}${h.detour ? ',' : ' et'}` : 'dont'} ${h.plein} min de plein${h.detour ? ` et ${h.detour} min de détour` : ''}</div>` : '')}${autreTrajet(best)}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detailSur(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s), h.plein / pleinMin)}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${deRetour && feuilleOuverte ? repriseHtml(false, true) : ''}${boutonMaps(best)}</div>` : ''}<div class="suit" data-suit="${best.r.id}" role="status">${suitHtml(best, rapide.r)}</div>`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
@@ -1448,8 +1448,17 @@ function prendreStation(id, depuis) {
 }
 /** « Plein déjà fait » (3.141.0) : sur la carte, dès qu'un plein est compté à partir de 100 km. Il part de la moitié, mais ça varie ; une touche suffit, une autre l'annule. */
 const faitHtml = (r, dont) => (mois || sous100(r) || !(r.pause || niveau === 100) ? dont : `<div class="fait-l">${dont || '<div class="trafic-h">Aucun plein en route</div>'}<button type="button" class="fait" id="fait" aria-pressed="${niveau === 100}">${niveau === 100 ? trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>') : ''}Plein déjà fait</button></div>`);
+// Le plein fait peut changer le trajet conseillé, donc son prix : on le dit, sinon on croit que le plein coûte (3.149.1). Comparé à ce qui s'affichait juste avant : les deux chiffres se vérifient à l'œil.
+let avantPlein = null;   // { id, min, eur, cran, niveau } au toucher du bouton
+function autreTrajet(x) {
+  const a = avantPlein;
+  if (!a || mois || a.cran !== cran || a.niveau !== niveau || choixMain >= 0 || a.id === x.r.id) return '';
+  const dt = ecartT(a.min, tempsDe(x.r)), e = ecartE(x.c.eur, a.eur), mot = n => (n > 0 ? 'de plus' : 'de moins');
+  const l = [dt && `${fmtT(Math.abs(dt))} ${mot(dt)}`, e && `${nbE(Math.abs(e))} € ${mot(e)}`].filter(Boolean);
+  return `<p class="autre-t" role="status"><b>Autre trajet</b>${l.length ? ` : ${l.join(', ')}` : ''}</p>`;
+}
 $('list').addEventListener('click', e => {
-  if (e.target.closest('#fait')) { niveau = niveau === 100 ? null : 100; pleinPris = null; sansStation = false; render(); $('fait')?.focus({ preventScroll: true }); return; }
+  if (e.target.closest('#fait')) { niveau = niveau === 100 ? null : 100; avantPlein = { id: enTete.x.r.id, min: tempsDe(enTete.x.r), eur: enTete.x.c.eur, cran, niveau }; pleinPris = null; sansStation = false; render(); $('fait')?.focus({ preventScroll: true }); return; }
   const t = e.target.closest('#plein, [data-plein], [data-stations]'); if (!t) return;
   const b = 'stations' in t.dataset ? $('plein') : t; if (!b) return;   // l'étape du plein : comme la pompe
   if (b.id === 'plein') { pleinOuvert = !pleinOuvert; feuilleOuverte = detailOuvert = false; if (etapeVue !== null) voirEtape(etapeVue); }   // un seul volet à la fois
@@ -2317,7 +2326,7 @@ async function run(e) {
     if (expl.etat === 'encours') expl.stop = true;   // une nouvelle recherche arrête l'exploration en cours
     fermerStation();
     expl = { etat: 'aucun' }; course = null;   // la barre repart de zéro
-    pleinOuvert = sansStation = false; pleinPris = null; niveau = null;
+    pleinOuvert = sansStation = false; pleinPris = avantPlein = null; niveau = null;
     const moi = rech = { etat: 'encours', fait: 0, total: 20,   // total affiné en route
       cle: 'iti', compte: '' };
     // Un morceau de trajet : compté dans la barre s'il part vraiment au serveur ; plus rien ne part après « Arrêter ».
