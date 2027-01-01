@@ -19,7 +19,7 @@ import { silhouette } from './silhouettes.js';
 import { chercherStations, stationsProposees, petitTrajet, lireEnseignes, lirePlaces, passagesAvec, autour, nbPleins, reserve, aCocher, PLEIN_MIN, PLEIN_MINS, resteA, dixieme, ouverture } from './stations.js';
 import { jauge, partage, poserJauge, cran5, clic, MOTS } from './jauge.js';
 import { RAYONS, ASSEZ, MONTREES, MODES, urlAutour, lireAutour, aMesurer, corpsTemps, lireTemps, urlHoraires, lireLieux, poserHoraires, lireAllerRetour, chiffrer as chiffrerStations, classer as classerStations, aSuivre, utiles as stationsUtiles, toujours } from './autour.js';
-import { ICI, ICI_A_LIRE, lireTrajets, noterTrajet, historique, nommerPosition, lireFavoris, rangFavori, basculerFavori, renommerFavori, nomAffiche, MAX_NOM, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
+import { ICI, ICI_A_LIRE, lireTrajets, noterTrajet, historique, nommerPosition, lireFavoris, rangFavori, basculerFavori, renommerFavori, nomAffiche, duGps, memeLieu, MAX_NOM, lieuxRecents, nomCourt, lireDeparts, noterDepartConnu, departConnu } from './trajets.js';
 import { ventPrevu, lireVent } from './meteo.js';
 import { garde, viderGarde, compterGarde } from './garde.js';
 import { COMPTEUR, adresseCompte, endroit, rapport } from './mesure.js';
@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.148.0';
+export const VERSION = '3.148.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -3184,7 +3184,7 @@ $('list').addEventListener('click', e => { if (e.target.closest('#garder-l')) ga
 
 // ---------- Suggestions d'adresses ----------
 const TKEY = 'rr-trajets', FKEY = 'rr-favoris', trace = d => `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const HORLOGE = trace('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), ETOILE = trace('<path fill="currentColor" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>'), COCHE = trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), STYLO = trace('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>');
+const HORLOGE = trace('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), ETOILE = trace('<path fill="currentColor" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>'), COCHE = trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), VISEUR = trace('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'), STYLO = trace('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>');
 let trajets = lireTrajets(store.get(TKEY)), favoris = lireFavoris(store.get(FKEY), trajets), renomme = -1;   // `renomme` : le favori dont on change le nom
 function autocompletion(id) {
   const inp = $(id), ul = $(id + '-l');
@@ -3260,8 +3260,11 @@ function majTrajets(touchee) {
   refaire($('favoris'), favoris.map((f, k) => (k === renomme
     ? `<span class="puce on">${ETOILE}<input id="renom" maxlength="${MAX_NOM}" value="${n(f)}" aria-label="Nom du favori" enterkeyhint="done" autocomplete="off"><button type="button" class="stylo" aria-label="Garder ce nom">${COCHE}</button></span>`
     : `<span class="puce${k === i ? ' on' : ''}"><button type="button" data-f="${k}" aria-pressed="${k === i}" aria-label="Aller à ${n(f)}">${ETOILE}<b>${n(f)}</b></button>${k === i ? `<button type="button" class="stylo" data-renom="${k}" aria-label="Renommer ${n(f)}">${STYLO}</button>` : ''}</span>`)).join(''));
+  // La cible à la place de « Ma position » (3.148.1, demande de l'auteur) ; la ville en plus seulement si deux trajets se ressemblent.
+  const bout = (t, ici, la) => (!duGps(t[ici]) || rangFavori(favoris, t[ici]) >= 0 ? n(t[ici])
+    : VISEUR + (t[ici].name !== ICI && l.some(x => x !== t && duGps(x[ici]) && memeLieu(x[la], t[la])) ? ` ${n(t[ici])}` : ''));
   if (touchee) for (const b of $('histo').children) { b.classList.toggle('on', b === touchee); b.firstChild.setAttribute('aria-pressed', b === touchee); }
-  else refaire($('histo'), l.map(t => `<span class="puce h"><button type="button" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="De ${n(t.from)} à ${n(t.to)}">${HORLOGE}<i>${n(t.from)}</i> → <b>${n(t.to)}</b></button></span>`).join(''));
+  else refaire($('histo'), l.map(t => `<span class="puce h"><button type="button" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="De ${n(t.from)} à ${n(t.to)}">${HORLOGE}<i>${bout(t, 'from', 'to')}</i> → <b>${bout(t, 'to', 'from')}</b></button></span>`).join(''));
   $('trajets').hidden = !favoris.length && !$('histo').children.length;
 }
 $('fav').addEventListener('click', () => {
@@ -3281,7 +3284,7 @@ function envoler(source, id, nom) {
   const inp = $(id), a = source.getBoundingClientRect(), b = inp.getBoundingClientRect(), g = document.createElement('span');
   inp.value = nom;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  g.className = 'envol'; g.textContent = source.textContent; g.setAttribute('aria-hidden', 'true'); g.style.left = `${a.left}px`; g.style.top = `${a.top}px`; document.body.append(g);
+  g.className = 'envol'; g.innerHTML = source.innerHTML; g.setAttribute('aria-hidden', 'true'); g.style.left = `${a.left}px`; g.style.top = `${a.top}px`; document.body.append(g);
   const but = `translate(${b.left + parseFloat(getComputedStyle(inp).paddingLeft) - a.left}px,${b.top + b.height / 2 - a.top - g.offsetHeight / 2}px)`;
   g.animate([{ transform: 'scale(.85)' }, { transform: but }], { duration: ENVOL_MS, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).finished.catch(() => {}).then(() => g.remove());
   const s = getComputedStyle(document.documentElement), c = n => s.getPropertyValue(n).trim();

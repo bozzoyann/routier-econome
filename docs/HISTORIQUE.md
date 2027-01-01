@@ -20,6 +20,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Favori** : l'étoile, dans « À », ne dépend plus du départ. Choisi, il montre un crayon : le nom se change dans la pastille (20 lettres), et vaut aussi dans l'historique. Le champ, lui, garde l'adresse : on voit où l'on va. Les trajets épinglés avant deviennent leur destination.
 - **Historique** : « Ma position » y prend le nom de la ville la plus proche (`nommerPosition`), calculé sur l'appareil ; le point reste exact. Avant, tous les départs se confondaient en un seul « Ma position ».
 
+- **3.148.1** : la cible GPS remplace « Ma position » et la ville d'où l'on avait cherché, trop longues dans une pastille (auteur). La ville se lit dans « De » une fois le trajet touché, et dans la pastille si deux trajets vont au même endroit depuis deux positions.
+
 ### Partir à, ou arriver à : **3.147.0 (1er janvier 2027)**
 
 - **Demande de l'auteur** : « je pars à 10 h » ou « j'ai rendez-vous à midi, à quelle heure faut-il que je parte ? ». Partir à une heure existait, caché dans une liste ; arriver à une heure, seulement au quotidien.

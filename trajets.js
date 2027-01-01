@@ -41,6 +41,9 @@ export const rangFavori = (favoris, l) => favoris.findIndex(f => cleLieu(f) === 
 export const basculerFavori = (favoris, l) => { const i = rangFavori(favoris, l); return i < 0 ? [...favoris, lieu(l)] : favoris.filter((f, k) => k !== i); };
 /** Le nom choisi ; vide, celui du lieu revient. */
 export const renommerFavori = (favoris, i, nom) => favoris.map((f, k) => { if (k !== i) return f; const { nom: ancien, ...nu } = f, n = nom.trim().slice(0, MAX_NOM); return n && n !== nomCourt(f.name) ? { ...nu, nom: n } : nu; });
+/** Un lieu venu du GPS : l'historique le montre par la cible de « Ma position » (3.148.1). */
+export const duGps = l => l.name === ICI || l.name.endsWith(GARDEE);
+export const memeLieu = (a, b) => cleLieu(a) === cleLieu(b);
 /** Ce qu'une pastille écrit d'un lieu : son nom choisi s'il est en favori. */
 export const nomAffiche = (favoris, l) => favoris[rangFavori(favoris, l)]?.nom || nomCourt(l.name);
 
