@@ -13,6 +13,15 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### L'arrivée de près, le temps du calcul : **3.149.0 (1er janvier 2027)**
+
+- **Demande de l'auteur** : dans Waze, on ne sait pas où pointe l'adresse sans zoomer longtemps. Ici, pas d'étape de validation : on regarde pendant que ça calcule, et on arrête si ce n'est pas le bon endroit.
+- **Mesuré au vrai rythme** : le prix n'apparaît qu'au bout d'une dizaine de secondes ; d'ici là, la carte montrait des routes de loin, encore changeantes.
+- **Maintenant** (`viserArrivee`) : une adresse se voit à la rue près (400 m de large), une commune dans son ensemble (4 km) ; la carte recule sur le trajet quand le prix arrive, 6 s au moins. Une fois par arrivée ; toucher une pastille ou un trajet l'abrège ; recherche finie, elle n'attend pas. Rien n'est retardé.
+- **Le recul** : celui de Leaflet, d'un niveau à l'autre, passait par une seconde de carte vide ; un cadrage direct, avec un court fondu, le remplace.
+- **Favoris et historique** : un seul logo, en tête de ligne (auteur : sur chaque pastille, il prenait la place du texte) ; une poubelle à côté du nom qu'on change.
+- **Réglette** : une petite vibration à chaque cran, plus forte à l'heure pleine (Chrome ; Firefox ne vibre pas). Un trait sépare l'heure des favoris.
+
 ### Favoris et historique : **3.148.0 (1er janvier 2027)**
 
 - **Demande de l'auteur** : « les favoris, c'est juste les destinations », l'historique garde le trajet entier, avec l'endroit d'où l'on avait cherché ; facile à toucher, sans encombrer.

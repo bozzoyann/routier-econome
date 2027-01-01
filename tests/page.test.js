@@ -64,3 +64,9 @@ test('les détours des stations : rien de mesuré, rien à redessiner (boucle sa
   const f = app.slice(app.indexOf('async function mesurerDetours('), app.indexOf('async function lirePlein('));
   assert.match(f, /v\.mesure = false;\n  if \(v\.detours\.size > avant && pleinVu === r\.pts\) render\(\);/);
 });
+
+test('favoris et historique : un seul logo par ligne, en tête (3.149.0)', () => {
+  assert.equal(page.match(/<div class="ligne-p"><svg class="pic"/g).length, 2);
+  const f = app.slice(app.indexOf('function majTrajets('), app.indexOf("$('fav').addEventListener"));
+  assert.doesNotMatch(f, /HORLOGE|ETOILE/);
+});

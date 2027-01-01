@@ -28,7 +28,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.148.1';
+export const VERSION = '3.149.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -1589,6 +1589,17 @@ function carteAccueil() {
 }
 // `cadrageLibre` : carte déplacée à la main (creerCarte, main) ; les cadrages de l'appli n'y touchent pas.
 let cadrageLibre = false, dernierCadrage = null;
+/** Au début d'une recherche, l'arrivée de près (3.149.0, demande de l'auteur) : tant que le prix se cherche, une dizaine de secondes, on voit où l'appli
+ *  va, à la rue près ; puis la carte recule sur le trajet. Une fois par arrivée ; choisir un trajet l'abrège. Renvoie la largeur à montrer (m), ou 0. */
+const VISEE_MS = 6000;   // au moins, quand le prix vient vite
+let visee = null;
+const finVisee = () => { if (visee) visee.fini = true; };
+function viserArrivee(b) {
+  const cle = `${b.lat},${b.lon}`;
+  if (visee?.cle !== cle) { visee = { cle, t0: Date.now(), fini: false }; setTimeout(() => { if (visee?.cle === cle && !visee.fini && routes.length) render(); }, VISEE_MS + 50); }
+  if (!enCours() || (etatResultat() !== 'noms' && Date.now() - visee.t0 >= VISEE_MS)) visee.fini = true;
+  return visee.fini ? 0 : surDeuxLignes(b.name).length > 1 || parseLatLon(b.name) || duGps(b) ? 400 : 4000;   // une adresse : sa rue ; une commune : son centre
+}
 
 // Tracé allégé pour la carte (800 points au plus : assez pour l'écran, plus fluide sur téléphone), calculé une fois par
 // tracé : la carte se redessine à chaque affichage.
@@ -1710,9 +1721,14 @@ function draw() {
     // Largeur mesurée sur le texte : au premier cadrage, la carte ne l'a pas encore écrit.
     return { p, m, l: Math.min(240, innerWidth * 0.6, Math.max(...nom.map(t => largeurEtiquette(t)))), h: nom.length > 1 ? 57 : 37, sens: p === nord ? ['top', dehors, 'bottom'] : ['bottom', dehors, 'top'] };
   });
-  dernierCadrage = { zone: tous, bouts, traces: [...visibles.keys()] };
-  const c = cadrerNoms(dernierCadrage), cle = `${tous.toBBoxString()} ${c.sens}`;
-  if (cle !== cadrage) { cadrage = cle; if (etapeVue === null) { cadrageLibre = false; carte.fitBounds(tous, c.marges); } }   // une étape montrée reste à l'écran
+  const pres = viserArrivee(ends.b);
+  if (pres) { const e = bouts[1].m.getTooltip(); Object.assign(e.options, { direction: 'top', offset: L.point(POSE.top) }); e.update(); }
+  dernierCadrage = pres ? { zone: L.latLng(B).toBounds(pres) } : { zone: tous, bouts, traces: [...visibles.keys()] };
+  const c = cadrerNoms(dernierCadrage), cle = pres ? 'arrivée' : `${tous.toBBoxString()} ${c.sens}`, recule = cadrage === 'arrivée' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (cle === cadrage) return;
+  cadrage = cle; if (etapeVue !== null) return;   // une étape montrée reste à l'écran
+  cadrageLibre = false; carte.fitBounds(dernierCadrage.zone, { ...c.marges, ...(pres || recule ? { animate: false } : {}) });
+  if (recule) $('carte').animate([{ transform: 'scale(1.3)', opacity: 0 }, {}], { duration: 500, easing: 'cubic-bezier(.2,.7,.2,1)' });   // le recul de Leaflet passe par une seconde de carte vide
 }
 
 // Placement des repères : chacun essaie une étiquette à droite, à gauche, au-dessus puis au-dessous de son point, et garde le premier
@@ -1837,13 +1853,14 @@ function marges() {
 
 /** Le recommandé d'un cran, même après un choix à la main : pastille, ou son tracé sur la carte. */
 function prendreCran(c) {
+  finVisee();
   cran = c; limiteAuto = true; choixMain = -1; render();
   if (cadrageLibre) retrouverTrajet();
 }
 /** Choisit un trajet (graphique, liste) : la carte du résultat, la carte et Maps suivent. Le recommandé, lui, rend la main à l'appli.
  *  `surPlace` : sans remonter à la carte du résultat. */
 function choisir(id, surPlace = false) {
-  limiteAuto = id === recoId; choixMain = limiteAuto ? -1 : id;
+  finVisee(); limiteAuto = id === recoId; choixMain = limiteAuto ? -1 : id;
   render(); if (cadrageLibre) retrouverTrajet();
   if (!surPlace) defilerDoux(behavior => scrollTo({ top: versCadre('.dist'), behavior }));   // le résultat, qui vient de changer
 }
@@ -2210,7 +2227,7 @@ function heurePassee() {
 let reposeT = 0;
 $('reglette').addEventListener('scroll', () => {
   if (!$('reglette').offsetParent) return;
-  const n = Math.round($('reglette').scrollLeft / CRAN_PX); if (n !== cranH()) poserHeure(n, false);
+  const n = Math.round($('reglette').scrollLeft / CRAN_PX); if (n !== cranH()) { poserHeure(n, false); navigator.vibrate?.(n % (60 / PAS_H) ? 20 : 45); }   // un cran, un tic ; plus fort à l'heure pleine (Chrome)
   clearTimeout(reposeT); reposeT = setTimeout(heurePassee, 400);   // une fois la réglette posée
 }, { passive: true });
 $('quand').addEventListener('click', e => {
@@ -3184,7 +3201,7 @@ $('list').addEventListener('click', e => { if (e.target.closest('#garder-l')) ga
 
 // ---------- Suggestions d'adresses ----------
 const TKEY = 'rr-trajets', FKEY = 'rr-favoris', trace = d => `<svg class="pic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-const HORLOGE = trace('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), ETOILE = trace('<path fill="currentColor" d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>'), COCHE = trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), VISEUR = trace('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'), STYLO = trace('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>');
+const HORLOGE = trace('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), POUBELLE = trace('<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 12.5h9l1-12.5M10.2 10.5v5.5M13.8 10.5v5.5"/>'), COCHE = trace('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), VISEUR = trace('<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'), STYLO = trace('<path d="M4 20h4L19 9l-4-4L4 16v4z"/>');
 let trajets = lireTrajets(store.get(TKEY)), favoris = lireFavoris(store.get(FKEY), trajets), renomme = -1;   // `renomme` : le favori dont on change le nom
 function autocompletion(id) {
   const inp = $(id), ul = $(id + '-l');
@@ -3258,13 +3275,14 @@ function majTrajets(touchee) {
   if (i !== renomme) renomme = -1;
   $('fav').hidden = !to || to.name === ICI; $('fav').setAttribute('aria-pressed', String(i >= 0));
   refaire($('favoris'), favoris.map((f, k) => (k === renomme
-    ? `<span class="puce on">${ETOILE}<input id="renom" maxlength="${MAX_NOM}" value="${n(f)}" aria-label="Nom du favori" enterkeyhint="done" autocomplete="off"><button type="button" class="stylo" aria-label="Garder ce nom">${COCHE}</button></span>`
-    : `<span class="puce${k === i ? ' on' : ''}"><button type="button" data-f="${k}" aria-pressed="${k === i}" aria-label="Aller à ${n(f)}">${ETOILE}<b>${n(f)}</b></button>${k === i ? `<button type="button" class="stylo" data-renom="${k}" aria-label="Renommer ${n(f)}">${STYLO}</button>` : ''}</span>`)).join(''));
+    ? `<span class="puce on"><input id="renom" maxlength="${MAX_NOM}" value="${n(f)}" aria-label="Nom du favori" enterkeyhint="done" autocomplete="off"><button type="button" class="stylo jeter" data-jeter="${k}" aria-label="Retirer ${n(f)} des favoris">${POUBELLE}</button><button type="button" class="stylo" aria-label="Garder ce nom">${COCHE}</button></span>`
+    : `<span class="puce${k === i ? ' on' : ''}"><button type="button" data-f="${k}" aria-pressed="${k === i}" aria-label="Aller à ${n(f)}"><b>${n(f)}</b></button>${k === i ? `<button type="button" class="stylo" data-renom="${k}" aria-label="Renommer ${n(f)}">${STYLO}</button>` : ''}</span>`)).join(''));
   // La cible à la place de « Ma position » (3.148.1, demande de l'auteur) ; la ville en plus seulement si deux trajets se ressemblent.
   const bout = (t, ici, la) => (!duGps(t[ici]) || rangFavori(favoris, t[ici]) >= 0 ? n(t[ici])
     : VISEUR + (t[ici].name !== ICI && l.some(x => x !== t && duGps(x[ici]) && memeLieu(x[la], t[la])) ? ` ${n(t[ici])}` : ''));
   if (touchee) for (const b of $('histo').children) { b.classList.toggle('on', b === touchee); b.firstChild.setAttribute('aria-pressed', b === touchee); }
-  else refaire($('histo'), l.map(t => `<span class="puce h"><button type="button" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="De ${n(t.from)} à ${n(t.to)}">${HORLOGE}<i>${bout(t, 'from', 'to')}</i> → <b>${bout(t, 'to', 'from')}</b></button></span>`).join(''));
+  else refaire($('histo'), l.map(t => `<span class="puce h"><button type="button" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="De ${n(t.from)} à ${n(t.to)}"><i>${bout(t, 'from', 'to')}</i> → <b>${bout(t, 'to', 'from')}</b></button></span>`).join(''));
+  for (const id of ['favoris', 'histo']) $(id).parentNode.hidden = !$(id).children.length;
   $('trajets').hidden = !favoris.length && !$('histo').children.length;
 }
 $('fav').addEventListener('click', () => {
@@ -3273,6 +3291,7 @@ $('fav').addEventListener('click', () => {
   if (favoris.length > n) $('favoris').scrollLeft = $('favoris').scrollWidth;   // le nouveau se voit, avec son crayon
 });
 function garderNom(nom) { if (renomme < 0) return; const i = renomme; renomme = -1; garderFavoris(nom === null ? favoris : renommerFavori(favoris, i, nom)); }
+$('favoris').addEventListener('mousedown', e => { if (e.target.closest('.stylo')) e.preventDefault(); });   // le champ garde le focus : sinon il se ferme avant que la poubelle soit touchée
 $('favoris').addEventListener('focusout', e => { if (e.target.id === 'renom') garderNom(e.target.value); });
 $('favoris').addEventListener('keydown', e => {
   if (e.target.id !== 'renom' || (e.key !== 'Enter' && e.key !== 'Escape')) return;
@@ -3293,8 +3312,10 @@ function envoler(source, id, nom) {
 }
 // Un favori remplit l'arrivée, un trajet les deux champs ; la recherche attend « Comparer » : l'heure, les astuces et le véhicule viennent après (3.147.0, demande de l'auteur).
 $('trajets').addEventListener('click', e => {
-  const b = e.target.closest('button'), { f, v, renom } = b?.dataset || {}, la = l => (l.name === ICI ? ICI_A_LIRE : l);
+  const b = e.target.closest('button'), { f, v, renom, jeter } = b?.dataset || {}, la = l => (l.name === ICI ? ICI_A_LIRE : l);
   if (renom) { renomme = +renom; majTrajets(); $('renom').focus(); $('renom').select(); return; }
+  if (jeter) { renomme = -1; garderFavoris(favoris.filter((x, k) => k !== +jeter)); return; }
+  if (b?.matches('.stylo')) { garderNom($('renom').value); return; }
   const t = f ? { to: favoris[+f] } : trajets[v]; if (!t || $('go').disabled) return;
   if (t.from) { choix.from = la(t.from); envoler(b.querySelector('i'), 'from', choix.from.name); }
   const { nom, ...to } = la(t.to); choix.to = to; envoler(b.querySelector('b'), 'to', to.name);
