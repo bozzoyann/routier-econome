@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.147.0', '2027-01-01', 'Partir à, ou arriver à, l\'heure voulue'],
   ['3.146.1', '2027-01-01', 'Sortie-rentrée : « au péage », écrit dessous'],
   ['3.146.0', '2027-01-01', 'Astuces sur une seule ligne'],
   ['3.145.0', '2027-01-01', 'Départ : « Ma position » d\'office'],

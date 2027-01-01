@@ -25,10 +25,10 @@ import { garde, viderGarde, compterGarde } from './garde.js';
 import { COMPTEUR, adresseCompte, endroit, rapport } from './mesure.js';
 import { completer, fidele, urlGps, lireGps, ETAPES_MAX } from './suivi-maps.js';
 import * as lance from './lance.js';
-import { requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
+import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.146.1';
+export const VERSION = '3.147.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -99,6 +99,7 @@ let petit = false, cents = false;   // sous une heure (3.92.0) : tout le tracé 
 let arrivee = null, maintenant = false;
 let parti = Date.now();   // l'heure de la recherche (3.108.0) : le départ des heures de passage quand on part maintenant ; elle ne bouge pas en route
 let depart = null;   // heure de départ choisie (3.62.0) pour les résultats affichés (Date) ; null : maintenant
+let pour = null, quandVu = '';   // heure d'arrivée voulue (3.147.0, Date) : `depart` n'est alors qu'une estimation (vent, vignette), chaque trajet a le sien (departDe) ; ce qui est affiché
 // Jours de travail par mois (3.32.0, réglable) : 20 par défaut ; un trajet par jour, sans le retour (3.90.0).
 let jours = JOURS_MOIS;
 const lireJours = v => { const n = Math.round(nombre(v)); return n >= 1 && n <= 31 ? n : JOURS_MOIS; };
@@ -851,7 +852,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <div class="ligne"><span class="prix vide">&nbsp;</span><span class="duree vide">&nbsp;</span></div><div class="vide v-barre"></div>
 <div class="actions">${boutonEtapes(' disabled')}${boutonPlein(null, pleinAttendu(best.r, s))}<button type="button" class="maps" disabled>Maps</button></div>`;
   else synth += `<div class="dist">${estLance ? '<span class="pil pil-rec">Trajet lancé dans Maps</span>' : roles(best)}<span class="titre">${esc(base(best))}</span></div>${astuces(best.r)}
-<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(tempsDe(best.r))}</span>${mois || depart ? '' : `<span class="arr">arrivée ${heureTxt(arriveeDe(best.r))}</span>`}${h.plein ? '' : bouchonsTxt(best.r)}${ecart}</div>${faitHtml(best.r, h.plein ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}${h.detour ? ',' : ' et'}` : 'dont'} ${h.plein} min de plein${h.detour ? ` et ${h.detour} min de détour` : ''}</div>` : '')}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${depart && !mois ? `<div class="trafic-h dep-arr"><span>Départ ${quandTxt(depart)}</span> <span>arrivée ${heureTxt(+depart + tempsDe(best.r) * 6e4)}</span></div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
+<div class="ligne"><span class="prix">${nbE(pb.tot)} €${unMois}${best.r.ouvrages.some(o => o.inconnu) ? '<small class="mois">+ bac</small>' : ''}</span><span class="duree">${fmtT(tempsDe(best.r))}</span>${mois ? '' : heureHtml(best.r)}${h.plein ? '' : bouchonsTxt(best.r)}${ecart}</div>${faitHtml(best.r, h.plein ? `<div class="trafic-h">${bouchonsTxt(best.r) ? `${bouchonsTxt(best.r).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()}${h.detour ? ',' : ' et'}` : 'dont'} ${h.plein} min de plein${h.detour ? ` et ${h.detour} min de détour` : ''}</div>` : '')}${mois ? `<div class="trafic-h">${unTrajet(best.c)}</div>` : ''}${best.r.trafic?.arrivee != null ? `<div class="trafic-h">${departTxt(best.r.trafic)}</div>${plusTotTxt(best.r.src || best.r)}` : ''}
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detailSur(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s), h.plein / pleinMin)}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${deRetour && feuilleOuverte ? repriseHtml(false, true) : ''}${boutonMaps(best)}</div>` : ''}<div class="suit" data-suit="${best.r.id}" role="status">${suitHtml(best, rapide.r)}</div>`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
@@ -868,7 +869,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const gauche = cleTT ? `<span>Arriver à</span><input type="time" id="arrivee" value="${hh}">` : '<span>Chaque jour</span>';
   const quot = !court ? '' : `<li class="quot-li"><div class="quot-l"><span class="pil pil-beta">Bêta</span><span>${mois ? `Trajet quotidien · ${jours} aller${jours > 1 ? 's' : ''} par mois` : 'Trajet unique'}</span></div>`
     + `<div class="quot-seg" role="group" aria-label="Moment du trajet"><label class="qs${mois ? ' on' : ''}" data-q="mois">${gauche}</label>`
-    + `<button type="button" class="qs${mois ? '' : ' on'}" data-q="maint" aria-pressed="${!mois}">${depart ? `Départ ${quandTxt(depart)}` : 'Partir maintenant'}</button></div></li>`;
+    + `<button type="button" class="qs${mois ? '' : ' on'}" data-q="maint" aria-pressed="${!mois}">${pour ? `Arriver ${quandTxt(pour)}` : depart ? `Départ ${quandTxt(depart)}` : 'Partir maintenant'}</button></div></li>`;
   // En route, un autre trajet fait gagner assez : le garder ou changer (3.109.0). Au-dessus de tout, seulement quand c'est sûr.
   // Leurs noms : ce qui les distingue l'un de l'autre, pas de tous les autres.
   const deux = choisir2 ? [best, autreMieux].map(x => x.r.src || x.r) : [];
@@ -1291,14 +1292,22 @@ function feuilleHtml({ l, tard, min, depart, jumeau }, fige = false) {
   return `<ol class="fr" aria-label="Feuille de route">${tard ? `<li class="${tard.refs.length ? `r${tard.refs.at(-1)[0]}` : ''}">${ligne(heure(0), '<b>Départ</b>')}<span class="fr-l fr-r"><span class="fr-km"><span data-km="${tard.km.toFixed(1)}">${kmEntier(tard.km)}</span></span><i></i><span class="fr-d">${tard.refs.length ? `par ${tard.refs.slice(-3).join(', ')}` : ''}</span></span></li>` : ''}${l.map(etape).join('')}<li class="fin">${ligne(heure(min.length - 1), `${quitte(l.at(-1))}<b>Arrivée</b>`)}</li></ol>${l.some(e => e.panneau && !e.lu) ? '<p class="fr-note"><i class="fr-pan blanc deduit" aria-hidden="true"></i>Direction déduite, le panneau peut différer</p>' : ''}`;
 }
 /** L'arrivée (ms), à la minute : départ et durée arrondis avant de s'ajouter, pour que les écarts affichés tombent juste. */
-const aLaMinute = t => Math.floor(t / 6e4) * 6e4, arriveeDe = r => aLaMinute(+(depart || parti)) + Math.round(tempsDe(r)) * 6e4;
+const aLaMinute = t => Math.floor(t / 6e4) * 6e4, arriveeDe = r => aLaMinute(departDe(r)) + Math.round(tempsDe(r)) * 6e4;
 /** Sur une ligne de l'escalier : l'heure d'arrivée, ou celle du départ quand on a choisi l'heure d'arrivée (3.114.0, demande de l'auteur). Trajet quotidien sans heure : la durée. */
 function heureLigne(r) {
+  if (pour && arriveeDe(r) <= +pour) return `<span class="duree">départ ${heureTxt(departDe(r))}</span>`;
   if (!mois) { const t = arriveeDe(r); return `<span class="duree" data-t="${t}">arrivée ${heureTxt(t)}</span>`; }
   return `<span class="duree">${arrivee != null && cleTT ? `départ ${hTxt((arrivee - Math.round(r.min) + 1440) % 1440)}` : fmtT(r.min)}</span>`;
 }
-/** Le départ (ms) des heures de passage : l'heure choisie, celle de la recherche, ou au quotidien celle qui fait arriver à l'heure ; null si elle n'est pas connue. */
+/** À côté de la durée : l'arrivée, ou quand partir pour être à l'heure voulue (3.147.0). L'heure choisie, elle, est en haut, sous le trajet (pQuand). */
+function heureHtml(r) {
+  const t = departDe(r), a = arriveeDe(r), j = x => nomJour(new Date(x));
+  if (!pour) return `<span class="arr">arrivée ${heureTxt(a)}</span>`;
+  return a > +pour ? `<span class="arr tard">arrivée ${heureTxt(a)}, trop tard</span>` : `<span class="arr">partir ${j(t) === j(pour) ? '' : `${j(t)} `}à ${heureTxt(t)}</span>`;
+}
+/** Le départ (ms) des heures de passage : l'heure choisie, celle de la recherche, celle qui fait arriver à l'heure ; null si elle n'est pas connue. */
 function departDe(r, mois) {
+  if (pour && !mois) return Math.max(aLaMinute(parti), +pour - Math.round(tempsDe(r)) * 6e4);
   if (!mois) return +(depart || parti);
   const t = (r.src || r).trafic || r.trafic, d = t?.depart ? Date.parse(t.depart) : NaN;
   return Number.isNaN(d) ? null : d;
@@ -1344,7 +1353,7 @@ function plein(r, s, c) {
 /** Le vrai détour de chaque station (3.67.5) : une requête chacune, `MESURES` au plus par trajet. S'arrête si on passe à un autre trajet, reprend au retour. */
 async function mesurerDetours(r, v) {
   if (v.mesure) return;
-  v.mesure = true;
+  v.mesure = true; const avant = v.detours.size;
   const pts = (r.src || r).pts, parti = () => pleinVu !== r.pts || enCours(), entre = x => [...autour(pts, x.km, x.sortie ? 8 : 3), x.p];
   if (sous100(r)) for (let l; !parti() && (l = v.utiles.filter(x => !v.detours.has(x.id)).slice(0, LOT_DETOURS)).length;) {   // cinq à la fois : quatre requêtes
     const d = await detoursPar(l.map(entre));
@@ -1363,7 +1372,7 @@ async function mesurerDetours(r, v) {
     if (pleinVu === r.pts) render();
   }
   v.mesure = false;
-  if (pleinVu === r.pts) render();
+  if (v.detours.size > avant && pleinVu === r.pts) render();   // rien de mesuré (recherche en cours) : redessiner relançait la mesure, sans fin (3.147.0)
 }
 async function lirePlein(pts, carbu) {
   const v = { carbu, l: null, detours: new Map() };
@@ -2184,32 +2193,65 @@ function demanderVent(a, b) {
   const n = ++ventN, t0 = depart ? +depart : Date.now(); vent = null;
   ventPrevu(a, b, depart && t0).then(json => { if (n !== ventN || !json) return; vent = { json, t0 }; if (routes.length) render(); });
 }
-// Heure de départ (3.62.0) : « Maintenant », ou un jour et une heure.
+// Quand (3.62.0) : « Maintenant », ou un jour et une heure, de départ ou d'arrivée (3.147.0). `#jour` vide : maintenant.
+let arriver = false;
+const CRAN_PX = 14, cranH = () => Math.round((lireHeure($('heure').value) ?? 480) / PAS_H);   // la réglette : un cran, dix minutes
+$('reglette').innerHTML = Array.from({ length: 1440 / PAS_H }, (_, i) => `<i${i % (60 / PAS_H) ? '' : ` data-h="${i / (60 / PAS_H)} h"`}></i>`).join('');
+function poserHeure(n, glisser = true) {
+  n = Math.min(1440 / PAS_H - 1, Math.max(0, n));
+  $('heure').value = `${String(Math.floor(n * PAS_H / 60)).padStart(2, '0')}:${String(n * PAS_H % 60).padStart(2, '0')}`; $('heure-t').textContent = hTxt(n * PAS_H);
+  if (glisser) $('reglette').scrollLeft = n * CRAN_PX;
+}
+/** Aujourd'hui, à une heure déjà passée : demain. */
+function heurePassee() {
+  const [auj, demain] = joursDepart();
+  if ($('jour').value === auj.v && !departChoisi(auj.v, $('heure').value)) { $('jour').value = demain.v; }
+}
+let reposeT = 0;
+$('reglette').addEventListener('scroll', () => {
+  if (!$('reglette').offsetParent) return;
+  const n = Math.round($('reglette').scrollLeft / CRAN_PX); if (n !== cranH()) poserHeure(n, false);
+  clearTimeout(reposeT); reposeT = setTimeout(heurePassee, 400);   // une fois la réglette posée
+}, { passive: true });
+$('quand').addEventListener('click', e => {
+  const p = e.target.closest('[data-pas]'), b = e.target.closest('[data-quand]');
+  if (p) { poserHeure(cranH() + +p.dataset.pas); heurePassee(); }
+  if (!b) return;
+  arriver = b.dataset.quand === 'arriver';
+  if (!b.dataset.quand) $('jour').value = '';
+  else if (!$('jour').value) { const h = heureProposee(arriver); $('jour').value = h.jour; $('heure').value = h.heure; }
+  majQuand();
+});
 function majQuand() {
   const v = $('jour').value;
-  $('jour').innerHTML = '<option value="">Maintenant</option>' + joursDepart().map(j => `<option value="${j.v}">${j.nom}</option>`).join('');
+  $('jour').innerHTML = '<option value="" hidden></option>' + joursDepart().map(j => `<option value="${j.v}">${j.nom}</option>`).join('');
   $('jour').value = v; if ($('jour').selectedIndex < 0) $('jour').value = '';
-  $('quand').hidden = !cleTT; $('heure-l').hidden = !$('jour').value;
+  const m = !$('jour').value ? '' : arriver ? 'arriver' : 'partir';
+  $('quand').hidden = !cleTT; $('heure-c').hidden = !m; for (const b of $('quand').querySelectorAll('[data-quand]')) b.setAttribute('aria-pressed', b.dataset.quand === m);
+  poserHeure(cranH());
+}
+const quandChoisi = () => (cleTT ? departChoisi($('jour').value, $('heure').value) : null), cleQuand = () => { const d = quandChoisi(); return d ? `${arriver}${+d}` : ''; };
+/** L'heure choisie passe aux résultats ; `min` : la durée à peu près, pour estimer le départ quand c'est l'arrivée qui est choisie. */
+function poserQuand(min) {
+  const d = lireQuand(); quandVu = cleQuand(); pour = d && arriver ? d : null;
+  depart = pour ? new Date(Math.max(Date.now(), +pour - min * 6e4)) : d;
+  $('pQuand').hidden = !d; $('pQuand').textContent = d ? `${pour ? 'Arriver' : 'Partir'} ${quandTxt(d)}` : '';
 }
 function lireQuand() {
-  const d = cleTT ? departChoisi($('jour').value, $('heure').value) : null;
+  const d = quandChoisi();
   if (!d) $('jour').value = '';
   majQuand();
   return d;
 }
-$('quand').addEventListener('change', e => {
-  const j = $('jour'), h = $('heure'), [auj, demain] = joursDepart(), suivante = new Date().getHours() + 1;
-  if (!h.value) h.value = '08:00';
-  // Heure déjà passée : « Aujourd'hui » vient d'être choisi, la prochaine heure pleine ; sinon, le lendemain.
-  if (j.value === auj.v && !departChoisi(j.value, h.value)) { if (e.target === j && suivante < 24) h.value = `${String(suivante).padStart(2, '0')}:00`; else j.value = demain.v; }
-  majQuand();
+$('jour').addEventListener('change', () => {   // « Aujourd'hui » à une heure passée : la prochaine qui va
+  const h = heureProposee(arriver); if ($('jour').value === h.jour && !quandChoisi()) $('heure').value = h.heure;
+  heurePassee(); majQuand();
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) majQuand(); });   // l'appli rouverte le lendemain : les jours suivent
 // Même trajet, autre heure : les pistes restent, seuls le trafic et le vent sont redemandés.
 function autreHeure() {
-  const d = lireQuand();
-  if (+d === +depart) return;
-  depart = d; parti = Date.now(); limiteAuto = true; choixMain = -1; if (d) enRoute = false;
+  if (cleQuand() === quandVu) return;
+  poserQuand(Math.min(...routes.map(r => r.min))); parti = Date.now(); limiteAuto = true; choixMain = -1; if (depart) enRoute = false;
   demanderVent(ends.a, ends.b); oublierTT(); routes = ranger(trouves()); render();
 }
 
@@ -2222,7 +2264,7 @@ async function run(e) {
   }
   fiche = ajoute = tousVus = false; majGarage();
   if (onglet === 'station') return trouverStation();
-  if (!sta && !$('fermer').hidden && !$('f').classList.contains('replie') && routes.length && rech.etat === 'fini' && +departChoisi($('jour').value, $('heure').value) !== +depart
+  if (!sta && !$('fermer').hidden && !$('f').classList.contains('replie') && routes.length && rech.etat === 'fini' && cleQuand() !== quandVu
     && $('from').value === avantModif.from && $('to').value === avantModif.to && !datee(ends.a) && !datee(ends.b)) { autreHeure(); avantModif = lireModif(); fermerModif(); return; }
   const st = $('st'), go = $('go'); st.className = ''; go.disabled = true; $('fermer').hidden = true;
   majEveil();   // tout de suite, dans le geste du clic
@@ -2245,7 +2287,7 @@ async function run(e) {
     choix = { from: a, to: b };
     store.set('vpt-od', { from: $('from').value, to: $('to').value, cfrom: a, cto: b });
     garderTrajets(noterTrajet(trajets, a, b));
-    depart = lireQuand(); parti = Date.now();
+    poserQuand(dkm([a.lat, a.lon], [b.lat, b.lon])); parti = Date.now();   // un kilomètre à vol d'oiseau, une minute
     // En route sur le trajet lancé dans Maps (3.109.0) : ce qu'il en reste entre dans la comparaison, et la recherche part de la bonne chaussée.
     lancee = lance.lire(store.get(LKEY)); lanceR = null; enRoute = revenu = false; autreMieux = null;
     const suite = lancee && a.name === ICI && !depart ? lance.ou(lancee, vrai, b) : { etat: 'autre' };
@@ -2348,7 +2390,7 @@ function poserOnglet(o) {
   for (const b of document.querySelectorAll('[data-onglet]')) b.setAttribute('aria-pressed', b.dataset.onglet === o);
   $('f').classList.toggle('station', st);
   $('from').required = $('to').required = !st;   // champ vide : autour de sa position
-  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'Départ'; $('go-t').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires'; $('sansveh').textContent = `Choisir un véhicule pour ${st ? 'trouver une station' : 'comparer'}`;
+  $('from').placeholder = st ? ICI : 'ex. : Toulouse'; $('from-t').textContent = st ? 'Autour de' : 'De'; $('from').setAttribute('aria-label', st ? 'Autour de' : 'Départ'); $('go-t').textContent = st ? 'Trouver une station' : 'Comparer les itinéraires'; $('sansveh').textContent = `Choisir un véhicule pour ${st ? 'trouver une station' : 'comparer'}`;
   $('modif-t').textContent = st ? 'Modifier la recherche' : 'Modifier le trajet';
   $('st').className = ''; $('st').textContent = ''; majTrajets();
 }
@@ -2382,7 +2424,7 @@ async function trouverStation() {
     if (!chiffrerStations(l, o).length) return rate('Aucune station ouverte et accessible autour de ce lieu.');
     st.textContent = ''; quitterTrajet();
     const moi = sta = { ...o, cuve: s.cuve, de, l, vues: new Set(), mode: 'rentable', pris: null, encours: true, trafic: !!cleTT };
-    $('pDep').textContent = 'Stations autour de'; $('pArr').textContent = de.name;
+    $('pDep').textContent = 'Stations autour de'; $('pQuand').hidden = true; $('pArr').textContent = de.name;
     $('f').classList.add('replie'); $('regl').open = false; $('fond').hidden = false; $('sta').hidden = false; document.body.classList.add('resultats');
     $('sta-j').innerHTML = jauge({ id: 'sta-n', titre: 'Réservoir maintenant', cuve: s.cuve, v: s.reste });   // il manque son plein habituel
     cadrageLibre = false; cadrage = ''; cartePleine(false); montrerSta(); scrollTo(0, 0); compter('station');
@@ -2531,16 +2573,17 @@ async function tempsTT(r, moi) {
     if (t) t.arrivee = moi.arrivee;
     return suivi(t, r.km) ? t : null;
   }
-  // Heure de départ choisie (3.62.0) : `apres`, les minutes déjà roulées au début d'un morceau.
-  const a = (apres = 0) => { const t = moi.depart && +moi.depart + apres * 6e4; return t > Date.now() + 6e4 ? { departAt: isoLocal(new Date(t)) } : null; };   // heure passée entre-temps : maintenant
+  // Heure choisie (3.62.0) : `apres`, les minutes déjà roulées au début d'un morceau. Arrivée choisie (3.147.0) : TomTom la prend telle quelle pour un trajet entier.
+  const a = (apres = 0) => { const t = (moi.pour ? +moi.pour - r.min * 6e4 : +moi.depart) + apres * 6e4; return t > Date.now() + 6e4 ? { departAt: isoLocal(new Date(t)) } : null; };   // heure passée entre-temps : maintenant
+  const entier = moi.pour && a() ? { arriveAt: isoLocal(moi.pour) } : a();
   let t;
-  try { t = await appelTT(r.pts, moi, a(), moi.libre || 0); }
+  try { t = await appelTT(r.pts, moi, entier, moi.libre || 0); }
   catch (e) {   // sans réponse : une rue des bouts le fait caler (trafic.js BOUT_LIBRE) ; retenu pour toute la recherche
     if (e.refus || moi.libre || r.km < 10 * BOUT_LIBRE) throw e;
-    t = await appelTT(r.pts, moi, a(), BOUT_LIBRE);
+    t = await appelTT(r.pts, moi, entier, BOUT_LIBRE);
     moi.libre = BOUT_LIBRE;
   }
-  if (r.km < MORCEAU_KM) t = await sansCrochet(t, r, moi, a(), moi.libre || 0);
+  if (r.km < MORCEAU_KM) t = await sansCrochet(t, r, moi, entier, moi.libre || 0);
   if (suivi(t, r.km) || r.km < MORCEAU_KM * 1.3 || moi.requetes >= BUDGET) return suivi(t, r.km) ? t : null;
   const bouts = [];
   for (const m of morceauxTT(r.pts)) bouts.push(await appelTT(m, moi, a(bouts.reduce((s, p) => s + (p ? p.min : 0), 0)), moi.libre || 0));
@@ -2551,7 +2594,6 @@ async function tempsTT(r, moi) {
 function appliquerTT(r, t) {
   r.trafic = t;
   if (!t) return;
-  if (tt.depart) t.prevu = +tt.depart;
   t.heure ??= Date.now();   // heure du trafic, affichée sous le prix du recommandé
   poserPause(r, 0); r.min0 ??= r.min; r.min = t.min; delete r.estime;
   delete r.j110;   // jumeau « à 110 » refait au prochain affichage, sur le temps avec trafic
@@ -2573,7 +2615,7 @@ async function majTrafic() {
   // Le trafic révèle un trajet quotidien que l'appli croyait plus long (3.92.0) : ses temps se redemandent à l'heure d'arrivée voulue, une fois par recherche.
   if (mois && arrivee != null && tt.arrivee === null && !tt.depart && !rech.reArrivee) { rech.reArrivee = true; oublierTT(); routes = ranger(trouves()); render(); return; }
   const moi = tt;
-  if (!('arrivee' in moi)) { moi.arrivee = mois ? arrivee : null; moi.depart = depart && +depart > Date.now() ? depart : null; }   // fixé pour ce calcul : les temps restent comparables
+  if (!('arrivee' in moi)) { moi.arrivee = mois ? arrivee : null; moi.pour = pour && +pour > Date.now() ? pour : null; moi.depart = !pour && depart && +depart > Date.now() ? depart : null; }   // fixé pour ce calcul : les temps restent comparables
   // Rien à faire : ne pas se dire « en cours ». Chaque affichage passe ici, et la fin d'un calcul redemande un affichage :
   // l'appli se redessinait sans fin, barre bloquée à 100 % (3.62.3).
   if (!resteTT(moi).length && !sansPlusTot(moi)) { suivreMaps(moi); return; }
@@ -2958,7 +3000,7 @@ $('gabarit').addEventListener('change', () => { const c = $('carbu').value; suiv
 $('list').addEventListener('click', e => {
   const q = e.target.closest('.quot-seg [data-q]');
   if (q) {
-    if ((q.dataset.q === 'maint') === mois) { maintenant = mois; if (!mois && depart) { $('jour').value = ''; lireQuand(); depart = null; demanderVent(ends.a, ends.b); } limiteAuto = true; choixMain = -1; oublierTT(); routes = ranger(trouves()); render(); }
+    if ((q.dataset.q === 'maint') === mois) { maintenant = mois; if (!mois && depart) { $('jour').value = ''; poserQuand(0); demanderVent(ends.a, ends.b); } limiteAuto = true; choixMain = -1; oublierTT(); routes = ranger(trouves()); render(); }
     return;
   }
 });
@@ -3156,7 +3198,7 @@ function autocompletion(id) {
   // Le clavier couvrait les lieux proposés (3.145.0) : le champ monte s'il le faut ; le lieu choisi, la page revient où elle était.
   let avantHausse = null;
   const hausser = () => {
-    const v = window.visualViewport, y = Math.max(0, scrollY + inp.getBoundingClientRect().top - 34);   // 34 : son libellé
+    const v = window.visualViewport, y = Math.max(0, scrollY + inp.getBoundingClientRect().top - 10);
     if (ul.hidden || !v || y <= scrollY || ul.getBoundingClientRect().bottom <= v.offsetTop + v.height) return;
     avantHausse ??= scrollY; defilerDoux(behavior => scrollTo({ top: y, behavior }));
   };
@@ -3201,24 +3243,37 @@ function autocompletion(id) {
 }
 autocompletion('from'); autocompletion('to');
 
-// ---------- Trajets favoris et récents (3.67.0) : un toucher remplit et lance ----------
+// ---------- Trajets favoris et récents (3.67.0) : un toucher remplit les deux champs ----------
 function garderTrajets(l) { trajets = l; store.set(TKEY, l); majTrajets(); }
-/** L'étoile du trajet saisi, et les tuiles des autres. */
-function majTrajets() {
+/** L'étoile du trajet saisi, et les tuiles des autres ; `touchee` : celle qui vient de remplir les champs reste là, cerclée. */
+function majTrajets(touchee) {
   const from = lieuSu('from'), to = lieuSu('to'), ici = from && to ? { from, to } : null, l = aProposer(trajets, ici);
   $('fav').hidden = !ici;
   $('fav').setAttribute('aria-pressed', String(!!ici && !!trouver(trajets, from, to)?.fav));
+  if (touchee) { for (const b of $('trajets').children) b.setAttribute('aria-pressed', b === touchee); return; }
   $('trajets').hidden = !l.length;
-  refaire($('trajets'), l.map(t => `<button type="button" class="tuile-t" data-v="${trajets.indexOf(t)}" aria-label="${esc(`Comparer ${t.from.name} vers ${t.to.name}`)}">${t.fav ? ETOILE : HORLOGE}<span><small>${esc(nomCourt(t.from.name))}</small><b>${esc(nomCourt(t.to.name))}</b></span></button>`).join(''));
+  refaire($('trajets'), l.map(t => `<button type="button" class="tuile-t" data-v="${trajets.indexOf(t)}" aria-pressed="false" aria-label="${esc(`De ${t.from.name} à ${t.to.name}`)}">${t.fav ? ETOILE : HORLOGE}<span><small>${esc(nomCourt(t.from.name))}</small><b>${esc(nomCourt(t.to.name))}</b></span></button>`).join(''));
 }
 $('fav').addEventListener('click', () => { const a = lieuSu('from'), b = lieuSu('to'); if (a && b) garderTrajets(basculerFavori(trajets, a, b)); });
-$('trajets').addEventListener('click', async e => {
-  const b = e.target.closest('[data-v]'), t = b && trajets[+b.dataset.v];
+/** Le nom touché glisse jusqu'à son champ, qui s'allume en le recevant (3.147.0, demande de l'auteur : on voit que c'est pris). */
+const ENVOL_MS = 420;
+function envoler(source, id, nom) {
+  const inp = $(id), a = source.getBoundingClientRect(), b = inp.getBoundingClientRect(), g = document.createElement('span');
+  inp.value = nom;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  g.className = 'envol'; g.textContent = source.textContent; g.setAttribute('aria-hidden', 'true'); g.style.left = `${a.left}px`; g.style.top = `${a.top}px`; document.body.append(g);
+  const but = `translate(${b.left + parseFloat(getComputedStyle(inp).paddingLeft) - a.left}px,${b.top + b.height / 2 - a.top - g.offsetHeight / 2}px)`;
+  g.animate([{ transform: 'scale(.85)' }, { transform: but }], { duration: ENVOL_MS, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' }).finished.catch(() => {}).then(() => g.remove());
+  const s = getComputedStyle(document.documentElement), c = n => s.getPropertyValue(n).trim();
+  inp.animate([{ color: 'transparent' }, { color: 'transparent' }], { duration: ENVOL_MS });
+  inp.animate([{ backgroundColor: c('--bleu-pale'), borderColor: c('--bleu-txt') }, {}], { delay: ENVOL_MS, duration: 800, easing: 'ease-out' });
+}
+// Un trajet connu remplit les deux champs ; la recherche attend « Comparer » : l'heure, les astuces et le véhicule viennent après (3.147.0, demande de l'auteur).
+$('trajets').addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'), t = b && trajets[+b.dataset.v], la = l => (l.name === ICI ? ICI_A_LIRE : l);
   if (!t || $('go').disabled) return;
-  const ici = [t.from, t.to].some(l => l.name === ICI) ? await localiser() : null, la = l => (l.name === ICI ? ici : l);
-  if (!la(t.from) || !la(t.to) || $('go').disabled) return;   // position refusée : le message est sous la saisie
-  choix = { from: la(t.from), to: la(t.to) }; $('from').value = choix.from.name; $('to').value = choix.to.name;
-  $('f').requestSubmit($('go'));
+  choix = { from: la(t.from), to: la(t.to) }; envoler(b.querySelector('small'), 'from', choix.from.name); envoler(b.querySelector('b'), 'to', choix.to.name);
+  majTrajets(b); partirDavance();
 });
 $('f').addEventListener('input', e => { if (e.target.id === 'from' || e.target.id === 'to') majTrajets(); });
 
@@ -3381,7 +3436,7 @@ $('ici').addEventListener('click', async () => {
 // « Modifier le trajet » : le formulaire revient, plein écran sur téléphone. La croix (ou Échap) ramène aux résultats, avec le
 // départ et l'arrivée de la recherche affichée (3.45.0) ; elle disparaît quand une nouvelle recherche part.
 let avantModif = null;
-const lireModif = () => ({ onglet, autreDe, from: $('from').value, to: $('to').value, choix: { ...choix }, jour: $('jour').value, heure: $('heure').value });
+const lireModif = () => ({ onglet, autreDe, from: $('from').value, to: $('to').value, choix: { ...choix }, jour: $('jour').value, heure: $('heure').value, arriver });
 $('edit').addEventListener('click', () => {
   avantModif = lireModif();
   $('fermer').hidden = false; $('f').classList.remove('replie'); $('regl').open = false; $('from').focus();
@@ -3389,7 +3444,7 @@ $('edit').addEventListener('click', () => {
 function fermerModif() {
   if (!avantModif || $('fermer').hidden || $('f').classList.contains('replie')) return;   // rien à retrouver : Échap à l'accueil
   poserOnglet(avantModif.onglet); autreDe = avantModif.autreDe;
-  $('from').value = avantModif.from; $('to').value = avantModif.to; choix = avantModif.choix; $('jour').value = avantModif.jour; $('heure').value = avantModif.heure; majQuand(); majTrajets();
+  $('from').value = avantModif.from; $('to').value = avantModif.to; choix = avantModif.choix; $('jour').value = avantModif.jour; $('heure').value = avantModif.heure; arriver = avantModif.arriver; majQuand(); majTrajets();
   if ($('st').classList.contains('err')) { $('st').className = ''; $('st').textContent = ''; }   // l'erreur parlait de la saisie abandonnée
   $('f').classList.add('replie'); $('regl').open = false; $('edit').focus();
 }

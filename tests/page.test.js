@@ -51,11 +51,16 @@ test('en route, la prochaine étape se lit d\'un coup d\'œil : 24 px au moins, 
 });
 
 test('la saisie garde l\'ordre de l\'auteur : trajet, astuces, garage (3.145.0)', () => {
-  const o = ['class="od"', 'id="astuces"', 'id="garage"', 'id="go"'].map(x => page.indexOf(x));
+  const o = ['class="od"', 'id="from"', 'id="to"', 'id="trajets"', 'id="quand"', 'id="astuces"', 'id="garage"', 'id="go"'].map(x => page.indexOf(x));
   assert.ok(o.every(i => i > 0)); assert.deepEqual(o, [...o].sort((a, b) => a - b));
 });
 
 test('à la saisie, les astuces gardent leur titre, et « Sortie-rentrée » dit « au péage » (3.146.1)', () => {
   assert.match(page, /<span id="ast-t">Astuces<\/span>/); assert.match(page, /<b>Sortie-rentrée<\/b><small id="g-coupe"><\/small><span class="ruse-ou">au péage<\/span>/);
   assert.match(styles, /form:not\(\.replie\) \.ruse-ou\{display:block\}/); assert.doesNotMatch(styles, /form:not\(\.replie\)[^{]*(tuiles-t|ast-t)[^{]*\{display:none/);
+});
+
+test('les détours des stations : rien de mesuré, rien à redessiner (boucle sans fin jusqu\'à la 3.147.0)', () => {
+  const f = app.slice(app.indexOf('async function mesurerDetours('), app.indexOf('async function lirePlein('));
+  assert.match(f, /v\.mesure = false;\n  if \(v\.detours\.size > avant && pleinVu === r\.pts\) render\(\);/);
 });

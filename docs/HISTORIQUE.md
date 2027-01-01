@@ -13,6 +13,16 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Gain** : la même exploration, 55 000 caractères au lieu de 110 000.
 - **Reste** : découper `app.js` par écran. Risqué, donc à part, après la mise en ligne.
 
+### Partir à, ou arriver à : **3.147.0 (1er janvier 2027)**
+
+- **Demande de l'auteur** : « je pars à 10 h » ou « j'ai rendez-vous à midi, à quelle heure faut-il que je parte ? ». Partir à une heure existait, caché dans une liste ; arriver à une heure, seulement au quotidien.
+- **Saisie** : trois boutons, Maintenant, Partir à, Arriver à ; à l'ouverture, toujours Maintenant. L'heure se glisse du pouce sur une réglette, de 10 en 10 minutes, avec − et + pour finir. Aujourd'hui à une heure passée devient demain.
+- **Résultat** (`heureHtml`) : « partir à 9 h 44 », à côté de la durée, là où se lit d'habitude l'arrivée ; chaque trajet a son propre départ (`departDe`), dans la liste et la feuille d'étapes aussi. Trop tard : l'arrivée, en rouge. L'heure choisie se rappelle en petit sous le trajet, en haut : un premier essai en grand, dans le résultat, prenait trop de place (auteur). Le trafic est demandé pour cette arrivée (`arriveAt`).
+- **Pas de marge** (choix de l'auteur, après avoir pensé à dix minutes comme Waze) : chacun prend la sienne.
+- **Départ et arrivée** : « De », « À », dans les champs, l'un sous l'autre sur tous les écrans ; les titres au-dessus sont retirés, l'étoile du favori passe dans le champ, comme la cible. Les favoris et les récents viennent juste dessous, avant l'heure : ce sont eux qui remplissent ces champs (demande de l'auteur). Un toucher ne lance plus la recherche : les deux noms glissent jusqu'aux champs (`envoler`), la tuile reste cerclée, et « Comparer » attend l'heure et les astuces.
+- **Piège** : `.pas` était déjà une classe (les lignes − et + des réglages), les signes se décalaient ; vu sur l'image, pas par les tests.
+- **Bug ancien trouvé au passage** : changer l'heure pendant que les détours des stations attendaient leur tour pouvait figer l'écran. Une mesure qui n'avait rien mesuré redessinait, et le dessin relançait la mesure. Présent depuis la 3.67.5, vu seulement avec le vrai trafic : les réponses simulées arrivaient trop vite.
+
 ### Les astuces sur une ligne : **3.146.0 (1er janvier 2027)**
 
 - **Demande de l'auteur** : elles prennent beaucoup de place pour ce qu'on y touche, sans pour autant partir dans les réglages. Bloc de 132 à 68 px : dessin, nom, coche, sans titre ni sous-titre. Écran plié, le nom du véhicule repasse au-dessus de « Comparer ».

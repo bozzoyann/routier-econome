@@ -214,3 +214,12 @@ test('points d\'appui plus espacés : moins nombreux, mêmes bouts', () => {
   const pts = ligne(301), n = pas => JSON.parse(requete(pts, null, 0, pas).corps).supportingPoints;
   assert.ok(n(3000).length < n(1500).length && n(1500).length < n().length); assert.deepEqual(n(3000)[0], n()[0]); assert.deepEqual(n(3000).at(-1), n().at(-1));
 });
+
+test('« Partir à », « Arriver à » : ce qui est proposé, de 10 en 10 minutes (3.147.0)', async () => {
+  const { heureProposee, PAS_H, departChoisi } = await import('../trafic.js');
+  const a = (h, m, arriver) => heureProposee(arriver, new Date(2027, 0, 2, h, m));
+  assert.equal(PAS_H, 10);
+  assert.deepEqual(a(9, 20, false), { jour: '2027-01-02', heure: '10:00' }); assert.deepEqual(a(9, 20, true), { jour: '2027-01-02', heure: '12:00' });
+  assert.deepEqual(a(23, 5, false), { jour: '2027-01-03', heure: '08:00' }); assert.deepEqual(a(21, 0, true), { jour: '2027-01-03', heure: '12:00' });
+  for (let h = 0; h < 24; h++) for (const x of [false, true]) { const q = a(h, 59, x); assert.ok(departChoisi(q.jour, q.heure, new Date(2027, 0, 2, h, 59)), `${h} h 59`); }   // jamais une heure passée
+});
