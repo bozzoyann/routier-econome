@@ -16,6 +16,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 ### Les astuces sur une ligne : **3.146.0 (1er janvier 2027)**
 
 - **Demande de l'auteur** : elles prennent beaucoup de place pour ce qu'on y touche, sans pour autant partir dans les réglages. Bloc de 132 à 68 px : dessin, nom, coche, sans titre ni sous-titre. Écran plié, le nom du véhicule repasse au-dessus de « Comparer ».
+- **3.146.1, retour de l'auteur** : le titre « Astuces » revient, et « Sortie-rentrée » dit « au péage » sous son nom : sans lui, on ne savait pas de quoi l'on sortait. Bloc de 94 px.
 - **Après une recherche**, dans les réglages du résultat, les tuiles gardent leur taille et disent ce que chacune rapporte. Les sous-titres restent lus par les lecteurs d'écran.
 
 ### « Ma position » d'office : **3.145.0 (1er janvier 2027)**
