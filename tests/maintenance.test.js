@@ -211,3 +211,11 @@ test('maintenance : usure et péage par défaut, en €/100 km dans la méthode 
   assert.ok(html.includes(`ailleurs, ${f(DEF.peage)}&nbsp;€/100&nbsp;km`), `péage ${DEF.peage} absent de la méthode`);
   assert.ok(!/c€/.test(html), 'plus de c€/km dans la page');
 });
+
+test('A69 : les quatre portiques de la grille d\'Atosca, 8,50 € et 12,90 € en dixièmes (3.151.0)', () => {
+  const l = GARES.map((g, i) => [g, i]).filter(([g]) => g[1] === 'A69');
+  assert.equal(l.length, 4);
+  const p = l.map(([, i]) => BARRIERES.find(b => b[0] === i));
+  assert.equal(p.reduce((s, b) => s + b[1], 0), 85);
+  assert.equal(p.reduce((s, b) => s + b[2], 0), 129);
+});

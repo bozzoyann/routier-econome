@@ -233,7 +233,9 @@ export const OUVERTES = {
   'A150 BARENTIN': ['A150 BARENTIN', 'Système Ouvert'],
   // 3.23.0 : A79 (ALIAE), flux libre : à chaque point de péage, un portique de part et d'autre de l'échangeur (« Ouest »,
   // « Est ») ; qui franchit les deux paie le prix « Transit » (TRANSITS), moins que la somme (A_LA_MAIN).
-  ...Object.fromEntries(['LE MONTET', 'MONTBEUGNY', 'MOLINET'].flatMap(p => ['OUEST', 'EST'].map(c => [`${p} ${c} A79`, [`${p} ${c} A79`, 'Système Ouvert']])))
+  ...Object.fromEntries(['LE MONTET', 'MONTBEUGNY', 'MOLINET'].flatMap(p => ['OUEST', 'EST'].map(c => [`${p} ${c} A79`, [`${p} ${c} A79`, 'Système Ouvert']]))),
+  // 3.151.0 : A69 (Atosca), flux libre : quatre portiques, chacun à prix fixe (A_LA_MAIN) ; un trajet paie leur somme, au centime de la grille.
+  ...Object.fromEntries(['VERFEIL A69', 'MAURENS-SCOPONT A69', 'PUYLAURENS A69', 'SOUAL EST A69'].map(p => [p, [p, 'Système Ouvert']]))
 };
 /** Portiques d'un même point de péage en flux libre (A79, 3.23.0) : [nom, portique ouest, portique est, prix classe 1 et
  *  classe 2 de qui franchit les deux], d'après l'annexe XII de l'arrêté tarifaire (Journal officiel du 30 janvier 2026). */
@@ -318,7 +320,10 @@ export const A_LA_MAIN = {
   'A150 BARENTIN': ['A150', 4.2, 6.7],
   'LE MONTET OUEST A79': ['A79', 0.4, 0.7], 'LE MONTET EST A79': ['A79', 1.1, 1.7],
   'MONTBEUGNY OUEST A79': ['A79', 1.1, 1.7], 'MONTBEUGNY EST A79': ['A79', 1.0, 1.6],
-  'MOLINET OUEST A79': ['A79', 1.2, 1.7], 'MOLINET EST A79': ['A79', 0.4, 0.7]
+  'MOLINET OUEST A79': ['A79', 1.2, 1.7], 'MOLINET EST A79': ['A79', 0.4, 0.7],
+  // 3.151.0 : A69 (Atosca), grille officielle en vigueur au 5 novembre 2026 (atosca.fr, grilles_tarifaires_A69.pdf). Les tarifs d'une section à la
+  // suivante : Verfeil → Maurens-Scopont, → Puylaurens, → Soual Est, → Saint-Palais. Bout à bout : 8,50 € (classe 2 : 12,90 €).
+  'VERFEIL A69': ['A69', 2, 3.2], 'MAURENS-SCOPONT A69': ['A69', 2.8, 4.2], 'PUYLAURENS A69': ['A69', 1.9, 2.9], 'SOUAL EST A69': ['A69', 1.8, 2.6]
 };
 /** Gares absentes du référentiel (récentes, ou oubliées) : autoroute, position et type, d'après OpenStreetMap
  *  (© contributeurs OpenStreetMap, ODbL). 3.4.0 : bâtiment de la gare de péage ou échangeur (Photon) ; 3.4.1 : nœud
@@ -347,6 +352,9 @@ export const POSITIONS = {
   'LE MONTET OUEST A79': ['A79', 46.38916, 3.03316, 'B'], 'LE MONTET EST A79': ['A79', 46.41735, 3.10723, 'B'],
   'MONTBEUGNY OUEST A79': ['A79', 46.50438, 3.42617, 'B'], 'MONTBEUGNY EST A79': ['A79', 46.51637, 3.46898, 'B'],
   'MOLINET OUEST A79': ['A79', 46.4563, 3.90425, 'B'], 'MOLINET EST A79': ['A79', 46.46324, 3.97732, 'B'],
+  // 3.151.0 : portiques de l'A69 (flux-libre-data.js), à 8 m au plus du tracé.
+  'VERFEIL A69': ['A69', 43.60182, 1.75907, 'B'], 'MAURENS-SCOPONT A69': ['A69', 43.56928, 1.93947, 'B'],
+  'PUYLAURENS A69': ['A69', 43.55277, 2.03548, 'B'], 'SOUAL EST A69': ['A69', 43.59378, 2.19125, 'B'],
   'DEUX CHAISES': ['A79', 46.37033, 3.02745, 'B'], 'DEUX-CHAISES': ['A79', 46.37033, 3.02745, 'B'],
   // 3.4.3 : barrière de Montreuil-aux-Lions (A4) sur ses cabines ; le référentiel la place entre elles et l'échangeur
   // n° 19 (moyenne de ses deux sens), sur la boucle de sortie : une entrée à l'échangeur aurait payé la barrière.
@@ -612,7 +620,7 @@ async function main() {
 // Prix du ticket de gare à gare (classe 1 et classe 2, en dixièmes d'euro), tarifs ${ANNEE}, et position des gares.
 // Sources : data.gouv.fr (« Tarifs autoroutes APRR » : APRR et AREA, Licence Ouverte 2.0 ; « Gares de péage du réseau
 // routier national concédé », ODC-BY), tarifs internes publiés par VINCI Autoroutes (ASF, Escota, Cofiroute / Arcour), grilles Sanef et SAPN,
-// arrêté du 28 janvier 2026 relatif aux péages (Atlandes, A'liénor, ATMB, ALIS, Alicorne, ALBEA, ALIAE) et, pour quelques gares absentes du référentiel, position © contributeurs OpenStreetMap (ODbL).
+// arrêté du 28 janvier 2026 relatif aux péages (Atlandes, A'liénor, ATMB, ALIS, Alicorne, ALBEA, ALIAE), grille d'Atosca (A69) et, pour quelques gares absentes du référentiel, position © contributeurs OpenStreetMap (ODbL).
 export const GARES_ANNEE = ${ANNEE};
 /** Gares : [nom, autoroute, puis lat, lon, type (E échangeur, B barrière pleine voie) de chaque gare de ce nom]. */
 export const GARES = ${JSON.stringify(gares)};

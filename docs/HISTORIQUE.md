@@ -5,6 +5,13 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Le péage qui reste à payer, et les vrais prix de l'A69 : **3.151.0 (2 janvier 2027)**
+
+- **Rappel à l'accueil** : un trajet lancé dans Maps laisse ses péages sans barrière sur l'appareil (société, autoroutes, heure : ni lieu ni trajet) ; « Payer » ou « C'est fait », effacé au bout de 72 h. Rien avec un badge.
+- **A69** : grille officielle d'Atosca (2,00 + 2,80 + 1,90 + 1,80 = 8,50 € ; 12,90 € en classe 2), au lieu du tarif moyen ; aucun autre couple de gares n'a bougé. L'autoroute neuve manque encore sur la carte des péages.
+- **Exemple de la première visite** : il contredisait l'accroche (9 € pour 14 min). Passés au banc : Paris → Vitry-le-François −28 €/+10 min (retenu), Le Mans → Orléans −36 €/+18 min, Paris → Nancy −27 €/+19 min, Paris → Troyes −19 €/+21 min. L'IGN compte +23 min pour le premier.
+- **Veille mensuelle** : `.github/workflows/flux-libre.yml` relit les portiques le 5 du mois et ouvre un ticket si la liste change ; sans Claude, donc sans jeton. Active une fois dans `main`.
+
 ### Péages sans barrière, et un accueil : **3.150.0 (2 janvier 2027)**
 
 - **Péages sans barrière** (`flux-libre.js`) : une note sous le trajet, « Payer », « Rappel agenda » (le lendemain à 18 h), « J'ai un badge » (se règle aussi dans les paramètres). Cercles rouges sur la carte des péages, avec leur fiche.

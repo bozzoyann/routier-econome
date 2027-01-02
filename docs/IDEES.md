@@ -49,7 +49,6 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 |---|---|
 | **Maps, fiabilité** : l'auteur ne sait pas si Maps suit. Fait : la prévision avant de partir, un lien complet pour tout trajet choisi (3.118.0), les étapes en notification, au choix (3.119.0) | Comparer la prévision à de vraies traces ; iPhone ; sans clé TomTom |
 | **Péages sans barrière** (3.150.0) : signalés, avec un rappel pour l'agenda | Un vrai passage : la page de paiement, le rappel ; iPhone (fichier .ics) pas essayé |
-| **Prix de l'A69** (ouverte en novembre 2026) : au tarif moyen, environ 5,50 € de Toulouse à Castres, au lieu de 8,50 € entre Castres et Verfeil | La grille d'Atosca (prix de chacun des quatre portiques) |
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard |
 | **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |

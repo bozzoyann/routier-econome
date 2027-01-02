@@ -1,7 +1,7 @@
 // Péages sans barrière (flux-libre.js, 3.150.0) : où le trajet en franchit, et le rappel de l'agenda.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fluxLibre, sites, rappel, lienAgenda, ics, SOCIETES } from '../flux-libre.js';
+import { fluxLibre, sites, noterDus, aPayer, regler, rappel, lienAgenda, ics, SOCIETES } from '../flux-libre.js';
 import { PORTIQUES, PORTIQUES_LE } from '../flux-libre-data.js';
 import { lirePortiques } from '../outils/flux-libre.mjs';
 
@@ -37,4 +37,19 @@ test('flux-libre-data.js : chaque portique a sa page de paiement ; les autoroute
   for (const [nom, , soc] of PORTIQUES) assert.ok(SOCIETES[soc], `${nom} : ${soc}`);
   for (const a of ['A13', 'A14', 'A69', 'A79', 'A4']) assert.ok(PORTIQUES.some(p => p[1] === a), a);
   assert.ok(sites().length < PORTIQUES.length); assert.equal(new Set(sites().map(x => x.nom)).size, sites().length);
+});
+
+test('à payer : rien avant le portique, puis jusqu\'à la fin des 72 h ; « C\'est fait » l\'efface (3.151.0)', () => {
+  const H = 36e5, l = noterDus(null, [{ soc: 'Sanef', autoroutes: ['A13'], passage: 2 * H, url: 'x', i: 4 }], 0);
+  assert.deepEqual(l, [{ soc: 'Sanef', autoroutes: ['A13'], passage: 2 * H }]);
+  assert.deepEqual(aPayer(l, H), []); assert.equal(aPayer(l, 3 * H)[0].fin, 74 * H); assert.deepEqual(aPayer(l, 75 * H), []);
+  assert.deepEqual(aPayer(regler(l, 'Sanef', 3 * H), 3 * H), []); assert.deepEqual(aPayer('abîmé', 0), []);
+});
+test('à payer : la route change avant le portique, il s\'efface ; recalculé après, il ne compte pas deux fois ; aller et retour se paient ensemble, au plus court', () => {
+  const H = 36e5, f = (soc, a, h) => ({ soc, autoroutes: [a], passage: h * H });
+  const l = noterDus(null, [f('Sanef', 'A13', 2)], 0);
+  assert.deepEqual(noterDus(l, [], H), []);
+  assert.equal(noterDus(l, [f('Sanef', 'A13', 4)], 3 * H).length, 1); assert.equal(noterDus(l, [], 3 * H).length, 1);
+  const deux = aPayer(noterDus(l, [f('Sanef', 'A14', 30)], 25 * H), 31 * H);
+  assert.deepEqual(deux.map(x => [x.autoroutes, x.fin]), [[['A13', 'A14'], 74 * H]]);
 });

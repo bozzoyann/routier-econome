@@ -49,3 +49,25 @@ export function ics(r, t = Date.now()) {
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Routier econome//FR', 'BEGIN:VEVENT', `UID:${utc(r.debut)}-${t}@routier-econome`, `DTSTAMP:${utc(new Date(t))}`, `DTSTART:${utc(r.debut)}`, `DTEND:${utc(new Date(+r.debut + QUART_H))}`,
     `SUMMARY:${sur(r.titre)}`, `DESCRIPTION:${sur(r.texte)}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${sur(r.titre)}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
 }
+
+/* ---------- Ce qui reste à payer (3.151.0) ---------- */
+const MEME_PASSAGE = 6 * 36e5;
+/** Un trajet part dans Maps : ses péages `flux` ([{soc, autoroutes, passage}]) rejoignent la liste `l`. Ceux d'un trajet d'avant, pas encore franchis, s'effacent :
+ *  la route a changé. Recalculé en chemin, le même péage ne compte pas deux fois. Ni départ, ni arrivée : une société, des autoroutes, une heure. */
+export function noterDus(l, flux, t = Date.now()) {
+  const garde = lireDus(l, t).filter(x => x.passage <= t && !flux.some(f => f.soc === x.soc && Math.abs(f.passage - x.passage) < MEME_PASSAGE));
+  return [...garde, ...flux.map(({ soc, autoroutes, passage }) => ({ soc, autoroutes, passage }))];
+}
+/** La liste lue dans le navigateur, sans l'abîmé ni ce dont le délai est passé. */
+export const lireDus = (l, t = Date.now()) => (Array.isArray(l) ? l.filter(x => x && SOCIETES[x.soc] && Array.isArray(x.autoroutes) && x.passage + DELAI_H * 36e5 > t) : []);
+/** À payer maintenant, une ligne par société, le délai le plus court : [{soc, url, autoroutes, fin}]. Un péage pas encore franchi se tait. */
+export function aPayer(l, t = Date.now()) {
+  const par = new Map();
+  for (const x of lireDus(l, t).filter(x => x.passage <= t).sort((a, b) => a.passage - b.passage)) {
+    const p = par.get(x.soc) || par.set(x.soc, { soc: x.soc, url: SOCIETES[x.soc], autoroutes: [], fin: x.passage + DELAI_H * 36e5 }).get(x.soc);
+    for (const a of x.autoroutes) if (!p.autoroutes.includes(a)) p.autoroutes.push(a);
+  }
+  return [...par.values()];
+}
+/** « C'est fait » : les passages de cette société sont réglés ; ceux à venir restent. */
+export const regler = (l, soc, t = Date.now()) => lireDus(l, t).filter(x => x.soc !== soc || x.passage > t);

@@ -1,0 +1,32 @@
+# Veille des péages sans barrière : le 5 de chaque mois, relit la liste publique des portiques (outils/flux-libre.mjs). Rien n'a changé : rien. Sinon, un
+# ticket (« issue ») dit quoi, et GitHub l'envoie par courriel. Rien n'est publié tout seul : la suite est dans docs/MAINTENANCE.md, 1 quater.
+name: Veille flux libre
+on:
+  schedule:
+    - cron: '17 4 5 * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Relire les portiques
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if node outils/flux-libre.mjs > releve.txt 2>&1; then
+            git diff --quiet -I PORTIQUES_LE -I '^// Portiques' -- flux-libre-data.js && { echo 'Rien de nouveau.'; exit 0; }
+            titre='Péages sans barrière : la liste a changé'
+          else
+            titre='Péages sans barrière : la veille a échoué'
+          fi
+          cat releve.txt
+          { echo '```'; cat releve.txt; echo '```'; echo 'Suite : docs/MAINTENANCE.md, section 1 quater.'; } > corps.md
+          deja=$(gh issue list --state open --search "\"$titre\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$deja" ]; then gh issue comment "$deja" --body-file corps.md; else gh issue create --title "$titre" --body-file corps.md; fi

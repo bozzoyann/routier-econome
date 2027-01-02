@@ -19,6 +19,7 @@ Ne lire que ce que la demande touche ; aucun document ni `app.js` en entier.
 - **Serveur Valhalla public** : un départ de requête par seconde au plus, une à la fois, jamais deux outils réels en même temps. Préférer le rejeu du cache à une recherche réelle.
 - **La carte et le graphique restent visibles**, et l'appli exploite un maximum de pistes : ne pas en retirer pour aller plus vite.
 - Garder l'attribution « © contributeurs OpenStreetMap ».
+- **Après un envoi (push)** : finir le message par le numéro de version et la branche, par exemple « Version 3.151.0, envoyée sur `claude/…` ».
 
 ## Technique
 

@@ -196,7 +196,7 @@ form:not(.replie) .ruse input{position:relative;top:0;right:0;grid-area:1/3/span
 .bienvenue text{font:600 var(--t-s) var(--police);fill:var(--ink)}.bienvenue .bv-p{fill:var(--mut)}
 .bv-bout{fill:var(--surf);stroke:var(--bleu-txt);stroke-width:4}
 .bv-gain rect{fill:var(--vert-pale)}.bienvenue .bv-gain text{fill:var(--vert);font-weight:700}
-.bv-auto{offset-path:path("M28 84C90 132 150 72 196 98S290 124 332 84");offset-distance:50%;animation:bv-roule 5s ease-in-out infinite}
+.bv-auto{offset-path:path("M28 84C90 132 150 72 196 98S290 106 332 84");offset-distance:50%;animation:bv-roule 5s ease-in-out infinite}
 .bv-auto rect{fill:var(--bleu);stroke:var(--lisere);stroke-width:1.5}.bv-auto path{stroke:var(--surf);stroke-width:2.5}
 @keyframes bv-roule{from{offset-distance:0%}85%,to{offset-distance:100%}}
 @media(prefers-reduced-motion:reduce){.bv-auto{animation:none}}
@@ -598,6 +598,7 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 .p110 circle{fill:var(--panneau-fond);stroke:var(--panneau);stroke-width:2.6}
 .p110 text{text-anchor:middle;font:800 8.6px var(--police);fill:var(--panneau-txt)}
 .note110{display:flex;align-items:center;gap:8px;font-size:var(--t-s);color:var(--mut);background:var(--champ);border-radius:var(--r-m);padding:8px 10px}
+#dus{display:grid;gap:8px}#dus .flux{padding:12px;background:var(--surf);box-shadow:var(--ombre)}#dus .pic,#dus .ciseaux{color:var(--bad)}#dus .flux-b :is(a,button){background:var(--bleu-pale)}form:is(.replie,.premiere) #dus{display:none}
 .flux{flex-wrap:wrap}.flux>span{flex:1}.flux-b{flex:1 0 100%;display:flex;gap:6px}
 .note110 .flux-b :is(a,button){flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 8px;border-radius:var(--r-s);background:var(--surf);color:var(--bleu-txt);font:600 var(--t-s) var(--police);text-decoration:none}
 .note110 b{color:var(--ink);font-weight:600}

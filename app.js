@@ -8,7 +8,7 @@ import { villesProches, villesDistinctives, routesDistinctives, nomsTrajets } fr
 import { VILLES } from './villes-data.js';
 import { placerPrix, compteTxt, legendeNuage } from './etiquettes.js';
 import { table, repeindre, composantes } from './fond.js';
-import { fluxLibre, sites, rappel as rappelPeage, lienAgenda, ics } from './flux-libre.js';
+import { fluxLibre, sites, noterDus, aPayer, regler, rappel as rappelPeage, lienAgenda, ics } from './flux-libre.js';
 import { villesCarte, feuilleRoute, poserArrets, memeCap, villesEtape, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
 import { cleMorceau } from './explore.js';
 import { avancement, recherche } from './recherche.js';
@@ -29,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.150.0';
+export const VERSION = '3.151.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -473,6 +473,7 @@ function rangLance(rows) {
 const LKEY = 'rr-lance';
 function lancer(x) {
   const r = x.r.src || x.r, m = etapesMaps(x, enTete && enTete.ref), plus = etapesPlus.get(x.r.pts);
+  noterPeages(x.r);
   if (depart || mois || !ends) return;
   const etapes = plus && plus.passages && plus.cle === cleEtapes(m) ? plus.passages : m.sansPlein;
   let feuille = null; try { feuille = donneesFeuille(x, Date.now()); } catch (e) { reportError(e); }   // sans ses étapes, le trajet lancé reste noté
@@ -961,7 +962,21 @@ function rappelerPeage(r, k) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics(x)], { type: 'text/calendar' })); a.download = 'peage.ics'; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
 }
-const poserBadge = oui => { store.set(AKEY, oui); $('badge').checked = oui; render(); };
+// Le trajet lancé dans Maps laisse ses péages à payer, et l'accueil le redit jusqu'à la fin des 72 h (3.151.0, demande de l'auteur).
+const PEKEY = 'rr-peages-dus';
+function noterPeages(r) {
+  if (mois || store.get(AKEY)) return;
+  const a = departDe(r), min = minutesA(r);
+  store.set(PEKEY, noterDus(store.get(PEKEY), peagesLibres(r).map(f => ({ ...f, passage: Math.round(a + min(f.i) * 6e4) }))));
+}
+function majDus() {
+  const l = store.get(AKEY) ? [] : aPayer(store.get(PEKEY));
+  $('dus').hidden = !l.length;
+  $('dus').innerHTML = l.map(f => `<div class="note110 flux">${PORTIQUE(24)}<span><b>Péage ${f.autoroutes.join(', ')} à payer</b><br>Avant ${nomJour(new Date(f.fin))}, ${heureTxt(f.fin)}</span><div class="flux-b"><a href="${f.url}" target="_blank" rel="noopener">Payer</a><button type="button" data-regle="${esc(f.soc)}">C'est fait</button></div></div>`).join('');
+}
+$('dus').addEventListener('click', e => { const b = e.target.closest('[data-regle]'); if (b) { store.set(PEKEY, regler(store.get(PEKEY), b.dataset.regle)); majDus(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) majDus(); });
+const poserBadge = oui => { store.set(AKEY, oui); $('badge').checked = oui; majDus(); render(); };
 $('badge').checked = !!store.get(AKEY);
 $('badge').addEventListener('change', () => poserBadge($('badge').checked));
 /** Ce que le trajet demande en plus de la route (3.67.2) : un bac et ses horaires, avec de quoi l'éviter ; la vignette suisse, dès qu'un
@@ -3423,6 +3438,7 @@ function prendreAvance() {
 }
 
 chargerReglages();
+majDus();
 carteAccueil();
 
 // Clé TomTom : reçue par lien privé (`#cle=…`, jamais envoyé au serveur de la page), sinon celle du navigateur.
