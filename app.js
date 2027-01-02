@@ -29,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.152.1';
+export const VERSION = '3.153.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -2943,8 +2943,8 @@ function majGarage() {
   $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche; $('pdel').hidden = choisir || !fiche;
   $('garage').classList.toggle('requis', vide); $('go').hidden = vide; $('sansveh').hidden = !vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
-  // Première visite (3.150.0, demande de l'auteur) : l'accroche et le véhicule, seuls ; un trajet reçu par lien garde sa saisie.
-  const premiere = vide && !store.get('vpt-od') && !recu;
+  // Garage vide, à la première visite ou après avoir tout supprimé (3.150.0, 3.152.2, demande de l'auteur) : l'accroche et le véhicule, seuls ; un trajet reçu par lien garde sa saisie.
+  const premiere = vide && !recu;
   $('bienvenue').hidden = !premiere; $('f').classList.toggle('premiere', premiere);
   if (vide || !fiche) placerGarage(vide);
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
@@ -2982,7 +2982,7 @@ $('vehtypes').addEventListener('click', e => {
 // Interrupteur dans les réglages simples, sous le véhicule (2.16.0 ; avant : pilule en haut de l'accueil, et mallette
 // des résultats jusqu'en 2.16.1). Les indemnités km apparaissent juste dessous : les réglages restent ouverts.
 $('proChk').addEventListener('change', e => { pro = e.target.checked; render(); });
-// Fiche ouverte et trajet à remplir : le bouton du bas mène au trajet, et replie la fiche (3.127.0, demande de l'auteur : jamais besoin du crayon).
+// Fiche ouverte : le bouton du bas dit « OK », la replie et ramène au trajet (3.127.0, 3.153.0, demandes de l'auteur : tout est déjà enregistré, mais il faut le sentir).
 $('go').addEventListener('click', e => {
   if (!$('suite').offsetParent) return;   // styles.css décide quand il se montre
   e.preventDefault(); fiche = false; majGarage(); defilerDoux(behavior => document.querySelector('.od').scrollIntoView({ block: 'nearest', behavior }));
@@ -2997,7 +2997,7 @@ $('pdel').addEventListener('click', () => {
   profils.recents = (profils.recents || []).filter(x => x !== profils.actif);
   profils.actif = raccourcis(profils.list, null, profils.recents, 1)[0]?.id;   // le dernier utilisé avant lui ; plus aucun : à choisir
   fiche = false; afficherProfil();
-  if (!profils.list.length) defilerDoux(behavior => $('garage').scrollIntoView({ block: 'nearest', behavior }));   // remonté en tête
+  if (!profils.list.length) defilerDoux(behavior => $('bienvenue').scrollIntoView({ block: 'end', behavior }));   // l'accueil revient, en haut
 });
 /** Gabarit ou carburant changé : les chiffres restés à ceux d'un véhicule moyen prennent ceux du nouveau type ; les autres ne bougent pas. */
 function suivreType(g0, c0, g, c) {

@@ -5,6 +5,15 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### « OK » pour refermer la fiche du véhicule : **3.153.0 (2 janvier 2027)**
+
+- **Friction relevée par l'auteur** : une longue fiche, des réglages pris en compte aussitôt, et « Comparer » ou « Choisir le trajet » en bas : a-t-on validé ? Le même bouton, toujours visible, dit « OK », replie la fiche et ramène au trajet ; « Comparer » revient ensuite.
+
+### Garage vidé, l'accueil revient ; réservoir du turbo 115 ch : **3.152.3 (2 janvier 2027)**
+
+- **Dernier véhicule supprimé** : l'accroche et l'exemple reviennent, en haut ; avant, le seul choix du modèle, dès qu'un trajet avait déjà été cherché. Favoris, historique et dernier trajet sont gardés et reparaissent avec le véhicule.
+- **« Compacte turbo 115 ch »** : 45 L, dont 10 de réserve et 35 à chaque plein (demande de l'auteur). Les copies jamais réglées suivent.
+
 ### L'exemple de l'accueil part de Paris : **3.152.1 (2 janvier 2027)**
 
 - **Paris → Clermont-Ferrand, −24 €/+10 min** (choix de l'auteur), au lieu de Lille → Amiens : par l'A77 et Nevers puis l'A79, sans petites routes (4 km, comme par l'A71) ; péage 19 € au lieu de 43 €. L'IGN compte +14 min.

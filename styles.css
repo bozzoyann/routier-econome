@@ -185,7 +185,7 @@ form:not(.replie) .ruse input{position:relative;top:0;right:0;grid-area:1/3/span
 /* À remplir (3.125.0, demande de l'auteur) : départ, arrivée et véhicule, cerclés de bleu tant qu'ils manquent. Le fond bleu, lui, dit « choisi ». */
 .od input:required:placeholder-shown{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}#garage.requis{box-shadow:0 0 0 2.5px var(--bleu-txt)}
 /* Fiche ouverte, départ ou arrivée à remplir : le bouton du bas mène au trajet (3.127.0) */
-#suite,form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #go-t{display:none}form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #suite{display:inline}
+#suite,form:has(#fiche:not([hidden])) #go-t{display:none}form:has(#fiche:not([hidden])) #suite{display:inline}
 /* Première visite (3.150.0) : l'accroche, deux routes entre les mêmes villes, puis le véhicule */
 .premiere :is(.onglets,.od,#astuces,.regl,.sans-veh){display:none}
 .bienvenue{padding:6px 4px 2px;text-align:center}

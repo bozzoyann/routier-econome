@@ -33,7 +33,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Les quatre zones de détour toujours visibles sur le graphique**, dans la couleur de leur pastille.
 - **On joue sans rien dérégler** : dans la méthode de calcul, les essais ne tiennent que si l'on touche « Garder ». « Seuil d'économie » et « Favoriser l'autoroute » n'existent que là.
 - **Une fonction, un seul endroit** : les pastilles choisissent, la carte du résultat fait tout, l'escalier compare.
-- **Première visite** : une accroche positive et sans chiffre (« Le petit détour qui paie le déjeuner. », 3.151.3), un exemple animé au détour minuscule entre deux villes connues, et le choix du véhicule ; le reste de la saisie attend. Dès le premier véhicule, elle ne revient plus.
+- **Première visite** : une accroche positive et sans chiffre (« Le petit détour qui paie le déjeuner. », 3.151.3), un exemple animé au détour minuscule entre deux villes connues, et le choix du véhicule ; le reste de la saisie attend. Elle revient quand le garage est vidé, favoris et historique gardés (3.152.2).
+- **Une fiche se referme par « OK »** : tout s'enregistre au fil de l'eau, mais sans bouton on ne sait pas si c'est validé (3.153.0).
 - Une information, une place ; textes courts et factuels ; rien qui ne soit demandé.
 
 ## À trancher par l'auteur
@@ -48,7 +49,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Piste | Ce qui manque |
 |---|---|
 | **Maps, fiabilité** : l'auteur ne sait pas si Maps suit. Fait : la prévision avant de partir, un lien complet pour tout trajet choisi (3.118.0), les étapes en notification, au choix (3.119.0) | Comparer la prévision à de vraies traces ; iPhone ; sans clé TomTom |
-| **Péages sans barrière** (3.150.0) : signalés, avec un rappel pour l'agenda | Un vrai passage : la page de paiement, le rappel ; iPhone (fichier .ics) pas essayé |
+| **Péages sans barrière** (3.150.0) : signalés, avec un rappel pour l'agenda | Un vrai passage : la page de paiement, le rappel. **En suspens : « Rappel agenda » sur iPhone** (Safari, Paris → Caen) : le calendrier s'ouvre-t-il, ou un fichier se télécharge-t-il ? l'alerte y est-elle ? |
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard |
 | **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |

@@ -492,13 +492,22 @@ test('profils types : les copies enregistrées suivent le catalogue, sauf les ch
     { nom: 'compacte turbo 115 ch', cville: 8, croute: 5.2, cauto: 7.2, usure: 0.067 },   // route et usure modifiées
     { nom: 'Ma voiture', cville: 8, croute: 5.5, cauto: 7.2, usure: 0.075 }               // homonyme de valeurs, autre nom
   ];
-  assert.equal(majProfilsTypes(list, 1), 6);
+  assert.equal(majProfilsTypes(list, 1), 10);   // dont le réservoir des deux turbos (version 7)
   assert.deepEqual(list.map(p => [p.cville, p.croute, p.cauto, p.usure]), [[7, 6, 7.6, 0.09], [7, 5.2, 7.6, 0.067], [8, 5.5, 7.2, 0.075]]);
   // Une seule fois : catalogue déjà vu, ou deuxième passage.
   const copie = [{ nom: 'Compacte turbo 115 ch', cville: 8, croute: 5.5, cauto: 7.2, usure: 0.075 }];
-  assert.equal(majProfilsTypes(copie, 3), 0);
+  assert.equal(majProfilsTypes(copie, 3), 2);   // le réservoir seul
   assert.equal(majProfilsTypes(copie, 2), 1);   // catalogue v2 vu : seule l'usure (v3) suit
   assert.equal(majProfilsTypes(list, 1), 0);
+});
+
+test('turbo 115 ch : 10 L de réserve, 35 L à chaque plein ; une copie jamais réglée suit, une autre non (3.152.3)', async () => {
+  const { PROFILS_TYPES, majProfilsTypes } = await import('../cost.js'), { partage } = await import('../jauge.js');
+  const t = PROFILS_TYPES.find(x => x.nom === 'Compacte turbo 115 ch');
+  assert.deepEqual(partage(t.cuve, t.reste), [10, 35]);
+  const l = [{ nom: t.nom }, { nom: t.nom, cuve: 50, reste: 20 }, { nom: t.nom, cuve: 46, reste: 20 }];
+  majProfilsTypes(l, 6);
+  assert.deepEqual(l.map(p => [p.cuve, p.reste]), [[45, 22], [45, 22], [46, 20]]);
 });
 
 import { jumeau110, part130, V_110, V_130, V_MOY_130, CONSO_110, MIN_KM_110, PAS_PANNEAU } from '../cost.js';

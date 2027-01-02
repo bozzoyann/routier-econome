@@ -1,7 +1,7 @@
 // La jauge du plein (3.133.0, demande de l'auteur) : un curseur gradué ; à gauche ce qui reste dans le réservoir, à droite ce qu'on met, en litres. La même à trois
 // endroits : la fiche du véhicule (où l'on refait le plein), l'onglet Station (le réservoir maintenant) et la pompe d'un trajet (le réservoir au départ).
 
-const PAS = 5;   // % du réservoir ; une graduation plus grande à chaque quart
+const PAS = 5;   // % du réservoir ; une graduation plus grande à chaque quart. Le doigt va de cran en cran (cran5), mais un véhicule peut partir entre deux (3.152.3)
 export const MOTS = { fiche: ['de réserve', 'à chaque plein'], ici: ['dans le réservoir', 'à mettre'] };
 
 /** [litres qui restent, litres à mettre], à `v` % d'un réservoir de `cuve` litres. */
@@ -15,7 +15,7 @@ export function jauge({ id, titre, cuve, v, mots = MOTS.ici }) {
   const l = partage(cuve, v), n = 100 / PAS;
   return `<div class="jg" style="--v:${v}%"><div class="jg-t" id="${id}-t">${titre}</div><div class="jg-m">${l.map((x, i) => `<span><b>${x} L</b> ${mots[i]}</span>`).join('')}</div>`
     + `<div class="jg-b"><div class="jg-c"></div>${Array.from({ length: n + 1 }, (_, i) => `<s${i * PAS % 25 ? '' : ' class="q"'} style="--i:${i / n}"></s>`).join('')}<div class="jg-h"></div>`
-    + `<input type="range" id="${id}" min="0" max="100" step="${PAS}" value="${v}" aria-labelledby="${id}-t" aria-valuetext="${dit(l, mots)}"></div></div>`;
+    + `<input type="range" id="${id}" min="0" max="100" step="1" value="${v}" aria-labelledby="${id}-t" aria-valuetext="${dit(l, mots)}"></div></div>`;
 }
 /** Le curseur a bougé, ou le réservoir : les litres suivent, sans refaire la jauge sous le doigt. */
 export function poserJauge(champ, cuve, v, mots = MOTS.ici) {

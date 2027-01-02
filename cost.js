@@ -757,7 +757,7 @@ export const USURE_FOURGON = {
 export const PROFILS_TYPES = [
   { nom: 'Citadine essence', gabarit: 'citadine', carbu: 'SP95-E10', cville: 6.5, croute: 4.8, cauto: 6.2, usure: 0.07 },
   { nom: 'Compacte essence', carbu: 'SP95-E10', cville: DEF.cville, croute: DEF.croute, cauto: DEF.cauto, usure: DEF.usure },
-  { nom: 'Compacte turbo 115 ch', carbu: 'SP95-E10', cville: 7, croute: 6, cauto: 7.6, usure: 0.09, wiz: USURE_TURBO },
+  { nom: 'Compacte turbo 115 ch', carbu: 'SP95-E10', cville: 7, croute: 6, cauto: 7.6, usure: 0.09, cuve: 45, reste: 22, wiz: USURE_TURBO },
   { nom: 'Compacte diesel', carbu: 'Gazole', cville: 6, croute: 4.3, cauto: 5.5, usure: 0.09 },
   { nom: 'SUV essence', gabarit: 'suv', carbu: 'SP95-E10', cville: 9, croute: 6.3, cauto: 8, usure: 0.105 },
   { nom: 'SUV diesel', gabarit: 'suv', carbu: 'Gazole', cville: 7.2, croute: 4.9, cauto: 6.8, usure: 0.11 },   // le SUV essence, au rapport des deux compactes
@@ -766,10 +766,10 @@ export const PROFILS_TYPES = [
   // Fourgon (v2.3.0) : utilitaire 2.0 diesel, consommations réelles moyennes ; classe 2 au péage (gabarit).
   { nom: 'Fourgon diesel', gabarit: 'fourgon', carbu: 'Gazole', cville: 10, croute: 7.5, cauto: 10.5, usure: 0.11, wiz: USURE_FOURGON }
 ];
-export const PROFILS_TYPES_VERSION = 6;
+export const PROFILS_TYPES_VERSION = 7;
 
 /** Valeurs remplacées dans le catalogue : `version` est celle qui les a changées. Sert à mettre à jour les copies
- *  enregistrées dans le navigateur, champ par champ, tant que l'utilisateur ne les a pas modifiées. */
+ *  enregistrées dans le navigateur, champ par champ, tant que l'utilisateur ne les a pas modifiées. `ensemble` : tous, ou aucun. */
 export const PROFILS_TYPES_ANCIENS = [
   { version: 2, nom: 'Compacte turbo 115 ch', avant: { cville: 8, croute: 5.5, cauto: 7.2 } },
   { version: 3, nom: 'Citadine essence', avant: { usure: 0.055 } },
@@ -778,7 +778,8 @@ export const PROFILS_TYPES_ANCIENS = [
   { version: 3, nom: 'Compacte diesel', avant: { usure: 0.075 } },
   { version: 3, nom: 'SUV essence', avant: { usure: 0.09 } },
   { version: 3, nom: 'Hybride essence', avant: { usure: 0.06 } },
-  { version: 3, nom: 'Électrique (essai)', avant: { usure: 0.05 } }
+  { version: 3, nom: 'Électrique (essai)', avant: { usure: 0.05 } },
+  { version: 7, nom: 'Compacte turbo 115 ch', avant: { cuve: DEF.cuve, reste: DEF.reste }, ensemble: true }   // 10 L de réserve, 35 L à chaque plein (3.152.3)
 ];
 
 /** Version du catalogue qui a enrichi l'assistant usure (distribution, huile, bougies, géométrie). */
@@ -819,12 +820,13 @@ export function vehiculePerso(p) {
  *  catalogue. Un champ modifié par l'utilisateur n'est pas touché. Renvoie le nombre de champs changés. */
 export function majProfilsTypes(profils, vu = 0) {
   let n = 0;
-  for (const { version, nom, avant } of PROFILS_TYPES_ANCIENS) {
+  for (const { version, nom, avant, ensemble } of PROFILS_TYPES_ANCIENS) {
     if (version <= vu) continue;
     const neuf = PROFILS_TYPES.find(t => t.nom === nom);
     for (const p of profils) {
       if (!neuf || String(p.nom).trim().toLowerCase() !== nom.toLowerCase()) continue;
-      for (const [k, v] of Object.entries(avant)) if (p[k] === v) { p[k] = neuf[k]; n++; }
+      const vus = Object.entries(avant).filter(([k, v]) => (ensemble ? p[k] ?? DEF[k] : p[k]) === v);   // un réservoir jamais réglé n'est pas enregistré
+      if (!ensemble || vus.length === Object.keys(avant).length) for (const [k] of vus) { p[k] = neuf[k]; n++; }
     }
   }
   return n;
