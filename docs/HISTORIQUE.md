@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Un exemple au tout petit détour : **3.151.2 (2 janvier 2027)**
+
+- **Principe (auteur)** : ce qui accroche, c'est le détour minuscule, pas le plus gros gain. Lille → Amiens, −11 €/+2 min : l'autoroute fait 145 km, sortir à Bapaume en fait 118.
+- **Cherché** : 69 trajets entre villes connues au calcul rapide, dix au banc. Sous 10 min depuis Paris : Caen −9 €/+8 au plus, Rouen −8 €/+6, Le Mans −7 €/+8 ; Lyon, Bordeaux, Lille, presque rien.
+- **Réserve** : l'IGN compte +15 min pour Lille → Amiens.
+
 ### « Supprimer » un véhicule, et un exemple connu : **3.151.1 (2 janvier 2027)**
 
 - **Supprimer** : la corbeille était au fond de « Plus de réglages », l'auteur ne la trouvait pas. Le mot est en tête de la fiche ouverte, à la place d'« Ajouter », avec la même confirmation.
