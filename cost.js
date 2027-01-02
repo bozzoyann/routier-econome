@@ -380,6 +380,27 @@ export function troncons(man) {
   return out;
 }
 
+export const COURT_KM = 30;   // petit trajet : sa feuille de route nomme les rues (3.154.0)
+/**
+ * Les rues et les routes d'un petit trajet, dans l'ordre : [{ref, nom, km, i0, i1, auto, vers, sortie}] ; rien au-delà de COURT_KM. `troncons` n'a que les
+ * numéros : en ville, tout n'y fait qu'une ligne. Ce qui n'a ni nom ni numéro (bretelle, rond-point) prolonge la rue d'avant.
+ */
+export function rues(man) {
+  const out = [];
+  if (man.reduce((s, m) => s + (m.length || 0), 0) > COURT_KM) return out;
+  let vers = null, num = null;
+  for (const m of man) {
+    const ref = refDe(m), auto = estAutoroute(m), km = m.length || 0, i0 = m.begin_shape_index || 0, i1 = m.end_shape_index ?? i0, s = m.sign || {}, der = out.at(-1);
+    const nom = auto ? null : [...(m.begin_street_names || []), ...(m.street_names || [])].find(n => !numRoute(n) && !/^E\s?\d+$|^rond[- ]point/i.test(n.trim())) || null;
+    const v = lieuxSigne(s.exit_toward_elements), n = texteSigne(s.exit_number_elements);
+    if (der && (ref || nom ? (ref ? ref === der.ref : !der.ref && nom === der.nom) : true)) { der.km += km; der.i1 = i1; if (ref || nom) num = null; else { vers = v || vers; num ||= n; } continue; }
+    if (der) der.sortie = num || n;
+    out.push({ ref, nom, km, i0, i1, auto, vers: v || vers, sortie: null }); vers = null; num = null;
+  }
+  if (num) out.at(-1).sortie = num;
+  return out;
+}
+
 /** Résume un trajet Valhalla : distances par type de route, péage, durée, tracé, entrées et sorties d'autoroute.
  *  Les temps sont corrigés (voir K_AUTOROUTE ; {kAuto: 1, kRoute: 1, kVille: 1, kCampagne: 1, kVillage: 1} : temps brut).
  *  `debut` / `fin` : faux quand le morceau ne part pas du vrai départ, ou n'arrive pas à la vraie arrivée (trajets
@@ -438,7 +459,7 @@ export function analyse(trip, { kAuto = K_AUTOROUTE, kRoute = K_ROUTE, kVille = 
   return {
     km: total, min: (trip.summary.time - gain) / 60,
     hwKm: km.autoroute * f, villeKm: km.ville * f, routeKm: km.route * f, tollKm: tollKm * f, bacKm: km.bac * f, bacs, suisse,
-    refs: refsOf(man), refsKm: refsKm(man), pts, ech, troncons: troncons(man).map(t => ({ ...t, km: t.km * f })), peages: peages.map(p => ({ ...p, km: p.km * f })),
+    refs: refsOf(man), refsKm: refsKm(man), pts, ech, troncons: troncons(man).map(t => ({ ...t, km: t.km * f })), rues: rues(man).map(t => ({ ...t, km: t.km * f })), peages: peages.map(p => ({ ...p, km: p.km * f })),
     // Jumeau « à 110 » (jumeau110) estimé d'après la vitesse moyenne ; revu avec les limitations réelles quand elles arrivent.
     a110: a110Limites({ pts, hw }, () => 0), hw,
     air: air.map(a => ({ ...a, L: a.L * f })), rv: rv.map(m => ({ ...m, L: m.L * f })),

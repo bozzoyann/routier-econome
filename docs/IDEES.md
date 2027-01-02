@@ -118,6 +118,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Barre grise au milieu de la poignée du panneau | Les deux flèches suffisent |
 | Barre des dépenses avec sa légende dessous | Trop haut, trop de texte : les montants sont dans la barre |
 | Autoroute payée au kilomètre (un bonus par km) | À 10 € d'écart sur un long trajet, le moins cher l'emporte, même avec 224 km d'autoroute de moins et 14 min de plus : la règle des 3 % suffit |
+| Ouvrir sur « Pressé » à la première visite, ou l'appeler « Petit détour » | L'auteur garde Équilibré et Pressé (3.154.0) |
 | Pressé plus exigeant, 1 € toutes les 2 min (3.55.0, retiré en 3.58.1) | Il ne proposait presque plus rien : le plus rapide sur 13 trajets sur 40 |
 | Limites de détour qui grandissent au-delà de 6 h de route | L'auteur garde 30 min, 1 h et 2 h, même sur un très long trajet ; seule une très bonne affaire les dépasse (3.64.0) |
 | Max sans aucun seuil | Absurde : 1 h 43 de plus pour 3 € |

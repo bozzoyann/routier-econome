@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Ce qui fait hésiter un nouveau venu : **3.154.0 (2 janvier 2027)**
+
+- **Parcours complet joué en découvrant l'appli**, puis corrigé : une ligne au-dessus des pastilles (« Déjà utilisable, le calcul s'affine », puis « Face au plus rapide : 126 €, 4 h 24 ») ; les astuces expliquées jusqu'à la première recherche, puis au toucher ; le refus de position marqué sur le départ, effacé dès la saisie ; les pannes de serveur en français ; « Méthode de calcul » tout court.
+- **Petit trajet lu rue par rue** (`feuilleRues`, moins de 30 km, sans péage) : 11 km en ville ne donnaient que « Continuer » ; maintenant les six plus longues rues, 400 m au moins.
+- **Gardés par l'auteur** : ouvrir sur « Équilibré », et le nom « Pressé », même si l'accueil promet un petit détour (Paris → Clermont-Ferrand : +34 min en Équilibré, +13 en Pressé).
+
 ### Une fiche de véhicule plus courte : **3.153.1 (2 janvier 2027)**
 
 - **La conso moyenne, et trois lignes repliées** qui disent leur valeur : estimation, réservoir, plus de réglages (gabarit, énergie, nom, usure). « Trop longue, elle faisait peur » (auteur). « Créer un véhicule » ouvre les réglages : là, le gabarit et l'énergie sont à donner.

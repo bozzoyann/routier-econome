@@ -140,7 +140,7 @@ export function joindre(a, b, c) {
     bacKm: (a.bacKm || 0) + (b.bacKm || 0), bacs: suite('bacs'), suisse: suite('suisse'),
     refs: [...new Set([...a.refs, ...b.refs])].slice(0, 6), refsKm,
     pts: [...a.pts, ...b.pts],
-    troncons: suite('troncons'), peages: suite('peages'),
+    troncons: suite('troncons'), rues: a.rues?.length && b.rues?.length ? suite('rues') : [], peages: suite('peages'),
     a110: { s: a1.s + b1.s, km: a1.km + b1.km, eco: a1.eco + b1.eco, p: [...a1.p, ...b1.p] },
     hw: suite('hw'), air: suite('air'), rv: suite('rv'),   // rv : trajet quotidien (cost.js villeLimites)
     relief: a.relief && b.relief ? { plus: a.relief.plus + b.relief.plus, moins: a.relief.moins + b.relief.moins } : null,

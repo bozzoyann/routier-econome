@@ -9,7 +9,7 @@ import { VILLES } from './villes-data.js';
 import { placerPrix, compteTxt, legendeNuage } from './etiquettes.js';
 import { table, repeindre, composantes } from './fond.js';
 import { fluxLibre, sites, noterDus, aPayer, regler, rappel as rappelPeage, lienAgenda, ics } from './flux-libre.js';
-import { villesCarte, feuilleRoute, poserArrets, memeCap, villesEtape, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
+import { villesCarte, feuilleRoute, feuilleRues, poserArrets, memeCap, villesEtape, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
 import { cleMorceau } from './explore.js';
 import { avancement, recherche } from './recherche.js';
 import { ouvragesTraverses, VIGNETTE } from './ouvrages.js';
@@ -29,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.153.1';
+export const VERSION = '3.154.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -887,7 +887,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
   const reprise = deRetour ? `<li class="suivi"${feuilleOuverte && suiviVu?.etat !== 'hors' ? ' hidden' : ''}>${repriseHtml(false)}</li>` : '';
   // Les pastilles, au-dessus et hors de la carte du trajet : on choisit, puis on lit le résultat (3.40.1, demande de l'auteur).
   const reprendre = garderVise();
-  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${pastilles(recos, rapide, best, minRapide)}</li><li class="synth">${synth}</li>` + html + pli + `<li class="bilan-li">${blocBilan()}</li>`;
+  $('list').innerHTML = quot + reprise + duel + `<li class="crans-li">${etatResultat() === 'fini' && recos.every(x => x === rapide) ? '' : faceTxt(rapide, mois)}${pastilles(recos, rapide, best, minRapide)}</li><li class="synth">${synth}</li>` + html + pli + `<li class="bilan-li">${blocBilan()}</li>`;
   montrerIci();
   // Écran étroit : dès qu'une étape passe à la ligne, le mot « direction » disparaît partout, le panneau suffit (choix de l'auteur, 3.108.0).
   serrer($('list'));
@@ -936,6 +936,9 @@ const pastilles = (recos, rapide, vu, minRapide) => {
     return `<button type="button" data-c="${c}"${g.includes(cache ? 2 : 3) ? ' data-max' : ''} style="--trait:${trait};--teinte:var(--cran-${g[0]});grid-column:span ${n}" aria-pressed="${g.includes(ici) && x === vu}"><span>${CRANS[g[0]]}${n > 1 ? ` <i>(idem ${g.slice(1).map(i => CRANS[i]).join(', ').replace(/, ([^,]*)$/, ' et $1')})</i>` : ''}</span>${etat === 'noms' ? '<b class="vide">&nbsp;</b><small class="vide">&nbsp;</small>' : x === rapide ? `<b class="mot">Le plus rapide</b>${n > 1 ? `<small>${rien}</small>` : ''}` : `<b>−${prixE(ecartE(rapide.c.eur, x.c.eur))}${mois ? '<small class="mois">/mois</small>' : ''}</b><small>+${fmtT(ecartT(rapide.r.min, x.r.min))}</small>`}</button>`;
   }).join('')}</div>`;
 };
+
+/** Au-dessus des pastilles (3.154.0) : tant que ça cherche, que le résultat sert déjà ; ensuite, à quoi les gains se comparent. */
+const faceTxt = (rapide, mois) => `<p class="reper">${etatResultat() === 'noms' ? 'Premiers trajets en cours' : etatResultat() !== 'fini' ? 'Déjà utilisable, le calcul s\'affine' : `Face au plus rapide : ${prixE(rapide.c.eur)}${mois ? ' par mois' : ''}, ${fmtT(tempsDe(rapide.r))}`}</p>`;
 
 /** Où part l'argent : une seule barre, le poste et son montant dans chaque bloc (3.40.0). Sa longueur entière est le prix du plus
  *  rapide, le bloc vert ce qui est économisé. Chaque bloc garde la place de son texte (BLOC_MIN), même pour un péage de 4 € : écrit à
@@ -1256,7 +1259,8 @@ const commune = nom => (nom === ICI || parseLatLon(nom) ? null : surDeuxLignes(n
 const pan = (vers, couleur, lu = true) => `<span class="fr-pan ${couleur}${lu ? '' : ' deduit'}"${lu ? '' : ` role="img" aria-label="${esc(vers)}, direction déduite"`}>${esc(vers)}</span>`;
 const quitte = e => (e?.sortie && (e.colle || !e.puis.length) ? `<span class="fr-so">${SORTIE}Sortie ${esc(e.sortie.n)}${e.sortie.ref ? `<small>${esc(e.sortie.ref)}</small>` : ''}</span>` : '');
 /** Ce qu'il faut faire à une étape : la sortie à prendre (`avant` : l'étape qu'on quitte), la route, le panneau. */
-const geste = (e, avant) => (e.bac ? `<b>Prendre</b>${BATEAU(24)}<b>${esc(e.peages[0]?.texte || e.bac)}</b>`
+const geste = (e, avant) => (e.court ? `${quitte(avant) || '<b>Prendre</b>'}${e.ref ? `<span class="c c${e.ref[0]}">${e.ref}</span>` : ''}${e.rue ? `<b>${esc(e.rue)}</b>` : ''}${e.panneau ? `<span class="fr-dir">direction</span>${pan(e.vers, e.panneau, e.lu)}` : ''}`
+  : e.bac ? `<b>Prendre</b>${BATEAU(24)}<b>${esc(e.peages[0]?.texte || e.bac)}</b>`
   : `${quitte(avant) || (e.ref ? '<b>Prendre</b>' : '<b>Continuer</b>')}${e.ref ? `<span class="c c${e.ref[0]}">${e.ref}</span>` : ''}`
     + (e.panneau ? `<span class="fr-dir">direction</span>${pan(e.vers, e.panneau, e.lu)}` : `<span>${e.auBac ? "jusqu'au bac" : "jusqu'à l'arrivée"}</span>`));
 const reserveDe = (r, c) => (r.pause ? reserve(c.litres, r.km, cuveDe(r, settings())) : null);
@@ -1274,7 +1278,10 @@ function donneesFeuille({ r, c }, depart) {
   if (lues[0] !== routes) lues = [routes, routesLues(routes)];   // refait seulement quand la liste des trajets change
   const cum = cumul(pts), f = r.km / cum.at(-1), { plein: attente, detour } = halte(r), s = attente ? stationPrise(r) : null;
   // L'arrêt au plein est une étape (3.136.0) : ses minutes sont dans les heures qui suivent.
-  const l = poserArrets(memeCap(feuilleRoute({ pts, troncons: o.troncons || r.troncons }, { arrivee: commune(ends.b.name), peages, entrees, coupes, panneaux: couleurs(), lues: lues[1] })),
+  const arrivee = commune(ends.b.name), grandes = memeCap(feuilleRoute({ pts, troncons: o.troncons || r.troncons }, { arrivee, peages, entrees, coupes, panneaux: couleurs(), lues: lues[1] }));
+  // Petit trajet : ses rues, si elles en disent plus que les numéros de route (3.154.0).
+  const petites = peages.length || coupes.length || o.bacs?.length ? [] : feuilleRues({ pts }, o.rues, { arrivee });
+  const l = poserArrets(petites.length > grandes.length ? petites : grandes,
     arretsDe(r, c).map((km, k) => ({ km, ...(s && !k ? { nom: s.enseigne || s.ville, ville: s.enseigne ? s.ville : '', prix: s.prix, doute: s.horaires, detour } : {}) })), pts, i => cum[i] * f, { coupes });
   // Les petites routes du départ : un point « Départ », et la première grande route à son heure à elle, si c'est au moins 3 min plus tard.
   const pleins = l.filter(e => e.arret).map(e => e.i0), brut = minutesA(pleins.length ? { ...r, min: brutMin(r) } : r), a = i => brut(i) + pleinMin * pleins.filter(k => i > k).length + (i > pleins[0] ? detour : 0);
@@ -2352,7 +2359,7 @@ async function run(e) {
     [a, b] = ancrer(a, b); noterDeparts(a, b);
     majPrixDuJour(a);   // en parallèle des itinéraires
     choix = { from: a, to: b };
-    store.set('vpt-od', { from: $('from').value, to: $('to').value, cfrom: a, cto: b });
+    store.set('vpt-od', { from: $('from').value, to: $('to').value, cfrom: a, cto: b }); $('ast-aide').hidden = true;
     garderTrajets(noterTrajet(trajets, a, b)); nommerPositions();
     poserQuand(dkm([a.lat, a.lon], [b.lat, b.lon])); parti = Date.now();   // un kilomètre à vol d'oiseau, une minute
     // En route sur le trajet lancé dans Maps (3.109.0) : ce qu'il en reste entre dans la comparaison, et la recherche part de la bonne chaussée.
@@ -2442,6 +2449,7 @@ async function run(e) {
     st.textContent = !navigator.onLine || (err && err.message === HORS_LIGNE)
       ? 'Hors connexion : le calcul des trajets nécessite internet.'
       : err && (err.name === 'TimeoutError' || err.name === 'AbortError') ? 'Serveur sans réponse. Réessayer dans une minute.'
+      : /fetch|load failed|network/i.test(err?.message) ? `${lieux ? 'Serveur d\'itinéraires' : 'Service d\'adresses'} sans réponse. Réessayer dans une minute.`   // le navigateur le dit en anglais
       : 'Échec du calcul : ' + (err && err.message ? err.message : 'erreur réseau') + '.';
   } finally { if (!lieux || ends === lieux) go.disabled = false; majEveil(); }
 }
@@ -3062,6 +3070,10 @@ $('consod').firstElementChild.addEventListener('click', e => {   // l'ouverture 
   basculerDetail(p); for (const k of CONSOS) $(k).value = versChamp(k, p[k]); render();
 });
 $('cmoy').addEventListener('input', () => { if (moyDe) delete actif().regle; for (const [k, v] of Object.entries(ramener(moyDe || baseMoy(), num('cmoy')))) if (num('cmoy') > 0) $(k).value = v; render(); });
+// Ce que font les astuces (3.154.0) : dit avant la première recherche, puis seulement pour celle qu'on touche.
+const AIDES = { a110: 'À 110 : rouler moins vite sur autoroute, quand le carburant gagné le vaut.', coupe: 'Sortie-rentrée : quitter l\'autoroute avant un péage cher, puis la reprendre.', proChk: 'Pro : les indemnités kilométriques, face au coût du trajet.' };
+if (!store.get('vpt-od')) { $('ast-aide').textContent = `${AIDES.a110}\n${AIDES.coupe}`; $('ast-aide').hidden = false; }
+for (const id of Object.keys(AIDES)) $(id).addEventListener('change', () => { $('ast-aide').textContent = AIDES[id]; $('ast-aide').hidden = false; });
 $('a110').addEventListener('change', render);
 $('jours').addEventListener('change', e => { jours = lireJours(e.target.value); e.target.value = jours; render(); });
 // Ticket coupé remis en route après une recherche faite sans lui : les coupes des trajets se cherchent alors, en silence.
@@ -3526,6 +3538,9 @@ addEventListener('appinstalled', () => { $('installer').hidden = true; });
 // « Ma position » : le départ est l'endroit où tu es, comme dans Waze (rien n'est envoyé ailleurs qu'au calcul d'itinéraire).
 /** La position du téléphone, ou null avec un message. Une seule lecture à la fois. */
 let positionEnCours = null;
+const POSITION_REFUSEE = 'Position refusée ou indisponible. Saisir une adresse.';
+/** Le départ change : le refus n'a plus lieu d'être (3.154.0). */
+$('from').addEventListener('input', () => { $('from').removeAttribute('aria-invalid'); if ($('st').textContent === POSITION_REFUSEE) { $('st').className = ''; $('st').textContent = ''; } });
 const localiser = () => positionEnCours ||= lirePosition().finally(() => { positionEnCours = null; });
 function lirePosition() {
   const st = $('st'), rate = t => { st.className = 'err'; st.textContent = t; return null; };
@@ -3533,7 +3548,7 @@ function lirePosition() {
   st.className = ''; st.textContent = 'Localisation…';
   return new Promise(ok => navigator.geolocation.getCurrentPosition(
     p => { st.textContent = ''; store.set('rr-place', 1); ok({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), name: ICI, t: Date.now() }); },
-    () => ok(rate('Position refusée ou indisponible. Saisir une adresse.')), { timeout: 10000, maximumAge: lancee ? 10000 : 300000, enableHighAccuracy: !!lancee }));
+    () => { $('from').setAttribute('aria-invalid', 'true'); ok(rate(POSITION_REFUSEE)); }, { timeout: 10000, maximumAge: lancee ? 10000 : 300000, enableHighAccuracy: !!lancee }));
 }
 $('ici').addEventListener('click', async () => {
   const l = await localiser(); if (!l) return;

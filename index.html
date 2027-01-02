@@ -87,6 +87,7 @@ function manque() {
 <label class="ruse"><input type="checkbox" id="coupe" checked><svg class="ciseaux" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8.1 8.1 20 20M8.1 15.9 20 4"/></svg><b>Sortie-rentrée</b><small id="g-coupe"></small><span class="ruse-ou">au péage</span></label>
 <label class="ruse"><input type="checkbox" id="proChk"><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5h16v10.5H4zM9 8.5V5.5h6v3M4 13h16M12 12v2.5"/></svg><b>Pro</b><small>note de frais</small></label>
 </div>
+<p class="hint" id="ast-aide" aria-live="polite" hidden></p>
 <div class="pro" id="pro" hidden><label>Indemnités km<span class="u court"><input id="ik" type="number" step="any" min="0" inputmode="decimal"><span>€/km</span></span></label>
 <p class="hint">Barème 2026, 6 CV 0,665 €/km.</p></div>
 </div>
@@ -199,7 +200,7 @@ function manque() {
 <ul id="list"></ul>
 </section>
 <details class="calcul" id="calcul">
-<summary><span>Méthode de calcul et réglages</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="fermer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></summary>
+<summary><span>Méthode de calcul</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="fermer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></summary>
 <div class="calc-corps">
 <!-- Le terrain de jeu (3.106.0, idée de l'auteur) : le résultat et le graphique restent en haut, tous les réglages qui changent les propositions dessous.
      Sur la dernière recherche (app.js majMethode), sinon sur un exemple. -->

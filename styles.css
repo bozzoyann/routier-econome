@@ -280,6 +280,8 @@ legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bo
 .trois input::-webkit-inner-spin-button,.trois input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .usure{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
 .secondaire{min-height:44px;padding:0 16px;border:0;border-radius:var(--r-m);background:var(--bleu-pale);color:var(--bleu-txt);font:600 var(--t-m) var(--police);cursor:pointer}
+#ast-aide{white-space:pre-line}form.replie #ast-aide{display:none}.reper{margin:0 0 8px;font-size:var(--t-s);color:var(--mut)}   /* au-dessus des pastilles : provisoire, puis face à quoi (3.154.0) */
+#from[aria-invalid]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
 .hint{margin:0;font-size:var(--t-s);color:var(--mut)}
 .go{min-height:54px;border:0;border-radius:var(--r-m);background:var(--bleu);color:#fff;font:700 var(--t-m) var(--police);cursor:pointer;box-shadow:0 6px 18px rgb(28 63 148/.35)}
 .go[disabled]{opacity:.6;cursor:wait}
@@ -529,7 +531,7 @@ body.resultats{overflow-anchor:none}   /* la place de ce qu'on lit est gardée p
 @keyframes cahot{to{transform:translateY(-1.5px)}}
 @keyframes drapeau{to{transform:rotate(14deg)}}
 
-/* Résultat provisoire (3.37.0) : sans un mot, il bouge tant que ça cherche, et se pose à la fin */
+/* Résultat provisoire (3.37.0) : une ligne le dit (3.154.0), il bouge tant que ça cherche, et se pose à la fin */
 .cherche .synth .prix,.cherche .synth .duree,.cherche .crans b,.cherche .crans small{color:transparent;background:linear-gradient(100deg,var(--mut) 40%,var(--line) 50%,var(--mut) 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:reflet 1.8s linear var(--h,0ms) infinite}
 /* Pastilles provisoires (3.50.0) : le trait de couleur devient des tirets qui avancent, le contour de la choisie aussi est en tirets */
 .cherche .crans button{background:linear-gradient(var(--fond),var(--bas,var(--fond))) padding-box,repeating-linear-gradient(90deg,var(--teinte) 0 8px,transparent 8px 14px) 0 0/calc(100% + 14px) 14px no-repeat border-box;animation:tirets 1.2s linear var(--h,0ms) infinite}

@@ -118,6 +118,6 @@ export const REPERES_MAX = 7;   // lignes : au-delà, le téléphone coupe la no
 /** Les étapes en quelques lignes, pour la notification (3.119.0) : `d` la feuille de route, `heure(ms)` l'heure écrite. Le départ est déjà passé : pas de ligne. */
 export function reperes(d, heure) {
   const h = k => heure(d.depart + d.min[k] * 6e4), dec = d.tard ? 1 : 0;
-  const l = d.l.map((e, j) => { const s = d.l[j - 1]?.sortie; return j + dec === 0 && d.l.length > 1 ? '' : `${h(j + dec)}  ${(e.arret ? ['plein', e.arret.nom] : [s ? `sortie ${s.n}` : '', e.bac ? 'bac' : e.ref, e.vers]).filter(Boolean).join(', ')}`; }).filter(Boolean);
+  const l = d.l.map((e, j) => { const s = d.l[j - 1]?.sortie; return j + dec === 0 && d.l.length > 1 ? '' : `${h(j + dec)}  ${(e.arret ? ['plein', e.arret.nom] : [s ? `sortie ${s.n}` : '', e.bac ? 'bac' : e.ref || e.rue, e.vers]).filter(Boolean).join(', ')}`; }).filter(Boolean);
   return { corps: (l.length > REPERES_MAX ? [...l.slice(0, REPERES_MAX - 1), '…'] : l).join('\n'), arrivee: h(d.min.length - 1) };
 }

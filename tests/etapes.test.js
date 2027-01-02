@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { refDe, troncons, petitesKm, texteSigne } from '../cost.js';
-import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, minutesA, numSortie, routesLues, memeCap, villesEtape, poserArrets } from '../etapes.js';
+import { refDe, rues, troncons, petitesKm, texteSigne } from '../cost.js';
+import { villesCarte, direction, nomPeage, peagesPlaces, lirePanneaux, lireBourgs, feuilleRoute, feuilleRues, minutesA, numSortie, routesLues, memeCap, villesEtape, poserArrets } from '../etapes.js';
 import { joindre } from '../mixtes.js';
 import { reseau, transitsTrajet } from '../tickets.js';
 
@@ -522,4 +522,15 @@ test('poserArrets : « puis » s\'écrit du bon côté de la pompe ; jamais d\'a
   const s = km => poserArrets([e(0, 150)], [{ km }], r.pts, i => i, { villes: [] }).map(x => x.suite);
   assert.deepEqual([s(40), s(90)], [['', 'D9'], ['D9', '']]);
   assert.deepEqual(poserArrets([e(0, 80), e(80, 90, { bac: 'Bac' }), e(90, 150)], [{ km: 85 }], r.pts, i => i, { villes: [] }).map(x => [x.i0, !!x.arret, !!x.bac]), [[0, false, false], [79, true, false], [80, false, true], [90, false, false]]);
+});
+
+test('un petit trajet en ville se lit rue par rue', () => {
+  const man = [['Rue du Départ', 0.2], ['Avenue Haute', 2], ['Rond-Point Haut', 0.1], ['Rue Courte', 0.1], ['Avenue Haute', 1], ['D 20', 3, 'Boulevard Sud'], ['Rue du Port', 0.6]]
+    .map(([n, length, b], i) => ({ type: 10, length, time: 60, begin_shape_index: i, end_shape_index: i + 1, ...(n ? { street_names: [n] } : {}), ...(b ? { begin_street_names: [b, n] } : {}) }));
+  const pts = Array.from({ length: 8 }, (_, i) => [47 + i / 100, 2]), l = rues(man), f = feuilleRues({ pts }, l);
+  assert.deepEqual(f.map(e => [e.ref, e.rue]), [[null, 'Avenue Haute'], ['D20', 'Boulevard Sud'], [null, 'Rue du Port']]);
+  assert.ok(Math.abs(f.reduce((s, e) => s + e.km, 0) - 7) < 1e-9);   // aucun km perdu
+  assert.equal(f[0].i0, 0); assert.equal(f.at(-1).i1, 7);
+  assert.equal(rues(man.map(m => ({ ...m, length: 10 }))).length, 0);   // un long trajet garde ses grandes lignes
+  assert.deepEqual(feuilleRues({ pts }, undefined), []);
 });

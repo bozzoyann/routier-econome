@@ -480,7 +480,28 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
   }).reverse();
 }
 
-const petite = e => !e.auto && !e.bac && !/^[NAE]/.test(e.ref || '');
+export const RUES_MAX = 6;   // lignes d'un petit trajet : les rues les plus longues
+/**
+ * La feuille de route d'un petit trajet, rue par rue (3.154.0, demande de l'auteur : 11 km en ville ne donnaient que « Continuer ») : ses plus longues rues
+ * et routes (`l` : cost.js rues), 400 m au moins, le reste compté dans celle d'avant. Mêmes champs que feuilleRoute, plus `rue`, le nom écrit sur la plaque, et `court`.
+ */
+export function feuilleRues(r, l = r.rues || [], { arrivee = null, villes = VILLES } = {}) {
+  const gardees = new Set(l.filter(t => (t.ref || t.nom) && t.km >= 0.4).sort((a, b) => b.km - a.km).slice(0, RUES_MAX)), out = [];
+  const debut = l.findIndex(t => gardees.has(t)); if (debut < 0) return [];
+  const km0 = l.slice(0, debut).reduce((s, t) => s + t.km, 0);
+  for (const t of l.slice(debut)) {
+    const a = out.at(-1);
+    if (a && (!gardees.has(t) || (t.ref ? t.ref === a.ref : !a.ref && t.nom === a.rue))) { a.km += t.km; a.i1 = t.i1; a.sortie = null; if (t.sortie) a.sortie = { n: numSortie(t.sortie), ref: null }; continue; }
+    const vers = (t.vers && nomsPanneau(t, r.pts, { arrivee, villes })[0]) || null, n = numSortie(t.sortie);
+    out.push({ ref: t.ref, rue: t.nom, court: true, auto: t.auto, km: t.km, i0: t.i0, i1: t.i1, vers, lu: !!vers, panneau: vers ? (t.auto ? 'bleu' : 'blanc') : null, rues: null, ensuite: null, puis: [], suite: '', iPuis: null,
+      tourne: false, payeAvant: false, sortie: n ? { n, ref: null } : null, entree: null, peages: [], coupes: [] });
+  }
+  if (debut) { const p = out[0]; p.rues = { km: km0, i1: p.i0, refs: [] }; p.km += km0; p.i0 = 0; }
+  out.at(-1).i1 = r.pts.length - 1;
+  return out;
+}
+
+const petite = e => !e.court && !e.auto && !e.bac && !/^[NAE]/.test(e.ref || '');
 /**
  * Une ligne par changement de direction, plus par départementale (3.118.0, demande de l'auteur) : des petites routes qui se suivent vers la même ville
  * n'en font qu'une, « Prendre D1 direction Rodez », puis les autres numéros en gris. Autoroutes et nationales gardent la leur ; une sortie numérotée à guetter aussi.
