@@ -224,8 +224,7 @@ details[open]>summary .chevron{transform:rotate(180deg)}
 .plus-corps{display:flex;flex-direction:column;gap:20px;padding:6px 0 4px}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 legend{font-weight:600;font-size:var(--t-m);color:var(--ink);padding:0;margin-bottom:10px}
-.prof .icone,.od .icone{background:var(--bleu-pale);color:var(--bleu-txt)}
-.prof{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end}
+.od .icone{background:var(--bleu-pale);color:var(--bleu-txt)}
 .deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 /* Cases à cocher : des interrupteurs */
 .chk{display:flex;gap:12px;align-items:center;min-height:44px;color:var(--ink);font-size:var(--t-m);cursor:pointer}

@@ -49,13 +49,13 @@ function manque() {
 <!-- Première visite (3.150.0) : ce que l'appli rapporte, puis le véhicule ; le reste de la saisie attend -->
 <section class="bienvenue" id="bienvenue" hidden>
 <h1>Une minute ne vaut pas 15&nbsp;€ de péage.</h1>
-<svg viewBox="0 0 360 132" role="img" aria-label="Exemple : Paris → Vitry-le-François, 28 € de moins pour 10 minutes de plus">
+<svg viewBox="0 0 360 132" role="img" aria-label="Exemple : Le Mans → Orléans, 37 € de moins pour 18 minutes de plus">
 <path class="bv-vite" d="M28 84C100 20 260 20 332 84"/><path class="bv-eco" id="bv-eco" d="M28 84C90 132 150 72 196 98S290 106 332 84"/>
 <g class="bv-auto"><rect x="-10" y="-6" width="20" height="12" rx="4"/><path d="M2-4v8"/></g>
 <circle class="bv-bout" cx="28" cy="84" r="7"/><circle class="bv-bout" cx="332" cy="84" r="7"/>
-<text x="28" y="126" text-anchor="middle">Paris</text><text x="352" y="126" text-anchor="end">Vitry-le-François</text>
+<text x="36" y="126" text-anchor="middle">Le Mans</text><text x="328" y="126" text-anchor="middle">Orléans</text>
 <text class="bv-p" x="180" y="24" text-anchor="middle">Le plus rapide</text>
-<g class="bv-gain"><rect x="102" y="56" width="156" height="28" rx="14"/><text x="180" y="75" text-anchor="middle">−28 € pour +10 min</text></g>
+<g class="bv-gain"><rect x="102" y="56" width="156" height="28" rx="14"/><text x="180" y="75" text-anchor="middle">−37 € pour +18 min</text></g>
 </svg>
 <p>Carburant, péage et usure : chaque itinéraire a son vrai prix.</p>
 </section>
@@ -92,7 +92,7 @@ function manque() {
 </div>
 <!-- Mon garage (3.68.0) : à la première ouverture, choisir un véhicule type ; ensuite, seulement les siens, réglés sur place -->
 <div class="vite" id="garage">
-<div class="tuiles-t"><span id="veh-t">Mon garage</span><button type="button" class="lien" id="vehplus">Ajouter</button></div>
+<div class="tuiles-t"><span id="veh-t">Mon garage</span><button type="button" class="lien" id="vehplus">Ajouter</button><button type="button" class="lien" id="pdel" hidden>Supprimer</button></div>
 <div class="rangs" id="vehs" role="group" aria-labelledby="veh-t"></div>
 <div class="types" id="vehtypes" role="group" aria-labelledby="veh-t" hidden></div>
 <div class="plus-corps" id="fiche" hidden>
@@ -120,9 +120,7 @@ function manque() {
 <details class="conso-d" id="plusd">
 <summary><span class="conso-e"><small>Plus de réglages</small><span class="conso-v" id="plus-l"></span></span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="plus-d">
-<div class="prof"><label>Nom<input id="pnom" maxlength="40" autocomplete="off"></label>
-<button type="button" class="icone" id="pdel" aria-label="Supprimer le véhicule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>
-</div>
+<label>Nom<input id="pnom" maxlength="40" autocomplete="off"></label>
 <div class="usure"><label>Usure et entretien<span class="u"><input id="usure" type="number" step="any" min="0" inputmode="decimal"><span>€/100 km</span></span></label><button type="button" class="secondaire" id="wizbtn" aria-controls="wiz">Affiner</button></div>
 <details class="wiz" id="wiz">
 <summary>Affiner l'usure du véhicule<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
