@@ -5,6 +5,10 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'exemple de l'accueil part de Paris : **3.152.1 (2 janvier 2027)**
+
+- **Paris → Clermont-Ferrand, −24 €/+10 min** (choix de l'auteur), au lieu de Lille → Amiens : par l'A77 et Nevers puis l'A79, sans petites routes (4 km, comme par l'A71) ; péage 19 € au lieu de 43 €. L'IGN compte +14 min.
+
 ### L'A69 sur la carte des péages : **3.152.0 (2 janvier 2027)**
 
 - **Verfeil → Castres**, 50 km dans chaque sens, avec la déviation de Puylaurens, ex-N126. L'IGN la dit encore « en construction » : tracé, péage et limitations viennent du serveur d'itinéraires (`OUVERTES`, `outils/autoroutes.mjs`).
