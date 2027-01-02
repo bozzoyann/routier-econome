@@ -33,6 +33,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Les quatre zones de détour toujours visibles sur le graphique**, dans la couleur de leur pastille.
 - **On joue sans rien dérégler** : dans la méthode de calcul, les essais ne tiennent que si l'on touche « Garder ». « Seuil d'économie » et « Favoriser l'autoroute » n'existent que là.
 - **Une fonction, un seul endroit** : les pastilles choisissent, la carte du résultat fait tout, l'escalier compare.
+- **Première visite** : une accroche (« Une minute ne vaut pas 15 € de péage. »), un exemple animé, et le choix du véhicule ; le reste de la saisie attend. Dès le premier véhicule, elle ne revient plus.
 - Une information, une place ; textes courts et factuels ; rien qui ne soit demandé.
 
 ## À trancher par l'auteur
@@ -47,6 +48,8 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | Piste | Ce qui manque |
 |---|---|
 | **Maps, fiabilité** : l'auteur ne sait pas si Maps suit. Fait : la prévision avant de partir, un lien complet pour tout trajet choisi (3.118.0), les étapes en notification, au choix (3.119.0) | Comparer la prévision à de vraies traces ; iPhone ; sans clé TomTom |
+| **Péages sans barrière** (3.150.0) : signalés, avec un rappel pour l'agenda | Un vrai passage : la page de paiement, le rappel ; iPhone (fichier .ics) pas essayé |
+| **Prix de l'A69** (ouverte en novembre 2026) : au tarif moyen, environ 5,50 € de Toulouse à Castres, au lieu de 8,50 € entre Castres et Verfeil | La grille d'Atosca (prix de chacun des quatre portiques) |
 | **Serveur d'itinéraires à soi** : lève la limite d'une requête par seconde, qui fait presque toute l'attente | L'auteur est d'accord, plus tard |
 | **Compteurs anonymes** (3.70.0) : branchés ([GoatCounter](https://www.goatcounter.com)) | Quelques semaines de chiffres, puis décider : ce qui casse, ce qui ne sert pas |
 | **Heure de départ, fiabilité** (3.62.0) : le trafic habituel d'un jour et d'une heure, sans les incidents. Comparer les heures voisines n'est pas demandé | Un trajet prévu la veille, puis comparé au temps réel |

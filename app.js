@@ -8,6 +8,7 @@ import { villesProches, villesDistinctives, routesDistinctives, nomsTrajets } fr
 import { VILLES } from './villes-data.js';
 import { placerPrix, compteTxt, legendeNuage } from './etiquettes.js';
 import { table, repeindre, composantes } from './fond.js';
+import { fluxLibre, sites, rappel as rappelPeage, lienAgenda, ics } from './flux-libre.js';
 import { villesCarte, feuilleRoute, poserArrets, memeCap, villesEtape, minutesA, routesLues, peagesPlaces, lirePanneaux, lireBourgs, nomPeage } from './etapes.js';
 import { cleMorceau } from './explore.js';
 import { avancement, recherche } from './recherche.js';
@@ -28,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.149.3';
+export const VERSION = '3.150.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -114,6 +115,7 @@ const CISEAUX = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t
 // Bateau d'un bac, étiquette de la vignette suisse (3.67.2) : même trait que les ciseaux.
 const BATEAU = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><path d="M3.5 13.5 12 11l8.5 2.5-2.3 5H5.8zM7 12.3V7h10v5.3M12 7V3.5M3 21.3c1.5 0 1.5-.8 3-.8s1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8"/></svg>`;
 const BADGE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><rect x="3" y="11" width="18" height="9" rx="2.5"/><path d="M7 15.5h4M8.5 7.5a5 5 0 0 1 7 0M6 4.8a8.6 8.6 0 0 1 12 0"/></svg>`;   // badge de télépéage
+const PORTIQUE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><path d="M3.5 20V5h17v15M8 5v3.5M16 5v3.5M8 19.5v-3l1.3-3h5.4l1.3 3v3zM8 16.5h8"/></svg>`;   // péage sans barrière
 const ETIQUETTE = (t = 20) => `<svg class="ciseaux" viewBox="0 0 24 24" width="${t}" height="${t}" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`;
 const PICTOS = (r, t) => `${r.jumeau ? PANNEAU(t) : ''}${r.coupe ? CISEAUX(t) : ''}${(r.bacs || []).length ? BATEAU(t) : ''}`;
 // Nom d'une gare de la grille pour l'écran, le même que sur la feuille de route (3.82.1). Sans l'autoroute de la grille : un nom couvre
@@ -856,7 +858,7 @@ ${dist ? `<div class="dist">${dist}</div>` : ''}<div class="tete-tr"><span class
 <button type="button" class="cout-b" id="detail" aria-expanded="${detailOuvert}">${depenses(best.c, rapide.c.eur, remb, motPeage(best.r, best.c))}${fleche}</button>${detailOuvert ? detailSur(best) : ''}${ticket}
 <div class="actions">${boutonEtapes()}${boutonPlein(pleins, pleinAttendu(best.r, s), h.plein / pleinMin)}${volet ? '' : boutonMaps(best)}</div>${volet ? `${volet}<div class="actions">${deRetour && feuilleOuverte ? repriseHtml(false, true) : ''}${boutonMaps(best)}</div>` : ''}<div class="suit" data-suit="${best.r.id}" role="status">${suitHtml(best, rapide.r)}</div>`;
   // Un bac et ses horaires ; la vignette suisse, dès qu'un trajet en lice en demande une (3.67.2).
-  if (!attente) synth += fixesTxt(best.r, rows);
+  if (!attente) synth += fixesTxt(best.r, rows) + fluxTxt(best.r);
   // La pastille choisie s'ouvre sur cette carte, comme un onglet (3.53.0) ; un trajet choisi à la main n'en a pas.
   synth = `<div class="cadre${best === recos[cran] ? ' lie' : ''}">${synth}</div><figure class="nuage" id="nuage"></figure>`;
   compte = trouves().length;
@@ -942,6 +944,26 @@ function motPeage(r, c) {
   const f = r.ouvrages.filter(o => o.fixe).sort((a, b) => b.prix - a.prix)[0];
   return !f || f.prix * 2 < c.toll ? 'Péage' : f.vignette ? 'Vignette' : 'Bac';
 }
+/** Péages sans barrière du trajet (3.150.0, demande de l'auteur) : à payer soi-même, où, et un rappel pour l'agenda. Rien avec un badge. */
+const AKEY = 'rr-badge', fluxDe = new WeakMap(), APPLE = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+const peagesLibres = r => { const o = r.src || r; if (!fluxDe.has(o.pts)) fluxDe.set(o.pts, fluxLibre(o)); return fluxDe.get(o.pts); };
+let fluxVu = null;   // le trajet de l'alerte affichée
+function fluxTxt(r) {
+  fluxVu = r;
+  if (store.get(AKEY)) return '';
+  return peagesLibres(r).map((f, k) => `<div class="note110 flux">${PORTIQUE(24)}<span><b>${f.autoroutes.join(', ')} sans barrière</b><br>À payer en ligne sous 72\u00a0h</span><div class="flux-b"><a href="${f.url}" target="_blank" rel="noopener">Payer</a>`
+    + `${mois ? '' : `<button type="button" data-rappel="${k}">Rappel agenda</button>`}<button type="button" data-badge>J'ai un badge</button></div></div>`).join('');
+}
+/** Le rappel, à l'heure où l'on passe sous le premier portique. Google Agenda s'ouvre prêt à enregistrer ; chez Apple, un fichier pour Calendrier. */
+function rappelerPeage(r, k) {
+  const f = peagesLibres(r)[k], x = rappelPeage(f, departDe(r) + minutesA(r)(f.i) * 6e4);
+  if (!APPLE) { window.open(lienAgenda(x), '_blank', 'noopener'); return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics(x)], { type: 'text/calendar' })); a.download = 'peage.ics'; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 6e4);
+}
+const poserBadge = oui => { store.set(AKEY, oui); $('badge').checked = oui; render(); };
+$('badge').checked = !!store.get(AKEY);
+$('badge').addEventListener('change', () => poserBadge($('badge').checked));
 /** Ce que le trajet demande en plus de la route (3.67.2) : un bac et ses horaires, avec de quoi l'éviter ; la vignette suisse, dès qu'un
  *  trajet en lice en demande une. */
 function fixesTxt(r, rows) {
@@ -2899,12 +2921,16 @@ function placerGarage(haut) {
   if (haut && !premier) od.before(g, $('sansveh'));
   if (!haut && premier) g.before(od, $('astuces'));   // eux montent, le garage ne bouge pas dans la page : ce qu'on y touche garde la main
 }
+const recu = !!lireTrajet(location.search);   // lu une fois : l'adresse est nettoyée ensuite
 function majGarage() {
   const vide = !profils.list.length, choisir = vide || ajoute, l = fiche ? [actif()] : tousVus ? profils.list : raccourcis(profils.list, actif().id, profils.recents), reste = profils.list.length - l.length;
   $('garage').classList.toggle('choisir', choisir);
   $('veh-t').textContent = choisir ? 'Choisir un modèle, puis l\'ajuster' : 'Mon garage';
   $('vehplus').textContent = ajoute ? 'Annuler' : 'Ajouter'; $('vehplus').hidden = vide || fiche;
   $('garage').classList.toggle('requis', vide); $('go').hidden = vide; $('sansveh').hidden = !vide;   // sans véhicule, rien à calculer : le bouton cachait « Créer un véhicule » (3.123.1, choix de l'auteur)
+  // Première visite (3.150.0, demande de l'auteur) : l'accroche et le véhicule, seuls ; un trajet reçu par lien garde sa saisie.
+  const premiere = vide && !store.get('vpt-od') && !recu;
+  $('bienvenue').hidden = !premiere; $('f').classList.toggle('premiere', premiere);
   if (vide || !fiche) placerGarage(vide);
   $('vehtypes').hidden = !choisir; $('vehs').hidden = choisir; $('fiche').hidden = choisir || !fiche;
   if (choisir) return;
@@ -3165,7 +3191,7 @@ $('autoroutes').addEventListener('toggle', async () => {
   $('a-etat').hidden = true;
   try {
     pagePeages ||= Promise.all([...['carte-peages.js', 'autoroutes-data.js', 'aires-data.js', 'aires-fiches.js'].map(charger), lireLesEnseignes()]).then(([m, { AUTOROUTES }, aires, { FICHES }]) =>
-      m.dessiner($('a-carte'), { L, fond: fondDeCarte(), couleur: couleurCSS, cadre: FRANCE, autoroutes: AUTOROUTES, aires, fiches: FICHES, enseignes, logo: logoSta, fiche: $('a-fiche'), legende: $('a-leg') }));
+      m.dessiner($('a-carte'), { L, fond: fondDeCarte(), couleur: couleurCSS, cadre: FRANCE, flux: sites(), autoroutes: AUTOROUTES, aires, fiches: FICHES, enseignes, logo: logoSta, fiche: $('a-fiche'), legende: $('a-leg') }));
     (await pagePeages).cadrer();
   } catch (e) { pagePeages = null; $('a-etat').hidden = false; }
 });
@@ -3458,6 +3484,9 @@ $('stopx').addEventListener('click', arreter);
 $('epingle').addEventListener('click', e => { if (e.target.closest('[data-stop]')) arreter(); });
 $('list').addEventListener('click', e => {
   if (e.target.closest('#vdom')) { voirDomines = !voirDomines; render(); return; }
+  if (e.target.closest('[data-badge]')) { poserBadge(true); return; }
+  const ra = e.target.closest('[data-rappel]');
+  if (ra) { rappelerPeage(fluxVu, +ra.dataset.rappel); return; }
   const li = e.target.closest('.tr');
   if (li) choisir(+li.dataset.i);
 });

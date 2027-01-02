@@ -29,6 +29,7 @@ Tout le reste est écrit dans le code, et vieillit.
 | **Février** et **mai** | Enseignes et places des stations (3.130.0, 3.135.0) | `enseignes-data.js`, généré par `NODE_USE_ENV_PROXY=1 node outils/enseignes.mjs` (5 s) | data.gouv.fr, référentiel de Chiffrex d'après OpenStreetMap (ODbL), refait chaque semaine ; contrôle : 98,3 % des 9 846 stations de l'État, 6 669 replacées (68 %) fin 2026. Sous 95 %, le script refuse d'écrire |
 | **Février** et **mai**, après les enseignes | Logos des stations (3.132.0) | `logos-data.js`, généré par `NODE_USE_ENV_PROXY=1 node outils/logos.mjs` (5 s) | simple-icons (CC0) et `outils/logos/` (Wikimedia Commons, theSVG, à la main) ; contrôle à l'œil : `REVUE=revue.html` ; 95 % des stations fin 2026. Marques déposées : seulement pour reconnaître la station |
 | **Une fois par an** (avec la mise à jour de février ou de mai) | Carte des péages et des limitations (3.79.0) | `autoroutes-data.js`, généré par `NODE_USE_ENV_PROXY=1 node outils/autoroutes.mjs` (15 min) ; section 1 ter | IGN, BD TOPO (tracés) ; OpenStreetMap, par le serveur Valhalla (péages, limitations) |
+| **Février** et **mai** | Péages sans barrière, dits en flux libre (3.150.0) | `flux-libre-data.js`, généré par `NODE_USE_ENV_PROXY=1 node outils/flux-libre.mjs` (2 s) ; section 1 quater | data.gouv.fr, « Autoroutes et péages en flux libre » (Licence Ouverte 2.0) ; contrôle : 38 portiques, dont 22 de bretelle, sur 8 autoroutes fin 2026 |
 | **Tous les deux ou trois ans** | Couleur des panneaux de direction (3.61.0) | `panneaux-data.js`, généré par `NODE_USE_ENV_PROXY=1 node outils/panneaux.mjs` (3 min) | IGN, BD TOPO ; villes en vert : data.gouv.fr, d'après le dernier arrêté |
 | **Tous les deux ou trois ans** | Cap des autoroutes (3.67.3) | `caps-data.js`, généré par `node outils/caps.mjs`, après un passage du banc (`outils/banc.mjs`) | panneaux d'OpenStreetMap, dans les réponses gardées en cache |
 | **De temps en temps** | Calage des temps, profils types et usure, villes repères, serveurs, Leaflet | voir plus bas | voir plus bas |
@@ -109,6 +110,18 @@ Le script calcule un tarif médian au km par autoroute (voitures, classe 1). Mé
 3. **Lire le bilan**, sur la sortie d'erreur. Repères 2026 : 36 613 km de chaussées, dont 2 014 de nationales et 16 489 payants ; 398 numéros ; 99,4 % des km d'autoroute lus au serveur, 129 km « déraillés » (le serveur suivait un chemin parallèle : l'IGN les remplace) ; 279 Ko.
 4. **Changements de péage** : l'outil liste les numéros dont les km payants bougent de plus de 5 km par rapport au fichier d'avant. Chacun doit s'expliquer (mise en concession, fin de concession, section neuve).
 5. **Tests** : `node --test tests/autoroutes.test.js` vérifie la taille du réseau et quelques sections connues, payantes ou libres.
+
+## 1 quater. Péages sans barrière (février et mai)
+
+Le réseau bascule peu à peu : c'est le chiffre qui vieillit le plus vite. Un péage oublié, et l'utilisateur n'est pas prévenu.
+
+1. **Régénérer** : `NODE_USE_ENV_PROXY=1 node outils/flux-libre.mjs`. Le script trouve seul la dernière édition, et dit les péages **nouveaux** et **disparus** : expliquer chacun.
+2. **Société inconnue** : le script s'arrête. L'ajouter à `SOCIETES` (`flux-libre.js`) avec sa page de paiement **officielle** (de faux sites imitent ces pages : partir du site de la société, jamais d'un résultat de recherche).
+3. **Bretelle ou pleine voie** : un portique de sortie que le tableau ne dit pas tel va dans `BRETELLES` (`outils/flux-libre.mjs`). Oublié, qui passe tout droit est alerté à tort (Metz → Strasbourg devant Boulay).
+4. **Basculement annoncé** : chercher « flux libre » et l'année. À suivre : A40, donnée pour 2027 par la presse, sans source officielle.
+5. **Règles** : délai (72 h) et indemnités (10 €, 90 € après 15 jours) dans `flux-libre.js` `DELAI_H`, l'alerte (`app.js` `fluxTxt`), la fiche de la carte (`carte-peages.js` `htmlFlux`), la légende et « Méthode de calcul » (`index.html`). Un amendement de la rentrée 2026 proposait 30 jours au lieu de 72 h : vérifier s'il est passé. Source : ecologie.gouv.fr/peage-flux-libre.
+6. **Pages de paiement** : ouvrir les trois adresses de `SOCIETES`.
+7. **Contrôle** sur des trajets réels : Paris → Caen (A14, A13), Montluçon → Mâcon (A79), Toulouse → Castres (A69), Metz → Boulay (A4) : alerte ; Metz → Strasbourg : rien.
 
 ## 2. Ponts et tunnels (février)
 

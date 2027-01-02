@@ -36,6 +36,10 @@ const htmlFiche = ({ nom, route, services, enseigne, maps }, logo) => `<div clas
   + (services.length ? `<ul class="a-serv">${services.map(([, n, , d]) => `<li>${pic(d)}${n}</li>`).join('')}</ul><p>Déclarés par la station, parfois incomplets</p>` : '<p>Services inconnus</p>')
   + `<a class="maps" href="${maps}" target="_blank" rel="noopener">Voir sur Maps</a>`;
 
+/** La fiche d'un péage sans barrière (flux-libre.js sites). */
+const htmlFlux = ({ nom, a, url }) => `<div class="a-tete"><h3>${nom}</h3><span class="c c${a[0]}">${a}</span><button type="button" class="icone" aria-label="Fermer la fiche">${pic('M6 6l12 12M18 6L6 18')}</button></div><div class="ens"><b>Péage sans barrière</b></div>`
+  + `<p>À payer en ligne sous 72 h. Avec un badge de télépéage, rien à faire.</p><a class="maps" href="${url}" target="_blank" rel="noopener">Payer</a>`;
+
 /** Le doigt vise large : le rang de l'aire la plus proche, à 24 px au plus, ou -1. De loin, deux aires face à face se confondent :
  *  toucher encore au même endroit passe à la suivante (`avant` : le rang de l'aire déjà ouverte). `points` : positions à l'écran. */
 export function viser(points, p, avant = -1, max = 24) {
@@ -48,19 +52,20 @@ const TRAITS = [[6.5, 1.7, 2.2], [7.5, 2.4, 3.2], [9, 3.2, 4.5], [Infinity, 4.5,
 export const taille = zoom => { const [, trait, point] = TRAITS.find(([z]) => zoom < z); return { trait, point }; };
 
 /** Dessine la page dans `el`. `fond` : le fond de carte de l'appli ; `couleur` : jeton → couleur du thème ; `cadre` : la France. */
-export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiches, enseignes = null, logo = () => '', fiche, legende }) {
+export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiches, flux = [], enseignes = null, logo = () => '', fiche, legende }) {
   const carte = L.map(el, { zoomSnap: 0.1, minZoom: 4, maxZoom: 15, zoomControl: false }), toile = L.canvas({ padding: 0.3 }), { payant, gratuit } = traces(autoroutes);
   L.control.zoom({ position: 'topright' }).addTo(carte);
   carte.attributionControl.setPrefix(false).addAttribution('IGN');
   fond.addTo(carte);
   const ligne = l => L.polyline(l, { renderer: toile, interactive: false, smoothFactor: 0.5 }), traits = [[ligne(gratuit), '--gratuit'], [ligne(payant), '--payant']];
-  const point = lieu => L.circleMarker(lieu, { renderer: toile, interactive: false, fillOpacity: 1 }), lieux = airesAvecStation(aires).map(([la, lo]) => [la, lo]), points = lieux.map(point);
+  const point = lieu => L.circleMarker(lieu, { renderer: toile, interactive: false, fillOpacity: 1 }), stations = airesAvecStation(aires).map(([la, lo]) => [la, lo]), points = stations.map(point), portiques = flux.map(x => point(x.p)), lieux = [...flux.map(x => x.p), ...stations];   // les péages sans barrière d'abord : par-dessus, et premiers sous le doigt à égalité
   let choisie = null, rang = -1;
   const peindre = () => {
     const { trait, point: r } = taille(carte.getZoom());
     for (const [t, c] of traits) t.setStyle({ weight: trait, color: couleur(c) });
     for (const p of points) p.setStyle({ fillColor: couleur('--ink'), color: couleur('--lisere'), weight: r > 4 ? 1.5 : 1 }).setRadius(r);
-    choisie?.setStyle({ fillColor: couleur('--ink'), color: couleur('--lisere'), weight: 3 }).setRadius(r + 5);
+    for (const p of portiques) p.setStyle({ fillColor: couleur('--surf'), color: couleur('--bad'), weight: Math.max(2.5, trait) }).setRadius(r + 2.5);
+    choisie?.setStyle({ fillColor: couleur('--ink'), color: couleur(rang < flux.length ? '--bad' : '--lisere'), weight: 3 }).setRadius(r + 5);
   };
   // Sur l'écran tourné ou déplié, la France entière revient, sauf si la carte a été bougée.
   let vue = null, bougee = false;
@@ -73,7 +78,7 @@ export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiche
     fermer();
     if (i < 0) return;
     rang = i;
-    fiche.innerHTML = htmlFiche(lireFiche(fiches[i], enseignes), logo); fiche.hidden = false; legende.hidden = true;
+    fiche.innerHTML = i < flux.length ? htmlFlux(flux[i]) : htmlFiche(lireFiche(fiches[i - flux.length], enseignes), logo); fiche.hidden = false; legende.hidden = true;
     choisie = point(lieux[i]).addTo(carte); peindre(); bougee = true;
     // La fiche ne cache pas son aire : la carte se décale, vers le haut sur un téléphone, vers la droite sur un écran large.
     const p = carte.latLngToContainerPoint(lieux[i]), a = el.getBoundingClientRect(), b = fiche.getBoundingClientRect(), [droite, haut] = [b.right - a.left + 24, b.top - a.top - 24];
@@ -81,6 +86,6 @@ export function dessiner(el, { L, fond, couleur, cadre, autoroutes, aires, fiche
   });
   fiche.addEventListener('click', e => { if (e.target.closest('button')) fermer(); });
   cadrer(); peindre();
-  L.layerGroup([...traits.map(([t]) => t), ...points]).addTo(carte);
+  L.layerGroup([...traits.map(([t]) => t), ...points, ...portiques]).addTo(carte);
   return { cadrer, peindre };
 }

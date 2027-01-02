@@ -1,9 +1,17 @@
-# Routier radin : historique des chantiers
+# Routier économe : historique des chantiers
 
 Le détail de chaque chantier, mesures et essais compris, du plus récent au plus ancien. **À ouvrir seulement pour retrouver une raison ou un chiffre** (chercher un mot, ne pas tout lire) : ce qui reste ouvert et ce qui est écarté tient dans [`IDEES.md`](IDEES.md).
 Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
+
+### Péages sans barrière, et un accueil : **3.150.0 (2 janvier 2027)**
+
+- **Péages sans barrière** (`flux-libre.js`) : une note sous le trajet, « Payer », « Rappel agenda » (le lendemain à 18 h), « J'ai un badge » (se règle aussi dans les paramètres). Cercles rouges sur la carte des péages, avec leur fiche.
+- **Mesuré sur 8 trajets réels** : à 30 m, tous les portiques franchis sont vus, mais Metz → Strasbourg payait la sortie de Boulay, à 16 m de l'A4. Un portique de bretelle ne compte que si le trajet change de route à moins de 1,5 km : 8 sur 8.
+- **Écartés du relevé** : Tours Nord et Tonnay-Charente, où les barrières restent.
+- **Première visite** : l'accroche du tout premier commit, un exemple animé, puis le véhicule ; onglets, trajet, astuces et paramètres attendent ce choix.
+- **« Réglages » devient « Paramètres de l'appli »** : ne se confond plus avec « Méthode de calcul et réglages ».
 
 ### Un plan du code, pour lire moins : **31 décembre 2026**, sans nouvelle version
 

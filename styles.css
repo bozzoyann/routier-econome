@@ -186,6 +186,20 @@ form:not(.replie) .ruse input{position:relative;top:0;right:0;grid-area:1/3/span
 .od input:required:placeholder-shown{border-color:var(--bleu-txt);box-shadow:0 0 0 1px var(--bleu-txt)}#garage.requis{box-shadow:0 0 0 2.5px var(--bleu-txt)}
 /* Fiche ouverte, départ ou arrivée à remplir : le bouton du bas mène au trajet (3.127.0) */
 #suite,form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #go-t{display:none}form:has(#fiche:not([hidden])):has(.od input:required:placeholder-shown) #suite{display:inline}
+/* Première visite (3.150.0) : l'accroche, deux routes entre les mêmes villes, puis le véhicule */
+.premiere :is(.onglets,.od,#astuces,.regl,.sans-veh){display:none}
+.bienvenue{padding:6px 4px 2px;text-align:center}
+.bienvenue h1{margin:0;font-size:var(--t-route);line-height:1.1;letter-spacing:-.02em;color:var(--bleu-txt);text-wrap:balance}
+.bienvenue p{margin:0;font-size:var(--t-s);color:var(--mut);text-wrap:balance}
+.bienvenue svg{display:block;width:100%;max-width:400px;margin:4px auto 0;overflow:visible}
+.bienvenue :is(.bv-vite,.bv-eco){fill:none;stroke-width:6;stroke-linecap:round}.bv-vite{stroke:var(--peage);stroke-dasharray:1 11}.bv-eco{stroke:var(--vert)}
+.bienvenue text{font:600 var(--t-s) var(--police);fill:var(--ink)}.bienvenue .bv-p{fill:var(--mut)}
+.bv-bout{fill:var(--surf);stroke:var(--bleu-txt);stroke-width:4}
+.bv-gain rect{fill:var(--vert-pale)}.bienvenue .bv-gain text{fill:var(--vert);font-weight:700}
+.bv-auto{offset-path:path("M28 84C90 132 150 72 196 98S290 124 332 84");offset-distance:50%;animation:bv-roule 5s ease-in-out infinite}
+.bv-auto rect{fill:var(--bleu);stroke:var(--lisere);stroke-width:1.5}.bv-auto path{stroke:var(--surf);stroke-width:2.5}
+@keyframes bv-roule{from{offset-distance:0%}85%,to{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){.bv-auto{animation:none}}
 .sans-veh{margin:0;text-align:center;font-size:var(--t-s);font-weight:600;color:var(--bleu-txt)}form.replie .sans-veh{display:none}
 #garage{scroll-margin:8px 0 76px}.od{scroll-margin-top:72px}.od input{scroll-margin:12px 0 90px}   /* « Comparer », collé en bas, ne les cache pas : il renvoie au départ quand il manque (3.126.0) */
 #garage .deux{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}@media(max-width:439px){#garage .deux{grid-template-columns:none}}   /* « Compacte ou berline », « Fourgon de plus de 2 m » en entier */
@@ -584,6 +598,8 @@ small.mois{font-size:.5em;font-weight:500;color:var(--mut);margin-left:2px}
 .p110 circle{fill:var(--panneau-fond);stroke:var(--panneau);stroke-width:2.6}
 .p110 text{text-anchor:middle;font:800 8.6px var(--police);fill:var(--panneau-txt)}
 .note110{display:flex;align-items:center;gap:8px;font-size:var(--t-s);color:var(--mut);background:var(--champ);border-radius:var(--r-m);padding:8px 10px}
+.flux{flex-wrap:wrap}.flux>span{flex:1}.flux-b{flex:1 0 100%;display:flex;gap:6px}
+.note110 .flux-b :is(a,button){flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0 8px;border-radius:var(--r-s);background:var(--surf);color:var(--bleu-txt);font:600 var(--t-s) var(--police);text-decoration:none}
 .note110 b{color:var(--ink);font-weight:600}
 .note110 button{flex:none;min-height:44px;margin:-4px -6px -4px auto;padding:0 12px;border:0;border-radius:var(--r-s);background:var(--surf);color:var(--bleu-txt);font:600 var(--t-s) var(--police);cursor:pointer}.note110 button[aria-pressed=true]{background:var(--bleu);color:#fff}
 .panneau110{background:none;border:0}.panneau110 svg{display:block;filter:drop-shadow(0 1px 2px rgb(0 0 0/.35))}
@@ -701,6 +717,7 @@ body #a-carte .leaflet-control-zoom{display:block}body #a-carte .leaflet-bottom{
 .a-leg li{display:flex;align-items:center;gap:10px}
 .a-leg i{width:20px;height:4px;border-radius:2px}
 .a-payant{background:var(--payant)}.a-gratuit{background:var(--gratuit)}
+.a-leg .a-flux{width:14px;height:14px;margin:0 3px;border:3px solid var(--bad);border-radius:50%;background:var(--surf)}
 .a-leg .a-station{width:10px;height:10px;margin:0 5px;border-radius:50%;background:var(--ink)}
 .a-leg small{display:block;font-size:var(--t-xs);line-height:16px;color:var(--mut)}
 .a-fiche{position:absolute;left:12px;bottom:32px;z-index:800;width:min(360px,100% - 24px);padding:6px 6px 14px 14px;border-radius:var(--r-m);background:var(--surf);box-shadow:var(--ombre-pt);font-size:var(--t-s)}

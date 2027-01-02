@@ -41,11 +41,24 @@ function manque() {
 <div class="plaque-noms"><span id="pDep"></span><span id="pArr"></span><small id="pQuand" hidden></small></div>
 <button type="button" class="icone" id="stopx" aria-label="Arrêter" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></svg></button>
 <button type="button" class="icone" id="edit" aria-label="Modifier le trajet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>
-<button type="button" class="icone" id="reglbtn" aria-label="Réglages" aria-controls="regl" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+<button type="button" class="icone" id="reglbtn" aria-label="Paramètres de l'appli" aria-controls="regl" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
 <!-- Avancement du calcul et de l'exploration : dans la plaque, pour ne pas repousser « Ouvrir dans Maps » -->
 <div id="avancement"></div>
 </div>
 <div class="modif"><b id="modif-t">Modifier le trajet</b><button type="button" class="icone" id="fermer" aria-label="Revenir aux résultats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<!-- Première visite (3.150.0) : ce que l'appli rapporte, puis le véhicule ; le reste de la saisie attend -->
+<section class="bienvenue" id="bienvenue" hidden>
+<h1>Une minute ne vaut pas 15&nbsp;€ de péage.</h1>
+<svg viewBox="0 0 360 132" role="img" aria-label="Exemple : Paris → Rouen, 9 € de moins pour 14 minutes de plus">
+<path class="bv-vite" d="M28 84C100 20 260 20 332 84"/><path class="bv-eco" id="bv-eco" d="M28 84C90 132 150 72 196 98S290 124 332 84"/>
+<g class="bv-auto"><rect x="-10" y="-6" width="20" height="12" rx="4"/><path d="M2-4v8"/></g>
+<circle class="bv-bout" cx="28" cy="84" r="7"/><circle class="bv-bout" cx="332" cy="84" r="7"/>
+<text x="28" y="66" text-anchor="middle">Paris</text><text x="332" y="66" text-anchor="middle">Rouen</text>
+<text class="bv-p" x="180" y="24" text-anchor="middle">Le plus rapide</text>
+<g class="bv-gain"><rect x="112" y="56" width="136" height="28" rx="14"/><text x="180" y="75" text-anchor="middle">−9 € pour +14 min</text></g>
+</svg>
+<p>Carburant, péage et usure : chaque itinéraire a son vrai prix.</p>
+</section>
 <!-- Deux usages (3.115.0) : comparer un trajet, ou trouver une station autour de soi -->
 <div class="onglets duo" role="group" aria-label="Chercher"><button type="button" data-onglet="trajet" aria-pressed="true">Trajet</button><button type="button" data-onglet="station" aria-pressed="false">Station</button></div>
 <!-- Un trajet lancé dans Maps : est-on dessus, et le recalculer d'où l'on est (3.110.0) -->
@@ -136,7 +149,7 @@ function manque() {
 <p class="sans-veh" id="sansveh" hidden>Choisir un véhicule pour comparer</p>
 <button class="go" id="go"><span id="go-t">Comparer les itinéraires</span><span id="suite">Choisir le trajet</span></button>
 <details class="regl" id="regl">
-<summary><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="regl-titre">Réglages</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+<summary><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span class="regl-titre">Paramètres de l'appli</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
 <div class="regl-corps">
 <!-- Un seul niveau (3.46.0 ; avant, sous « Paramètres ») -->
 <fieldset class="options">
@@ -157,6 +170,8 @@ function manque() {
 </div>
 </details>
 <label class="ligne-champ">Jours de travail par mois<span class="u court"><input id="jours" type="number" step="any" min="1" max="31" inputmode="numeric" value="20"><span>j</span></span></label>
+<!-- Péages sans barrière (3.150.0, flux-libre.js) : avec un badge, rien à payer soi-même -->
+<label class="chk ligne" id="badge-l"><input type="checkbox" id="badge"><span>Badge de télépéage<small>Pas d'alerte pour les péages sans barrière.</small></span></label>
 <!-- Les étapes dans le volet du téléphone, pendant que Maps guide (3.119.0) : éteint d'office -->
 <label class="chk ligne" id="rappel-l" hidden><input type="checkbox" id="rappel"><span>Étapes en notification<small id="rappel-t"></small></span></label>
 <!-- Mesurer l'usage (3.70.0, mesure.js) : refusable ici -->
@@ -238,7 +253,7 @@ function manque() {
 <details class="sujet"><summary>Vent<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Vent prévu à l'heure de passage (Open-Meteo), en moyenne, le même pour tous les trajets. Vent de travers ignoré.</li><li>L'air pèse 70&nbsp;% de la consommation d'une compacte à 130, 54&nbsp;% à 90.</li></ul></details>
 <details class="sujet"><summary>Bouchons<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Avec le trafic : le temps perdu, selon TomTom.</li><li>Environ 1&nbsp;L d'essence par heure de bouchon, 0,8&nbsp;L de gazole, 0,5&nbsp;kWh en électrique. Hypothèse, à mesurer.</li></ul></details>
 <details class="sujet"><summary>Usure<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Pneus, freins, embrayage, distribution, huile, pièces, décote : 8,5&nbsp;€/100&nbsp;km par défaut, réglable.</li><li>Ne dépend que des kilomètres : autoroute et nationale usent autant.</li></ul></details>
-<details class="sujet"><summary>Péage<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Prix officiel des tickets de gare à gare, des barrières et du flux libre, tarifs 2026.</li><li>Gare non reconnue : tarif moyen au kilomètre de 39 autoroutes, signalé dans le détail ; ailleurs, 9&nbsp;€/100&nbsp;km.</li><li>Prix qui changent avec l'heure ou le jour (A355, A1 le week-end) : variation non comptée.</li><li>Sortie-rentrée : sortir, payer, reprendre un ticket, quand deux tickets coûtent moins qu'un seul (au plus 2 coupes). Le détour est compté, plus 2&nbsp;min d'arrêt par coupe. Pour juger si elle vaut le coup, 3&nbsp;min de risque s'ajoutent (file, rond-point chargé), sans toucher à la durée affichée.</li><li>Abonnement au trajet régulier (Ulys 30, Fréquence+, Cito 30) : −30&nbsp;% dès 20 passages par mois, retour compris, pour environ 3&nbsp;€ par mois. Signalé à partir de 4&nbsp;€ gagnés par mois, hors du prix.</li><li>Travaux de l'A13 : péage de Montesson (A14) gratuit du lundi au vendredi, hors jours fériés ; vers la province jusqu'au 31 août 2027, vers Paris du 28 juin au 31 août 2027.</li><li>Prix exact de 10 ponts et tunnels.</li><li>Bacs : gratuits sur la Seine et la Loire, comptés sur la Gironde et à Barcarin, signalés « en plus » ailleurs.</li><li>Suisse : la vignette de l'année (43&nbsp;€) en entier ; « Déjà achetée » la retire.</li><li>Fourgon de plus de 2&nbsp;m : classe 2, prix officiel ; à défaut, environ 1,5 fois le tarif.</li></ul></details>
+<details class="sujet"><summary>Péage<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Prix officiel des tickets de gare à gare, des barrières et du flux libre, tarifs 2026.</li><li>Gare non reconnue : tarif moyen au kilomètre de 39 autoroutes, signalé dans le détail ; ailleurs, 9&nbsp;€/100&nbsp;km.</li><li>Prix qui changent avec l'heure ou le jour (A355, A1 le week-end) : variation non comptée.</li><li>Sortie-rentrée : sortir, payer, reprendre un ticket, quand deux tickets coûtent moins qu'un seul (au plus 2 coupes). Le détour est compté, plus 2&nbsp;min d'arrêt par coupe. Pour juger si elle vaut le coup, 3&nbsp;min de risque s'ajoutent (file, rond-point chargé), sans toucher à la durée affichée.</li><li>Abonnement au trajet régulier (Ulys 30, Fréquence+, Cito 30) : −30&nbsp;% dès 20 passages par mois, retour compris, pour environ 3&nbsp;€ par mois. Signalé à partir de 4&nbsp;€ gagnés par mois, hors du prix.</li><li>Péages sans barrière (A13, A14, A69, A79, quelques sorties) : signalés, avec un rappel pour l'agenda. À payer sous 72&nbsp;h ; ensuite, indemnité de 10&nbsp;€, puis de 90&nbsp;€ après 15&nbsp;jours. Avec un badge de télépéage, rien à faire : l'alerte se coupe dans les paramètres.</li><li>Travaux de l'A13 : péage de Montesson (A14) gratuit du lundi au vendredi, hors jours fériés ; vers la province jusqu'au 31 août 2027, vers Paris du 28 juin au 31 août 2027.</li><li>Prix exact de 10 ponts et tunnels.</li><li>Bacs : gratuits sur la Seine et la Loire, comptés sur la Gironde et à Barcarin, signalés « en plus » ailleurs.</li><li>Suisse : la vignette de l'année (43&nbsp;€) en entier ; « Déjà achetée » la retire.</li><li>Fourgon de plus de 2&nbsp;m : classe 2, prix officiel ; à défaut, environ 1,5 fois le tarif.</li></ul></details>
 <details class="sujet"><summary>Voyage pro<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Péage remboursé : retiré des prix et du classement, indiqué dans le détail et sur la note de frais.</li><li>Marge : indemnités km, sur la distance du plus rapide, moins le coût du trajet.</li></ul></details>
 <details class="sujet"><summary>Temps<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>« Maps devrait suivre » : TomTom refait la route avec les étapes envoyées à Maps. Une prévision : en route, Maps peut changer pour un bouchon.</li><li>Sans clé TomTom : circulation normale. Avec : trafic habituel à cette heure et incidents du moment.</li><li>Durées calées sur Waze, Google Maps et TomTom : environ 7&nbsp;% d'écart en moyenne.</li><li>Réponses gardées dans le navigateur : itinéraires 7 jours, prix 3&nbsp;h, vent 1&nbsp;h, trafic 15&nbsp;min.</li></ul></details>
 <details class="sujet"><summary>À 110<svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul class="puces"><li>Au moins 30&nbsp;km d'autoroute à 130 : le trajet a un double, limiteur à 110, même tracé et même péage.</li><li>Pour 100&nbsp;km à 130 : +8,4&nbsp;min ; −20&nbsp;% de consommation, mesuré sur un long trajet.</li></ul></details>
@@ -249,9 +264,9 @@ function manque() {
 <!-- Carte des péages (3.80.0, carte-peages.js) : plein écran, comme la méthode -->
 <details class="calcul" id="autoroutes">
 <summary><span>Carte des péages</span><svg class="pic chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="fermer" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></span></summary>
-<div class="a-page"><div id="a-carte" role="region" aria-label="Autoroutes et voies express payantes ou gratuites, aires avec station"></div>
-<ul class="a-leg" id="a-leg"><li><i class="a-payant"></i>Payant</li><li><i class="a-gratuit"></i>Gratuit</li><li><i class="a-station"></i><span>Aire avec station<small>Toucher pour les services</small></span></li></ul>
-<section class="a-fiche" id="a-fiche" aria-label="Aire choisie" aria-live="polite" hidden></section>
+<div class="a-page"><div id="a-carte" role="region" aria-label="Autoroutes et voies express payantes ou gratuites, péages sans barrière, aires avec station"></div>
+<ul class="a-leg" id="a-leg"><li><i class="a-payant"></i>Payant</li><li><i class="a-gratuit"></i>Gratuit</li><li><i class="a-flux"></i><span>Péage sans barrière<small>À payer sous 72&nbsp;h</small></span></li><li><i class="a-station"></i><span>Aire avec station<small>Toucher pour les services</small></span></li></ul>
+<section class="a-fiche" id="a-fiche" aria-label="Lieu choisi" aria-live="polite" hidden></section>
 <p class="a-etat" id="a-etat" role="status" hidden>Réseau absent. Fermer puis rouvrir la carte.</p></div>
 </details>
 <!-- Notes de version : un clic sur le numéro de version (pied de page) les ouvre en plein écran, comme la méthode (2.17.0) -->
