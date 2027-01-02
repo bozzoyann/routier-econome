@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'A69 sur la carte des péages : **3.152.0 (2 janvier 2027)**
+
+- **Verfeil → Castres**, 50 km dans chaque sens, avec la déviation de Puylaurens, ex-N126. L'IGN la dit encore « en construction » : tracé, péage et limitations viennent du serveur d'itinéraires (`OUVERTES`, `outils/autoroutes.mjs`).
+- **Limitation** : à 110 là où la carte du serveur le dit ; ailleurs elle ne dit rien, laissé inconnu.
+- **Exemple de l'accueil, depuis Paris** : 31 villes au banc. Rien ne vaut Lille → Amiens (−11 €/+2 min) : Beauvais −5 €/+2, Rouen et Dieppe −8 €/+6, Clermont-Ferrand −24 €/+10.
+
 ### L'accroche : **3.151.3 (2 janvier 2027)**
 
 - **« Le petit détour qui paie le déjeuner. »**, et dessous « Presque aussi vite, beaucoup moins cher. » : positif, on voit ce qu'on gagne (choix de l'auteur).

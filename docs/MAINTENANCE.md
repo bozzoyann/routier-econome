@@ -109,7 +109,8 @@ Le script calcule un tarif médian au km par autoroute (voitures, classe 1). Mé
 2. **Relever** : `NODE_USE_ENV_PROXY=1 node outils/autoroutes.mjs` (15 min, une requête par seconde ; en arrière-plan, jamais en même temps qu'une autre recherche réelle). Interrompu, il reprend.
 3. **Lire le bilan**, sur la sortie d'erreur. Repères 2026 : 36 613 km de chaussées, dont 2 014 de nationales et 16 489 payants ; 398 numéros ; 99,4 % des km d'autoroute lus au serveur, 129 km « déraillés » (le serveur suivait un chemin parallèle : l'IGN les remplace) ; 279 Ko.
 4. **Changements de péage** : l'outil liste les numéros dont les km payants bougent de plus de 5 km par rapport au fichier d'avant. Chacun doit s'expliquer (mise en concession, fin de concession, section neuve).
-5. **Tests** : `node --test tests/autoroutes.test.js` vérifie la taille du réseau et quelques sections connues, payantes ou libres.
+5. **Autoroute ouverte que l'IGN dit encore « en construction »** : une ligne dans `OUVERTES` (`outils/autoroutes.mjs`), puis `NODE_USE_ENV_PROXY=1 node outils/autoroutes.mjs --ouvertes` (10 s) l'ajoute, et retire la nationale absorbée. Le relevé complet la reprend seul ; la ligne s'enlève quand l'IGN la trace. En 2027 : A69, Verfeil → Castres.
+6. **Tests** : `node --test tests/autoroutes.test.js` vérifie la taille du réseau et quelques sections connues, payantes ou libres.
 
 ## 1 quater. Péages sans barrière (février et mai)
 
@@ -121,7 +122,7 @@ Entre-temps, `.github/workflows/flux-libre.yml` relit la liste le 5 de chaque mo
 3. **Bretelle ou pleine voie** : un portique de sortie que le tableau ne dit pas tel va dans `BRETELLES` (`outils/flux-libre.mjs`). Oublié, qui passe tout droit est alerté à tort (Metz → Strasbourg devant Boulay).
 4. **Basculement annoncé** : chercher « flux libre » et l'année. À suivre : A40, donnée pour 2027 par la presse, sans source officielle.
 5. **Règles** : délai (72 h) et indemnités (10 €, 90 € après 15 jours, 375 € après deux mois) dans `flux-libre.js` `DELAI_H`, l'alerte (`app.js` `fluxTxt`), la fiche de la carte (`carte-peages.js` `htmlFlux`), la légende et « Méthode de calcul » (`index.html`). Un amendement de la rentrée 2026 proposait 30 jours au lieu de 72 h : vérifier s'il est passé. Source : www.ecologie.gouv.fr/peage-flux-libre (lue le 2 janvier 2027, à jour du 10 novembre 2026), qui donne aussi les sites de paiement officiels.
-6. **A69** (Atosca, hors du fichier national) : grille PDF sur www.atosca.fr, quatre portiques qui s'ajoutent, `A_LA_MAIN` dans `outils/gares.mjs`. En novembre 2026 : 8,50 € en classe 1, 12,90 € en classe 2. Sa section neuve est à tracer sur la carte des péages (section 1 ter).
+6. **A69** (Atosca, hors du fichier national) : grille PDF sur www.atosca.fr, quatre portiques qui s'ajoutent, `A_LA_MAIN` dans `outils/gares.mjs`. En novembre 2026 : 8,50 € en classe 1, 12,90 € en classe 2.
 7. **Pages de paiement** : ouvrir les trois adresses de `SOCIETES` (Sanef refuse les robots : à la main).
 8. **Contrôle** sur des trajets réels : Paris → Caen (A14, A13), Montluçon → Mâcon (A79), Toulouse → Castres (A69), Metz → Boulay (A4) : alerte ; Metz → Strasbourg : rien.
 

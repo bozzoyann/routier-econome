@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.152.0', '2027-01-02', 'Carte des péages : l\'A69 jusqu\'à Castres'],
   ['3.151.3', '2027-01-02', 'Accueil : le petit détour paie le déjeuner'],
   ['3.151.2', '2027-01-02', 'Accueil : un exemple au tout petit détour'],
   ['3.151.1', '2027-01-02', 'Garage : « Supprimer » en tête de la fiche'],

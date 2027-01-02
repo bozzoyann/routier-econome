@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { lireAutoroutes, surCarte, attributs, ETATS, TROU } from '../autoroutes.js';
 import { encode } from '../cost.js';
-import { simplifier, enChaines, carte, kmParNumero } from '../outils/autoroutes.mjs';
+import { simplifier, enChaines, carte, kmParNumero, ouvrir } from '../outils/autoroutes.mjs';
 import { AUTOROUTES } from '../autoroutes-data.js';
 import { traces, taille } from '../carte-peages.js';
 
@@ -57,17 +57,27 @@ test('carte de France : la taille du réseau et quelques sections connues (à re
   const km = kmParNumero(AUTOROUTES), France = lireAutoroutes(AUTOROUTES), S = i => Object.values(km).reduce((s, x) => s + x[i], 0);
   assert.ok(S(0) > 33000 && S(0) < 38000, `${S(0)} km de chaussées`);
   assert.ok(S(1) > 16000 && S(1) < 19000, `${S(1)} km payants`);
+  const A69 = [[43.60531, 1.75162], [43.60481, 1.75282]], B69 = [[43.5889, 1.79948], [43.58887, 1.79568]];   // un sens, l'autre
   for (const [nom, t, v, p, q] of [
     ['A7, vallée du Rhône', true, 130, [44.50062, 4.76864], [44.50122, 4.76887]],
     ['A7, au sud de Lyon', false, 110, [45.62571, 4.81568], [45.62639, 4.816]],
     ['A20, au nord de Limoges', false, 130, [46.49912, 1.49932], [46.49865, 1.4992]],
     ['A20, au nord de Cahors', true, 130, [44.52517, 1.51121], [44.52692, 1.51176]],
     ['A61, au sud de Toulouse', true, 130, [43.49928, 1.53772], [43.49679, 1.53954]],
+    ['A69, Verfeil → Castres', true, 0, A69[0], A69[1]],
+    ['A69, Castres → Verfeil', true, 0, B69[0], B69[1]],
     ['A75, près de Clermont-Ferrand', false, 130, [45.63212, 3.19227], [45.63236, 3.1922]],
     ['A75, viaduc de Millau', true, 130, [44.12833, 3.03065], [44.12804, 3.03073]]]) {
     const s = surCarte(France, p, q);
     assert.deepEqual(s && [s.t, s.v, s.a], [t, v, nom.split(',')[0]], nom);
   }
+});
+
+test('autoroute ouverte que l\'IGN ignore encore : ajoutée une fois, à la place de la nationale absorbée (3.152.0)', () => {
+  const avant = fichier([['A9', true, 130, ligne(0, 5000)], ['N9', false, 110, ligne(8000, 9000, 5)], ['N8', false, 110, ligne(8000, 9000, 900)]]);
+  const p = Array.from({ length: 11 }, (_, i) => pt(i * 1000)), neuve = [{ pts: p, l: [{ c: p, n: 'A9', p: true }] }], x = ouvrir(avant, neuve), km = kmParNumero(x);
+  assert.ok(Math.abs(km.A9[1] - 10) < 0.1, `${km.A9[1]} km payants`); assert.equal(x.N9, undefined); assert.ok(x.N8);
+  assert.deepEqual(ouvrir(x, neuve), x, 'une seconde fois, rien ne change');
 });
 
 test('page « Carte des péages » : payant et gratuit dessinés en entier, traits plus épais de près (3.80.0)', () => {

@@ -5,12 +5,13 @@
 // - Péage et limitation de chaque morceau : le serveur d'itinéraires (OpenStreetMap), le même que l'appli interrogeait à chaque recherche ;
 //   il suit le tracé de l'IGN. L'IGN donne le péage des bouts trop courts pour être lus (moins de MIN_KM), et des nationales à 2 chaussées,
 //   gardées pour leur numéro.
+// - Une autoroute ouverte que l'IGN dit encore « en construction » : OUVERTES, tracée par le serveur d'itinéraires. `--ouvertes` : elles seules (10 s).
 // - Tout est gardé dans outils/cache : interrompu, il reprend. Effacer les fichiers `ign-*` et `auto-*` pour tout relire l'année suivante.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { encode, decode, numAutoroute, refDe } from '../cost.js';
 import { ETATS } from '../autoroutes.js';
-import { VALHALLA_TRACE } from '../routing.js';
+import { VALHALLA_TRACE, RAPIDE, route } from '../routing.js';
 
 const CACHE = new URL('./cache/', import.meta.url), WFS = 'https://data.geopf.fr/wfs/ows', PAGE = 5000, DE_FRONT = 4, MIN_KM = 1, MIN_NAT = 0.5, MAX_KM = 180;
 const pause = ms => new Promise(r => setTimeout(r, ms)), lire = async f => JSON.parse(await readFile(new URL(f, CACHE), 'utf8').catch(() => 'null')), garder = (f, x) => writeFile(new URL(f, CACHE), JSON.stringify(x));
@@ -119,6 +120,45 @@ export function carte(chaines, bilan = { lus: 0, deraille: 0 }) {
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true })).map(([ref, e]) => [ref, e.map(l => l.join(' '))]));
 }
 
+/** Ouvertes à la circulation, mais pas encore « en service » à l'IGN : numéro, et un lieu hors de l'autoroute à chaque bout. Devenue inutile
+ *  (l'IGN la trace), une ligne ne change rien : ce qui est déjà tracé n'est pas ajouté. */
+export const OUVERTES = [['A69', { lat: 43.655, lon: 1.60 }, { lat: 43.59, lon: 2.215 }]];   // Verfeil → Castres, ouverte fin 2026 (3.152.0)
+
+/** Les chaînes de ces autoroutes, un sens après l'autre, au format de `carte`. */
+async function releverOuvertes() {
+  const out = [];
+  for (const [ref, a, b] of OUVERTES) for (const [x, y] of [[a, b], [b, a]]) {
+    await pause(Math.max(0, dernier + 1100 - Date.now())); dernier = Date.now();
+    const pts = decode((await route(x, y, RAPIDE, fetch))[0].legs[0].shape), lu = await lireChaine(pts);
+    if (!lu.a) throw new Error(`${ref} : tracé refusé par le serveur`);
+    const sur = pts.map((_, k) => numAutoroute((lu.a[lu.i[k]]?.[2] || '').split('|')[0]) === ref), i = sur.indexOf(true), j = sur.lastIndexOf(true) + 1;
+    if (i < 0) throw new Error(`${ref} : pas encore sur la carte du serveur`);
+    // À une jonction, le point appartient au tronçon d'avant : chaque segment prend celui de son arrivée. Entre le premier et le dernier tronçon
+    // payants, tout l'est : la carte du serveur oublie le péage sur une centaine de mètres.
+    const de = lu.i.map((e, k) => lu.i[k + 1] ?? e).slice(i, j + 1), cher = de.filter(e => lu.a[e]?.[1]), p = pts.slice(i, j + 1);
+    const a_ = lu.a.map((e, k) => (k > cher[0] && k < cher.at(-1) ? [e[0], 1, e[2], e[3]] : e));
+    out.push({ pts: p, l: [{ c: p, n: ref, p: true }], lu: { a: a_, i: de } });
+  }
+  return out;
+}
+
+const PRES = 60;   // m : la même route, l'une ou l'autre chaussée
+const ecart = (p, l) => { const k = 111195 * Math.cos(p[0] * Math.PI / 180), xy = q => [(q[1] - p[1]) * k, (q[0] - p[0]) * 111195]; let m = Infinity;
+  for (let i = 1; i < l.length; i++) { const [x, y] = xy(l[i - 1]), [u, v] = xy(l[i]), dx = u - x, dy = v - y, t = Math.max(0, Math.min(1, -(x * dx + y * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(x + t * dx, y + t * dy)); }
+  return m; };
+/** Ajoute ces chaînes à la carte : sans ce qui y est déjà sous le même numéro, et à la place des nationales qu'elles ont absorbées. */
+export function ouvrir(donnees, chaines) {
+  const x = Object.fromEntries(Object.entries(donnees).map(([k, e]) => [k, [...e]])), lignes = s => (s ? s.split(' ') : []);
+  for (const c of chaines) {
+    const ref = c.l[0].n, deja = (donnees[ref] || []).flatMap(lignes).map(l => decode(l, 4)), neuf = c.pts.map(p => !deja.some(l => ecart(p, l) < PRES)), i = neuf.indexOf(true), j = neuf.lastIndexOf(true) + 1;
+    if (i < 0) continue;
+    const de = Math.max(0, i - 1), pts = c.pts.slice(de, j + 1);   // un point de plus à chaque bout : pas de trou avec l'existant
+    for (const k of Object.keys(x)) if (/^N/.test(k)) { x[k] = x[k].map(s => lignes(s).filter(l => { const q = decode(l, 4); const n = q.flatMap((p, i) => (i ? [0.25, 0.5, 0.75].map(t => [q[i - 1][0] + t * (p[0] - q[i - 1][0]), q[i - 1][1] + t * (p[1] - q[i - 1][1])]) : [])); return n.filter(p => ecart(p, pts) < PRES).length < 0.9 * n.length; }).join(' ')); if (!x[k].some(Boolean)) delete x[k]; }
+    for (const [k, e] of Object.entries(carte([{ pts, l: [{ c: pts, n: ref, p: true }], lu: c.lu && { a: c.lu.a, i: c.lu.i.slice(de, j + 1) } }]))) x[k] = x[k] ? x[k].map((s, n) => [s, e[n]].filter(Boolean).join(' ')) : e;
+  }
+  return Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b, 'fr', { numeric: true })));
+}
+
 /** Km de chaussée par numéro : {A10: [total, payants], …}. */
 export function kmParNumero(donnees) {
   return Object.fromEntries(Object.entries(donnees).map(([ref, etats]) => [ref, etats.reduce(([T, P], s, e) => {
@@ -127,14 +167,20 @@ export function kmParNumero(donnees) {
   }, [0, 0])]));
 }
 
-if (process.argv[1]?.endsWith('autoroutes.mjs')) {
+const enTexte = x => `export const AUTOROUTES = ${JSON.stringify(x).replace(/\],"/g, '],\n"')};\n`;
+if (process.argv[1]?.endsWith('autoroutes.mjs') && process.argv.includes('--ouvertes')) {
+  const FICHIER = new URL('../autoroutes-data.js', import.meta.url), { AUTOROUTES } = await import(FICHIER), texte = await readFile(FICHIER, 'utf8');
+  await mkdir(CACHE, { recursive: true });
+  const x = ouvrir(AUTOROUTES, await releverOuvertes()), avant = kmParNumero(AUTOROUTES), apres = kmParNumero(x);
+  await writeFile(FICHIER, texte.slice(0, texte.indexOf('export const AUTOROUTES')) + enTexte(x));
+  for (const ref of new Set([...Object.keys(avant), ...Object.keys(apres)])) { const a = avant[ref] || [0, 0], b = apres[ref] || [0, 0]; if (Math.abs(a[0] - b[0]) > 0.1) console.error(`${ref} : ${a.map(Math.round).join('/')} → ${b.map(Math.round).join('/')} km (en tout/payants)`); }
+} else if (process.argv[1]?.endsWith('autoroutes.mjs')) {
   const FICHIER = new URL('../autoroutes-data.js', import.meta.url), avant = kmParNumero((await import(FICHIER).catch(() => ({ AUTOROUTES: {} }))).AUTOROUTES);
-  const c = await relever(), bilan = { lus: 0, deraille: 0 }, x = carte(c, bilan), km = f => Math.round(c.filter(f).reduce((s, y) => s + y.km, 0)), apres = kmParNumero(x), payant = Math.round(Object.values(apres).reduce((s, [, p]) => s + p, 0));
+  const c = await relever(), bilan = { lus: 0, deraille: 0 }, x = ouvrir(carte(c, bilan), await releverOuvertes()), km = f => Math.round(c.filter(f).reduce((s, y) => s + y.km, 0)), apres = kmParNumero(x), payant = Math.round(Object.values(apres).reduce((s, [, p]) => s + p, 0));
   const texte = `// Fichier généré par outils/autoroutes.mjs : ne pas modifier à la main. Relevé le ${new Date().toISOString().slice(0, 10)}.
 // Autoroutes et voies express de France, un tracé par sens (polylignes au dix-millième de degré) : libres puis payantes, chacune à 130, à 110
 // ou moins, inconnue. Sources : IGN, BD TOPO (Licence Ouverte 2.0) ; © contributeurs OpenStreetMap (ODbL), par le serveur Valhalla de FOSSGIS.
-export const AUTOROUTES = ${JSON.stringify(x).replace(/\],"/g, '],\n"')};
-`;
+${enTexte(x)}`;
   await writeFile(FICHIER, texte);
   console.error(`${km(() => true)} km de chaussées, dont ${km(y => y.express)} de nationales et ${payant} payants ; ${Object.keys(x).length} numéros ; ${(100 * bilan.lus / km(y => !y.express)).toFixed(1)} % des km d'autoroute lus au serveur, ${Math.round(bilan.deraille)} km déraillés ; ${Math.round(texte.length / 1024)} Ko`);
   for (const ref of new Set([...Object.keys(avant), ...Object.keys(apres)])) {   // ce qui a changé depuis le fichier d'avant
