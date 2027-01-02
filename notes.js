@@ -12,6 +12,7 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.155.1', '2027-01-02', 'Maps : la bulle cite « Prochain arrêt »'],
   ['3.155.0', '2027-01-02', 'Maps : les points de passage expliqués'],
   ['3.154.0', '2027-01-02', 'Plus clair pour qui découvre l\'appli'],
   ['3.153.1', '2027-01-02', 'Fiche du véhicule : la conso, le reste replié'],

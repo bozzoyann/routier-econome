@@ -5,9 +5,9 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
-### Les « arrêts » de Maps expliqués : **3.155.0 (2 janvier 2027)**
+### Les « arrêts » de Maps expliqués : **3.155.0 et 3.155.1 (2 janvier 2027)**
 
-- **Idée de l'auteur** : un nouveau venu ne comprend pas pourquoi Maps affiche plusieurs arrêts. Au premier départ, une bulle le dit ; « J'ai compris » ouvre Maps et elle ne revient plus (`bulleMaps`).
+- **Idée de l'auteur** : un nouveau venu ne comprend pas pourquoi Maps affiche plusieurs arrêts. Au premier départ, une bulle le dit ; « J'ai compris » ouvre Maps et elle ne revient plus (`bulleMaps`). Maps ne continue pas seul à chaque point : la bulle cite son bouton, « Prochain arrêt ».
 - **Petit trajet** : quatre rues au plus au lieu de six ; les points de passage importants, pas le détail, comme sur un long trajet.
 
 ### Ce qui fait hésiter un nouveau venu : **3.154.0 (2 janvier 2027)**

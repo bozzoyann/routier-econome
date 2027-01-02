@@ -29,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.155.0';
+export const VERSION = '3.155.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -3274,7 +3274,7 @@ document.addEventListener('click', e => {
   if (!n) return;
   e.preventDefault(); e.stopPropagation();
   const un = n === 1, station = a.querySelector('.pic');
-  $('bm-x').textContent = `${un ? 'Un point de passage garde' : `${n} points de passage gardent`} Maps sur la route choisie.\n${station ? `Seule la station est un vrai arrêt${un ? '.' : ' : ailleurs, continuer sans s\'arrêter.'}` : 'Inutile de s\'y arrêter : passer devant, puis continuer.'}`;
+  $('bm-x').textContent = `${un ? 'Un point de passage garde' : `${n} points de passage gardent`} Maps sur la route choisie.\n${station ? `Seule la station est un vrai arrêt.${un ? '' : ' Aux autres, toucher « Prochain arrêt ».'}` : `Inutile de s'y arrêter : une fois devant, toucher « Prochain arrêt ».`}`;
   $('bm-ok').href = a.href; $('bm-ok').dataset.parti = a.dataset.parti || '';
   bulleMaps.showModal();
 }, true);
