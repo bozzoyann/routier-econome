@@ -119,8 +119,8 @@ Le réseau bascule peu à peu : c'est le chiffre qui vieillit le plus vite. Un p
 2. **Société inconnue** : le script s'arrête. L'ajouter à `SOCIETES` (`flux-libre.js`) avec sa page de paiement **officielle** (de faux sites imitent ces pages : partir du site de la société, jamais d'un résultat de recherche).
 3. **Bretelle ou pleine voie** : un portique de sortie que le tableau ne dit pas tel va dans `BRETELLES` (`outils/flux-libre.mjs`). Oublié, qui passe tout droit est alerté à tort (Metz → Strasbourg devant Boulay).
 4. **Basculement annoncé** : chercher « flux libre » et l'année. À suivre : A40, donnée pour 2027 par la presse, sans source officielle.
-5. **Règles** : délai (72 h) et indemnités (10 €, 90 € après 15 jours) dans `flux-libre.js` `DELAI_H`, l'alerte (`app.js` `fluxTxt`), la fiche de la carte (`carte-peages.js` `htmlFlux`), la légende et « Méthode de calcul » (`index.html`). Un amendement de la rentrée 2026 proposait 30 jours au lieu de 72 h : vérifier s'il est passé. Source : ecologie.gouv.fr/peage-flux-libre.
-6. **Pages de paiement** : ouvrir les trois adresses de `SOCIETES`.
+5. **Règles** : délai (72 h) et indemnités (10 €, 90 € après 15 jours, 375 € après deux mois) dans `flux-libre.js` `DELAI_H`, l'alerte (`app.js` `fluxTxt`), la fiche de la carte (`carte-peages.js` `htmlFlux`), la légende et « Méthode de calcul » (`index.html`). Un amendement de la rentrée 2026 proposait 30 jours au lieu de 72 h : vérifier s'il est passé. Source : www.ecologie.gouv.fr/peage-flux-libre (lue le 2 janvier 2027, à jour du 10 novembre 2026), qui donne aussi les sites de paiement officiels.
+6. **Pages de paiement** : ouvrir les trois adresses de `SOCIETES` (Sanef refuse les robots : à la main).
 7. **Contrôle** sur des trajets réels : Paris → Caen (A14, A13), Montluçon → Mâcon (A79), Toulouse → Castres (A69), Metz → Boulay (A4) : alerte ; Metz → Strasbourg : rien.
 
 ## 2. Ponts et tunnels (février)
