@@ -757,7 +757,7 @@ export const USURE_FOURGON = {
 export const PROFILS_TYPES = [
   { nom: 'Citadine essence', gabarit: 'citadine', carbu: 'SP95-E10', cville: 6.5, croute: 4.8, cauto: 6.2, usure: 0.07 },
   { nom: 'Compacte essence', carbu: 'SP95-E10', cville: DEF.cville, croute: DEF.croute, cauto: DEF.cauto, usure: DEF.usure },
-  { nom: 'Compacte turbo 115 ch', carbu: 'SP95-E10', cville: 7, croute: 6, cauto: 7.6, usure: 0.09, cuve: 45, reste: 22, wiz: USURE_TURBO },
+  { nom: 'Compacte turbo 115 ch', carbu: 'SP95-E10', cville: 7, croute: 6, cauto: 7.6, usure: 0.09, cuve: 35, reste: 30, wiz: USURE_TURBO },
   { nom: 'Compacte diesel', carbu: 'Gazole', cville: 6, croute: 4.3, cauto: 5.5, usure: 0.09 },
   { nom: 'SUV essence', gabarit: 'suv', carbu: 'SP95-E10', cville: 9, croute: 6.3, cauto: 8, usure: 0.105 },
   { nom: 'SUV diesel', gabarit: 'suv', carbu: 'Gazole', cville: 7.2, croute: 4.9, cauto: 6.8, usure: 0.11 },   // le SUV essence, au rapport des deux compactes
@@ -766,7 +766,7 @@ export const PROFILS_TYPES = [
   // Fourgon (v2.3.0) : utilitaire 2.0 diesel, consommations réelles moyennes ; classe 2 au péage (gabarit).
   { nom: 'Fourgon diesel', gabarit: 'fourgon', carbu: 'Gazole', cville: 10, croute: 7.5, cauto: 10.5, usure: 0.11, wiz: USURE_FOURGON }
 ];
-export const PROFILS_TYPES_VERSION = 7;
+export const PROFILS_TYPES_VERSION = 8;
 
 /** Valeurs remplacées dans le catalogue : `version` est celle qui les a changées. Sert à mettre à jour les copies
  *  enregistrées dans le navigateur, champ par champ, tant que l'utilisateur ne les a pas modifiées. `ensemble` : tous, ou aucun. */
@@ -779,7 +779,8 @@ export const PROFILS_TYPES_ANCIENS = [
   { version: 3, nom: 'SUV essence', avant: { usure: 0.09 } },
   { version: 3, nom: 'Hybride essence', avant: { usure: 0.06 } },
   { version: 3, nom: 'Électrique (essai)', avant: { usure: 0.05 } },
-  { version: 7, nom: 'Compacte turbo 115 ch', avant: { cuve: DEF.cuve, reste: DEF.reste }, ensemble: true }   // 10 L de réserve, 35 L à chaque plein (3.152.3)
+  { version: 7, nom: 'Compacte turbo 115 ch', avant: { cuve: DEF.cuve, reste: DEF.reste }, ensemble: true },   // 35 L, le plein refait à 10 L
+  { version: 8, nom: 'Compacte turbo 115 ch', avant: { cuve: 45, reste: 22 }, ensemble: true }   // 3.152.3, chiffres mal compris
 ];
 
 /** Version du catalogue qui a enrichi l'assistant usure (distribution, huile, bougies, géométrie). */

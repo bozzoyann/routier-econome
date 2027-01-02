@@ -501,13 +501,13 @@ test('profils types : les copies enregistrées suivent le catalogue, sauf les ch
   assert.equal(majProfilsTypes(list, 1), 0);
 });
 
-test('turbo 115 ch : 10 L de réserve, 35 L à chaque plein ; une copie jamais réglée suit, une autre non (3.152.3)', async () => {
+test('turbo 115 ch : 35 L, le plein refait à 10 L ; une copie jamais réglée suit, une autre non (3.153.1)', async () => {
   const { PROFILS_TYPES, majProfilsTypes } = await import('../cost.js'), { partage } = await import('../jauge.js');
   const t = PROFILS_TYPES.find(x => x.nom === 'Compacte turbo 115 ch');
-  assert.deepEqual(partage(t.cuve, t.reste), [10, 35]);
-  const l = [{ nom: t.nom }, { nom: t.nom, cuve: 50, reste: 20 }, { nom: t.nom, cuve: 46, reste: 20 }];
+  assert.deepEqual(partage(t.cuve, t.reste), [10, 25]);
+  const l = [{ nom: t.nom }, { nom: t.nom, cuve: 50, reste: 20 }, { nom: t.nom, cuve: 46, reste: 20 }, { nom: t.nom, cuve: 45, reste: 22 }];
   majProfilsTypes(l, 6);
-  assert.deepEqual(l.map(p => [p.cuve, p.reste]), [[45, 22], [45, 22], [46, 20]]);
+  assert.deepEqual(l.map(p => [p.cuve, p.reste]), [[35, 30], [35, 30], [46, 20], [35, 30]]);
 });
 
 import { jumeau110, part130, V_110, V_130, V_MOY_130, CONSO_110, MIN_KM_110, PAS_PANNEAU } from '../cost.js';

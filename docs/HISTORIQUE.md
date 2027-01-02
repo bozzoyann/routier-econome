@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Une fiche de véhicule plus courte : **3.153.1 (2 janvier 2027)**
+
+- **La conso moyenne, et trois lignes repliées** qui disent leur valeur : estimation, réservoir, plus de réglages (gabarit, énergie, nom, usure). « Trop longue, elle faisait peur » (auteur). « Créer un véhicule » ouvre les réglages : là, le gabarit et l'énergie sont à donner.
+- **Premier véhicule** : trajet et astuces attendent « OK », juste sous la fiche.
+
 ### « OK » pour refermer la fiche du véhicule : **3.153.0 (2 janvier 2027)**
 
 - **Friction relevée par l'auteur** : une longue fiche, des réglages pris en compte aussitôt, et « Comparer » ou « Choisir le trajet » en bas : a-t-on validé ? Le même bouton, toujours visible, dit « OK », replie la fiche et ramène au trajet ; « Comparer » revient ensuite.
@@ -12,7 +17,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 ### Garage vidé, l'accueil revient ; réservoir du turbo 115 ch : **3.152.3 (2 janvier 2027)**
 
 - **Dernier véhicule supprimé** : l'accroche et l'exemple reviennent, en haut ; avant, le seul choix du modèle, dès qu'un trajet avait déjà été cherché. Favoris, historique et dernier trajet sont gardés et reparaissent avec le véhicule.
-- **« Compacte turbo 115 ch »** : 45 L, dont 10 de réserve et 35 à chaque plein (demande de l'auteur). Les copies jamais réglées suivent.
+- **« Compacte turbo 115 ch »** : réservoir de 35 L, plein refait à 10 L (demande de l'auteur ; 45 L par erreur jusqu'à la 3.153.1). Les copies jamais réglées suivent.
 
 ### L'exemple de l'accueil part de Paris : **3.152.1 (2 janvier 2027)**
 

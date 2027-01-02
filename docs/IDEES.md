@@ -34,7 +34,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **On joue sans rien dérégler** : dans la méthode de calcul, les essais ne tiennent que si l'on touche « Garder ». « Seuil d'économie » et « Favoriser l'autoroute » n'existent que là.
 - **Une fonction, un seul endroit** : les pastilles choisissent, la carte du résultat fait tout, l'escalier compare.
 - **Première visite** : une accroche positive et sans chiffre (« Le petit détour qui paie le déjeuner. », 3.151.3), un exemple animé au détour minuscule entre deux villes connues, et le choix du véhicule ; le reste de la saisie attend. Elle revient quand le garage est vidé, favoris et historique gardés (3.152.2).
-- **Une fiche se referme par « OK »** : tout s'enregistre au fil de l'eau, mais sans bouton on ne sait pas si c'est validé (3.153.0).
+- **Une fiche se referme par « OK »** : tout s'enregistre au fil de l'eau, mais sans bouton on ne sait pas si c'est validé (3.153.0). **Courte** : la conso moyenne, le reste replié sur une ligne qui dit sa valeur (3.153.1).
 - Une information, une place ; textes courts et factuels ; rien qui ne soit demandé.
 
 ## À trancher par l'auteur

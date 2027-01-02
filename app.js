@@ -29,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.153.0';
+export const VERSION = '3.153.1';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -249,7 +249,8 @@ function save() {
   $('conso-l').textContent = `Ville ${nb1(s.cville)} · Route ${nb1(s.croute)} · Autoroute ${nb1(s.cauto)}`; 
   const detail = enDetail(p);   // déplié : la moyenne s'efface, chacune se règle
   $('consod').open = detail; $('cmoy-l').hidden = detail; $('conso-de').textContent = detail ? `Conso détaillée (${unite(p.carbu)}/100 km)` : 'Estimation d\'après la moyenne';
-  $('plus-l').textContent = `Nom, usure ${String(versChamp('usure', s.usure)).replace('.', ',')} €/100 km`;
+  $('rsv-l').textContent = (([reste]) => `${String(s.cuve).replace('.', ',')} L, plein à ${reste} L restants`)(partage(s.cuve, s.reste));
+  $('plus-l').textContent = `${s.carbu}, usure ${String(versChamp('usure', s.usure)).replace('.', ',')} €/100 km`;
   majPrix();
 }
 
@@ -2959,10 +2960,12 @@ function prendreVehicule(id) {
   profils.recents = [id, ...(profils.recents || []).filter(x => x !== id)].slice(0, 6);
   afficherProfil();
 }
+/** La fiche s'ouvre sur la conso moyenne ; réservoir et réglages repliés (3.153.1, demande de l'auteur : trop longue, elle faisait peur). */
+const plierFiche = (reglages = false) => { $('rsv').open = false; $('plusd').open = reglages; };
 $('vehs').addEventListener('click', e => {
   const v = e.target.closest('[data-v]'), r = e.target.closest('[data-r]');
   if (v) prendreVehicule(v.dataset.v);
-  if (r) { fiche = !fiche; if (r.dataset.r === actif().id) majGarage(); else prendreVehicule(r.dataset.r); }   // régler : le véhicule devient celui du calcul
+  if (r) { fiche = !fiche; plierFiche(); if (r.dataset.r === actif().id) majGarage(); else prendreVehicule(r.dataset.r); }   // régler : le véhicule devient celui du calcul
   if (e.target.closest('#vehtous')) { tousVus = true; majGarage(); }
 });
 $('vehplus').addEventListener('click', () => { ajoute = !ajoute; majGarage(); });
@@ -2972,7 +2975,7 @@ $('vehtypes').addEventListener('click', e => {
   const autre = b.dataset.v === 'autre', { nom, ...t } = TYPES[autre ? 1 : +b.dataset.v];
   const p = nouveauProfil(nomLibre(autre ? 'Mon véhicule' : nom.replace(/ \(.*/, ''), profils.list.map(x => x.nom)), { ...t, wiz: assistantPour(nom) });
   profils.list.push(p);
-  ajoute = false; fiche = true;
+  ajoute = false; fiche = true; plierFiche(autre);   // à créer : son gabarit et son énergie d'abord
   prendreVehicule(p.id);
   $('vehs').querySelector(`[data-v="${CSS.escape(p.id)}"]`)?.focus({ preventScroll: true });
   defilerDoux(behavior => $('garage').scrollIntoView({ block: 'nearest', behavior }));   // toute la fiche, au-dessus de « Comparer »

@@ -12,8 +12,9 @@ export const ETAPES = {
 
 /** [version, date AAAA-MM-JJ, texte]. */
 export const NOTES = [
+  ['3.153.1', '2027-01-02', 'Fiche du véhicule : la conso, le reste replié'],
   ['3.153.0', '2027-01-02', 'Fiche du véhicule : un bouton « OK »'],
-  ['3.152.3', '2027-01-02', 'Turbo 115 ch : plein de 35 L, réserve de 10 L'],
+  ['3.152.3', '2027-01-02', 'Turbo 115 ch : son propre réservoir'],
   ['3.152.2', '2027-01-02', 'Garage vidé : la page d\'accueil revient'],
   ['3.152.1', '2027-01-02', 'Accueil : Paris → Clermont-Ferrand, −24 €'],
   ['3.152.0', '2027-01-02', 'Carte des péages : l\'A69 jusqu\'à Castres'],
