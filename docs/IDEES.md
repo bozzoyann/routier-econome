@@ -72,6 +72,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | **L'écart en euros à côté du détour**, petits trajets : une station moins chère et aussi proche peut passer derrière une autre, ses km de détour ne se lisent pas. Les euros ont été retirés en 3.102.1 | L'avis de l'auteur |
 | **Plein compté dans la durée** (3.116.0) : 10 min par arrêt (réglable), supposées ; la réserve de chacun à la place des 20 % de marge (3.133.0) ; détour jusqu'à la station montré, pas compté | Chronométrer quelques vrais pleins |
 | **Maps sur iPhone** (3.72.0) : le lien ouvre-t-il l'appli Google Maps, avec toutes ses étapes ? Dans un navigateur mobile, trois seulement | Un essai sur un iPhone ; sinon, le lien propre à iOS (`comgooglemapsurl://`) |
+| **Étapes Maps sans arrêt** : Google sait « passer sans s'arrêter » (`via`), mais dans son service payant ; rien de documenté pour le lien de l'appli | Un essai sur téléphone d'un lien copié depuis un trajet déformé à la souris |
 | **Pays voisins** (3.67.2) : péages italiens et espagnols au tarif moyen français ; vignettes d'Autriche et de Slovénie, billets des ferries non comptés | Quelqu'un qui y va |
 
 ## Écarté, ne pas reproposer
@@ -134,7 +135,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 | La carte du résultat ouverte dans l'escalier, à la place de la marche choisie | Maps change de place à chaque pastille et sort de l'écran sur téléphone (3.86.0) |
 | Boutons ou détail sur les marches de l'escalier | Une fonction, un seul endroit : la carte du résultat ; l'escalier ne sert qu'à comparer (3.86.0) |
 | Quatre boutons côte à côte (détail, étapes, plein, Maps) | Trop chargé : « Étapes », la pompe et « Maps » (3.102.0) ; le détail s'ouvre par la barre des coûts |
-| Retirer du lien Maps les étapes dont TomTom se passe | 47 étapes → 18 sur 17 petites routes, donc moins de « Prochain arrêt » à toucher ; mais Google peut choisir une autre route que TomTom |
+| Aucune étape Maps sur un détour dont le GPS semble se passer | Une au moins (3.156.0) : Google peut choisir une autre route ; un second moteur s'écartait de 1 450 km au lieu de 962 sur six trajets sans péage |
 | Péages moins chers à certaines heures : A1 vers Paris le dimanche, A14 aux heures creuses, duplex A86 | Trop rare |
 | Abonnement de péage signalé au-delà de 30 min de trajet | L'appli ne sait pas si le trajet est régulier : on laisse au quotidien |
 | L'abonnement de péage compté dans le prix et le classement | Vingt-deux trajets : aucun conseil ne change. Et il faut l'avoir pris : signalé seulement (3.101.0) |

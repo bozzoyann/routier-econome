@@ -5,6 +5,12 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Moins de « Prochain arrêt » dans Maps : **3.156.0 (2 janvier 2027)**
+
+- **Demande de l'auteur** : le moins d'étapes possible. Plus rapide : aucune. Ailleurs : une, là où l'on quitte le plus longtemps le plus rapide, puis une de plus tant que le GPS s'écarte de plus de 2 % du trajet (3 à 10 km), et un ménage retire celles dont il se passe (`alleger`). Sans clé TomTom, le serveur d'itinéraires joue le GPS (une à douze requêtes, la recherche finie).
+- **Mesuré sur 20 conseils entre villes**, suivis par Valhalla et jugés par un moteur indépendant (IGN, qui ne sait pas éviter les péages) : 60 étapes → 27. Écart laissé, avec péage : 449 → 299 km ; sans péage : 919 → 1 358 km, le prix de la demande. TomTom et Google non mesurés.
+- **Bulle de Maps** réduite à une phrase.
+
 ### Les « arrêts » de Maps expliqués : **3.155.0 et 3.155.1 (2 janvier 2027)**
 
 - **Idée de l'auteur** : un nouveau venu ne comprend pas pourquoi Maps affiche plusieurs arrêts. Au premier départ, une bulle le dit ; « J'ai compris » ouvre Maps et elle ne revient plus (`bulleMaps`). Maps ne continue pas seul à chaque point : la bulle cite son bouton, « Prochain arrêt ».

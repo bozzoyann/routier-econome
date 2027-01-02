@@ -49,6 +49,23 @@ export function fidele(pts, gps) {
 /** Points remis dans l'ordre du tracé. */
 export const enOrdre = (points, pts) => points.map(p => [plusProche(pts, 0, pts.length - 1, p)[1], p]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 
+export const LARGE = 0.02, LARGE_MAX = 10;   // écart toléré pour une étape de moins : 2 % du trajet, 10 km au plus
+export const toleree = km => Math.min(LARGE_MAX, Math.max(ASSEZ_KM, LARGE * km));
+/** Le ménage (3.156.0) : retire, une à une, les étapes dont le GPS se passe. `garde(p)` : intouchable. Rend les étapes qui restent, `mini` au moins. */
+export async function alleger(pts, etapes, suivre, { garde = () => false, mini = 1 } = {}) {
+  const km = long(pts), note = gps => ecart(pts, gps).hors + Math.max(0, long(gps) - km), avec = await suivre(etapes);
+  if (!avec) return etapes;
+  const max = Math.max(toleree(km), note(avec) + PAREIL_KM);
+  for (const p of etapes) {
+    if (etapes.length <= mini) break;
+    if (garde(p)) continue;
+    const reste = etapes.filter(x => x !== p), gps = await suivre(reste);
+    if (!gps) break;
+    if (note(gps) <= max) etapes = reste;
+  }
+  return etapes;
+}
+
 /**
  * Complète les `etapes` d'un lien jusqu'à ce que le GPS suive `pts`. `suivre(etapes)` : promesse du tracé du GPS (null : on s'arrête
  * là) ; `poser(p, gps)` : déplace une étape mal placée (en pleine eau, juste avant une manœuvre). `gene(p)` : étape mal

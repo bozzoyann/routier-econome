@@ -1,7 +1,7 @@
 // Étapes du lien Maps (suivi-maps.js) : ajoutées là où le GPS quitte la route, et seulement là.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { completer, fidele, ecart, enOrdre, urlGps, lireGps, ETAPES_MAX } from '../suivi-maps.js';
+import { completer, alleger, toleree, fidele, ecart, enOrdre, urlGps, lireGps, ETAPES_MAX } from '../suivi-maps.js';
 import { encode } from '../cost.js';
 import { pointsDePassage, horsBouts, dkm } from '../mixtes.js';
 
@@ -94,4 +94,14 @@ test('completer : deux étapes serrées, l\'ajoutée va dans le plus long vide, 
 test('fidele : dit si le GPS suit, sinon de combien et où (3.118.0)', () => {
   assert.deepEqual([fidele(route, route).ok, fidele(route, route).p], [true, null]);
   const v = fidele(route, gpsPar([])); assert.ok(!v.ok && v.km > 3 && v.p);
+});
+
+test('alleger : retire les étapes dont le GPS se passe, garde les autres et au moins une (3.156.0)', async () => {
+  const utiles = [[45.1, 0.5], [45.1, 1.5], [45.1, 2.5]], suivre = async l => gpsPar(l);
+  assert.deepEqual(await alleger(route, [[45.1, 0.4], ...utiles], suivre), utiles);
+  assert.equal((await alleger(route, utiles, async () => route)).length, 1);
+  assert.equal((await alleger(route, utiles, async () => route, { mini: 0 })).length, 0);
+  assert.deepEqual(await alleger(route, utiles, async () => route, { mini: 0, garde: p => p === utiles[1] }), [utiles[1]]);   // une sortie-rentrée ne s'enlève pas
+  assert.equal(await alleger(route, utiles, async () => null), utiles);
+  assert.deepEqual([toleree(50), toleree(400), toleree(900)], [3, 8, 10]);
 });
