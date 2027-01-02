@@ -280,6 +280,13 @@ function manque() {
 </details>
 <footer class="pied">Itinéraires Valhalla · adresses Photon<span id="src-tt" hidden> · trafic TomTom</span> · vent <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · © contributeurs <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a><br><button type="button" class="ver" id="ver" aria-controls="notes" title="Notes de version"></button> · © 2026 bozzoyann · <a href="https://github.com/bozzoyann/routier-econome/blob/main/LICENSE" target="_blank" rel="noopener">licence AGPL-3.0</a> · <a href="https://github.com/bozzoyann/routier-econome" target="_blank" rel="noopener">code source</a></footer>
 </div>
+<!-- Premier départ vers Maps avec des points de passage (3.155.0) : app.js bulleMaps -->
+<dialog id="bulle-m" aria-labelledby="bm-t">
+<svg viewBox="0 0 240 44" aria-hidden="true"><path d="M14 30C50 30 50 14 86 14s40 16 76 16 40-16 64-16"/><circle class="bout" cx="14" cy="30" r="7"/><circle cx="74" cy="15.5" r="5.5"/><circle cx="124" cy="22" r="5.5"/><circle cx="174" cy="29" r="5.5"/><circle class="bout" cx="226" cy="14" r="7"/></svg>
+<b id="bm-t">Maps va afficher des arrêts</b>
+<p id="bm-x"></p>
+<a class="maps" id="bm-ok" target="_blank" rel="noopener">J'ai compris</a>
+</dialog>
 </main>
 <div class="epingle" id="epingle" aria-hidden="true"></div>
 <div class="fig" id="fond" hidden><div id="carte" role="region" aria-label="Carte des itinéraires"></div>

@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### Les « arrêts » de Maps expliqués : **3.155.0 (2 janvier 2027)**
+
+- **Idée de l'auteur** : un nouveau venu ne comprend pas pourquoi Maps affiche plusieurs arrêts. Au premier départ, une bulle le dit ; « J'ai compris » ouvre Maps et elle ne revient plus (`bulleMaps`).
+- **Petit trajet** : quatre rues au plus au lieu de six ; les points de passage importants, pas le détail, comme sur un long trajet.
+
 ### Ce qui fait hésiter un nouveau venu : **3.154.0 (2 janvier 2027)**
 
 - **Parcours complet joué en découvrant l'appli**, puis corrigé : une ligne au-dessus des pastilles (« Déjà utilisable, le calcul s'affine », puis « Face au plus rapide : 126 €, 4 h 24 ») ; les astuces expliquées jusqu'à la première recherche, puis au toucher ; le refus de position marqué sur le départ, effacé dès la saisie ; les pannes de serveur en français ; « Méthode de calcul » tout court.

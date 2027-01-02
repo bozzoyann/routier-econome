@@ -29,7 +29,7 @@ import * as lance from './lance.js';
 import { heureProposee, PAS_H, requete, lireReponse, sommer, suivi, refus, morceaux as morceauxTT, cleValide, cleDuLien, lienCle, cleTrace, aRecalculer, horsTrace, plusFidele, MAX_ECARTES, BUDGET, PAUSE_MS, ENSEMBLE, vieTrafic, MORCEAU_KM, compo, ratiosTT, tempsEstime, lireHeure, arriveeISO, isoLocal, nomJour, joursDepart, departChoisi, PLUS_TOT, MAX_RETIRES, BOUT_LIBRE } from './trafic.js';
 
 /** Version affichée en bas de la page : à augmenter à chaque modification publiée. */
-export const VERSION = '3.154.0';
+export const VERSION = '3.155.0';
 
 const $ = id => document.getElementById(id);
 // Couleur d'un jeton CSS, résolue (light-dark compris) : Leaflet a besoin d'une vraie couleur.
@@ -3264,7 +3264,22 @@ $('wapp').addEventListener('click', () => {
 });
 
 // Départs vers Maps : comptés sans rien dire du trajet ; le trajet, lui, est retenu sur cet appareil seulement (lance.js).
-$('list').addEventListener('click', e => { const id = e.target.closest('a.maps')?.dataset.parti; const x = id && dernierClassement?.rows?.find(x => x.id === +id); if (x) { compter('maps', CRANS[cranVu()]); lancer(x); } });
+const partir = id => { const x = id && dernierClassement?.rows?.find(x => x.id === +id); if (x) { compter('maps', CRANS[cranVu()]); lancer(x); } };
+$('list').addEventListener('click', e => partir(e.target.closest('a.maps')?.dataset.parti));
+/** Au premier lien vers Maps qui a des points de passage (3.155.0, demande de l'auteur) : dire d'où viennent ces « arrêts ». « J'ai compris » ouvre Maps, et la
+ *  bulle ne revient plus ; fermée à côté, elle reviendra. Son bouton est un vrai lien : le téléphone ouvre Maps comme d'habitude. */
+const BMKEY = 'rr-bulle-maps', bulleMaps = $('bulle-m');
+document.addEventListener('click', e => {
+  const a = e.target.closest('a.maps'), n = a && a.id !== 'bm-ok' && !store.get(BMKEY) && bulleMaps.showModal ? (new URL(a.href).searchParams.get('waypoints') || '').split('|').filter(Boolean).length : 0;
+  if (!n) return;
+  e.preventDefault(); e.stopPropagation();
+  const un = n === 1, station = a.querySelector('.pic');
+  $('bm-x').textContent = `${un ? 'Un point de passage garde' : `${n} points de passage gardent`} Maps sur la route choisie.\n${station ? `Seule la station est un vrai arrêt${un ? '.' : ' : ailleurs, continuer sans s\'arrêter.'}` : 'Inutile de s\'y arrêter : passer devant, puis continuer.'}`;
+  $('bm-ok').href = a.href; $('bm-ok').dataset.parti = a.dataset.parti || '';
+  bulleMaps.showModal();
+}, true);
+$('bm-ok').addEventListener('click', () => { store.set(BMKEY, 1); bulleMaps.close(); partir($('bm-ok').dataset.parti); });
+bulleMaps.addEventListener('click', e => { if (e.target === bulleMaps) bulleMaps.close(); });
 $('list').addEventListener('click', e => { if (e.target.closest('#garder-l')) garderLance(); });
 
 // ---------- Suggestions d'adresses ----------

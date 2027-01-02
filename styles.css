@@ -531,6 +531,10 @@ body.resultats{overflow-anchor:none}   /* la place de ce qu'on lit est gardée p
 @keyframes cahot{to{transform:translateY(-1.5px)}}
 @keyframes drapeau{to{transform:rotate(14deg)}}
 
+/* La bulle du premier départ vers Maps (3.155.0) */
+#bulle-m{width:min(340px,calc(100vw - 32px));padding:20px;border:0;border-radius:var(--r-l);background:var(--surf);color:var(--ink);box-shadow:var(--ombre)}#bulle-m::backdrop{background:rgb(17 24 39/.5)}
+#bulle-m svg{display:block;width:100%;margin:0 0 14px;fill:none;stroke:var(--marche);stroke-width:5;stroke-linecap:round}#bulle-m circle{fill:var(--surf);stroke:var(--bleu-txt);stroke-width:3}#bulle-m .bout{fill:var(--ink);stroke:none}
+#bulle-m b{font-size:var(--t-l);line-height:1.25}#bulle-m p{margin:8px 0 16px;white-space:pre-line}#bulle-m .maps{min-height:48px;border-radius:var(--r-m)}
 /* Résultat provisoire (3.37.0) : une ligne le dit (3.154.0), il bouge tant que ça cherche, et se pose à la fin */
 .cherche .synth .prix,.cherche .synth .duree,.cherche .crans b,.cherche .crans small{color:transparent;background:linear-gradient(100deg,var(--mut) 40%,var(--line) 50%,var(--mut) 60%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:reflet 1.8s linear var(--h,0ms) infinite}
 /* Pastilles provisoires (3.50.0) : le trait de couleur devient des tirets qui avancent, le contour de la choisie aussi est en tirets */

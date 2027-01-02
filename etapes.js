@@ -480,7 +480,7 @@ export function feuilleRoute(r, { max = ETAPES_FEUILLE, arrivee = null, peages =
   }).reverse();
 }
 
-export const RUES_MAX = 6;   // lignes d'un petit trajet : les rues les plus longues
+export const RUES_MAX = 4;   // lignes d'un petit trajet : ses grands points de passage, pas chaque rue
 /**
  * La feuille de route d'un petit trajet, rue par rue (3.154.0, demande de l'auteur : 11 km en ville ne donnaient que « Continuer ») : ses plus longues rues
  * et routes (`l` : cost.js rues), 400 m au moins, le reste compté dans celle d'avant. Mêmes champs que feuilleRoute, plus `rue`, le nom écrit sur la plaque, et `court`.
