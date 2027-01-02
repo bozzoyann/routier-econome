@@ -5,6 +5,11 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 
 ## Chantiers
 
+### L'accroche : **3.151.3 (2 janvier 2027)**
+
+- **« Le petit détour qui paie le déjeuner. »**, et dessous « Presque aussi vite, beaucoup moins cher. » : positif, on voit ce qu'on gagne (choix de l'auteur).
+- **Écartés** : « Une minute ne vaut pas 15 € de péage » (faux : 2 à 5 € la minute), un chiffre dans le titre, et la provocation (« Le plus rapide ? Pour vider le compte, oui. »).
+
 ### Un exemple au tout petit détour : **3.151.2 (2 janvier 2027)**
 
 - **Principe (auteur)** : ce qui accroche, c'est le détour minuscule, pas le plus gros gain. Lille → Amiens, −11 €/+2 min : l'autoroute fait 145 km, sortir à Bapaume en fait 118.

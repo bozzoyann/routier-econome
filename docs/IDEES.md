@@ -33,7 +33,7 @@ Règle : aucun lieu ni trajet personnel ici (dépôt public).
 - **Les quatre zones de détour toujours visibles sur le graphique**, dans la couleur de leur pastille.
 - **On joue sans rien dérégler** : dans la méthode de calcul, les essais ne tiennent que si l'on touche « Garder ». « Seuil d'économie » et « Favoriser l'autoroute » n'existent que là.
 - **Une fonction, un seul endroit** : les pastilles choisissent, la carte du résultat fait tout, l'escalier compare.
-- **Première visite** : une accroche (« Une minute ne vaut pas 15 € de péage. »), un exemple animé, et le choix du véhicule ; le reste de la saisie attend. Dès le premier véhicule, elle ne revient plus.
+- **Première visite** : une accroche positive et sans chiffre (« Le petit détour qui paie le déjeuner. », 3.151.3), un exemple animé au détour minuscule entre deux villes connues, et le choix du véhicule ; le reste de la saisie attend. Dès le premier véhicule, elle ne revient plus.
 - Une information, une place ; textes courts et factuels ; rien qui ne soit demandé.
 
 ## À trancher par l'auteur
